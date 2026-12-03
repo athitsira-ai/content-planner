@@ -3487,6 +3487,167 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
   var tries=0;(function wait(){if(install())return;if(++tries<60)setTimeout(wait,500);})();
 })();
 </script>
+
+<!-- ATHIT work time: เวลาเริ่มทำ + วัน/เวลาที่ทำเสร็จ ของคอนเทนต์ (เก็บในหมายเหตุ ไม่แก้ฟังก์ชันชีท) แสดงในตารางรายเดือน -->
+<style id="athit-mpw-style">
+:root:not(#_) body .mpw-row{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr) minmax(0,.85fr);gap:8px;margin-top:8px}
+:root:not(#_) body .mpw-row label{display:flex;flex-direction:column;gap:4px;font-size:12px;min-width:0}
+:root:not(#_) body .mpw-row input{width:100%;box-sizing:border-box;min-width:0}
+:root:not(#_) body .mpw-msg{display:block;margin-top:4px;font-size:12px;color:#ff7a7a}
+:root:not(#_) body .mpw-msg:empty{display:none}
+:root:not(#_) body .mpx-grid .mpw-row{grid-column:1/-1;margin-top:0}
+@media (max-width:520px){:root:not(#_) body .mpw-row{grid-template-columns:1fr 1fr}:root:not(#_) body .mpw-row label:last-child{grid-column:2}}
+</style>
+<script id="athit-mpw-script">
+(function(){
+  'use strict';
+  var TAG='[เวลาทำคอนเทนต์]',MAX=60;
+  var META=/^วันที่ทำคอนเทนต์: (\d{4}-\d{2}-\d{2})/;
+  var TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  function lines(s){return String(s||'').split(/\r?\n/);}
+  function isTag(l){return String(l).trim().indexOf(TAG)===0;}
+  function pad(t){var m=/^(\d{1,2}):(\d{2})/.exec(String(t||'').trim());return m?('0'+m[1]).slice(-2)+':'+m[2]:'';}
+  function parse(notes){
+    var o={start:'',end:'',endTime:''};
+    lines(notes).forEach(function(l){
+      l=l.trim();if(!isTag(l))return;
+      var a=/เริ่ม (\d{1,2}:\d{2})/.exec(l),b=/เสร็จ (\d{4}-\d{2}-\d{2})/.exec(l),c=/เวลาเสร็จ (\d{1,2}:\d{2})/.exec(l);
+      o.start=a?pad(a[1]):'';o.end=b?b[1]:'';o.endTime=c?pad(c[1]):'';
+    });
+    return o;
+  }
+  function workOf(notes){var d='';lines(notes).forEach(function(l){var m=META.exec(l.trim());if(m)d=m[1];});return d;}
+  function lineOf(o){var p=[];if(o.start)p.push('เริ่ม '+o.start);if(o.end)p.push('เสร็จ '+o.end);if(o.endTime)p.push('เวลาเสร็จ '+o.endTime);return p.length?TAG+' '+p.join(' · '):'';}
+  function strip(notes){return lines(notes).filter(function(l){return !isTag(l);}).join('\n');}
+  function withLine(notes,o){var ls=lines(strip(notes));while(ls.length&&!ls[ls.length-1].trim())ls.pop();var l=lineOf(o);if(l)ls.push(l);return ls.join('\n');}
+  function add(k,n){var d=new Date(k+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+  function diff(a,b){return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);}
+  function fmt(k){var p=k.split('-');return Number(p[2])+' '+TH_M[Number(p[1])-1];}
+  /* ตรวจค่า: คืนข้อความผิดพลาด หรือ '' */
+  function check(work,o){
+    if(!work&&(o.start||o.end||o.endTime))return 'เลือกวันที่ทำคอนเทนต์ก่อน';
+    if(o.end&&o.end<work)return 'วันที่ทำเสร็จต้องไม่ก่อนวันที่เริ่มทำ';
+    if(o.end&&diff(work,o.end)>=MAX)return 'ช่วงทำคอนเทนต์ยาวได้ไม่เกิน '+MAX+' วัน';
+    if((!o.end||o.end===work)&&o.start&&o.endTime&&o.endTime<o.start)return 'เวลาเสร็จต้องไม่ก่อนเวลาเริ่ม (วันเดียวกัน)';
+    return '';
+  }
+  window.athitWorkTime={parse:parse,withLine:withLine,strip:strip};
+
+  function fields(prefix){
+    var d=document.createElement('div');d.className='mpw-row';
+    d.innerHTML='<label>เวลาเริ่มทำ<input type="time" id="'+prefix+'Start"></label><label>ทำเสร็จวันที่<input type="date" id="'+prefix+'End"></label><label>เวลาเสร็จ<input type="time" id="'+prefix+'EndTime"></label>';
+    return d;
+  }
+  function read(root,prefix){return {start:pad(root.querySelector('#'+prefix+'Start').value),end:root.querySelector('#'+prefix+'End').value,endTime:pad(root.querySelector('#'+prefix+'EndTime').value)};}
+  function fill(root,prefix,o){root.querySelector('#'+prefix+'Start').value=o.start||'';root.querySelector('#'+prefix+'End').value=o.end||'';root.querySelector('#'+prefix+'EndTime').value=o.endTime||'';}
+
+  /* ---------- ฟอร์มเพิ่ม/แก้แผนคอนเทนต์ ---------- */
+  function installForm(){
+    var form=document.getElementById('form'),work=document.getElementById('weeklyWorkDate');
+    if(!form||!work||typeof window.athitCategoryEdit!=='function')return false;
+    if(form.dataset.mpw)return true;form.dataset.mpw='1';
+    var field=work.closest('.field')||work.parentNode,row=fields('mpwF'),msg=document.createElement('small');
+    msg.className='mpw-msg';msg.setAttribute('role','alert');
+    var hint=field.querySelector('small');field.insertBefore(row,hint||null);field.insertBefore(msg,hint||null);
+    if(hint)hint.textContent='ระบุวันที่ทำ เวลาเริ่ม และวันที่ทำเสร็จ เพื่อแสดงในตารางรายเดือน ส่วนวันโพสต์จะแสดงตามที่บันทึกไว้';
+    var notes=form.elements.namedItem('notes'),endIn=row.querySelector('#mpwFEnd');
+    function validate(){var e=check(work.value,read(row,'mpwF'));msg.textContent=e;endIn.setCustomValidity(e);return !e;}
+    endIn.addEventListener('change',function(){if(endIn.value&&!work.value)work.value=endIn.value;validate();});
+    row.querySelector('#mpwFStart').addEventListener('change',function(){if(this.value&&!work.value&&endIn.value)work.value=endIn.value;validate();});
+    row.addEventListener('input',validate);work.addEventListener('change',validate);work.addEventListener('input',validate);
+    var prev=window.athitCategoryEdit;
+    window.athitCategoryEdit=function(item){
+      var r=prev.apply(this,arguments);
+      try{var o=parse(notes.value);fill(row,'mpwF',o);notes.value=strip(notes.value).replace(/\n+$/,'');validate();}catch(e){}
+      return r;
+    };
+    form.addEventListener('reset',function(){setTimeout(function(){fill(row,'mpwF',{});msg.textContent='';endIn.setCustomValidity('');},0);});
+    form.addEventListener('submit',function(e){if(!validate()){e.preventDefault();e.stopImmediatePropagation();endIn.focus();}},true);
+    form.addEventListener('formdata',function(e){
+      var n=e.formData.get('notes');if(n==null)return;
+      var o=read(row,'mpwF');if(!work.value)o={};
+      var out=withLine(n,o);if(out!==n)e.formData.set('notes',out);
+    });
+    return true;
+  }
+
+  /* ---------- ตารางรายเดือน: ช่องแก้ไขด่วน + การแสดงผล ---------- */
+  function installTable(){
+    var dlg=document.getElementById('weeklyPlannerDialog'),pages=dlg&&dlg.querySelector('.mp-pages');
+    if(!pages||!window.athitMpx)return false;
+    if(dlg.dataset.mpw)return true;dlg.dataset.mpw='1';
+    function itemOf(m,r){return (window.rows||[]).find(function(x){return String(x.month)===String(m)&&String(x.row)===String(r);});}
+
+    function decorate(){
+      [].forEach.call(pages.querySelectorAll('.mpw-bar,.mpw-end,.mpw-t'),function(e){e.remove();});
+      var seen={};
+      (window.rows||[]).forEach(function(x){
+        var o=parse(x.notes),w=workOf(x.notes);if(!w||!(o.start||o.end||o.endTime))return;
+        var end=o.end&&o.end>=w&&diff(w,o.end)<MAX?o.end:w,n=diff(w,end)+1;
+        var sel='.mp-card[data-m="'+x.month+'"][data-r="'+x.row+'"]',cards=pages.querySelectorAll(sel+'[data-work]');
+        if(!cards.length&&x.date===w)cards=pages.querySelectorAll(sel+':not([data-work])');
+        var col='#77776f';
+        [].forEach.call(cards,function(c){
+          col=c.style.getPropertyValue('--c')||col;
+          var isWork=c.dataset.work!==undefined,tm=c.querySelector('time:not(.mpw-t)');
+          var label=o.start?o.start+(n===1&&o.endTime?'–'+o.endTime:''):(n===1&&o.endTime?'เสร็จ '+o.endTime:'');
+          if(label&&!isWork)label='ทำ '+label;
+          if(label){var t=document.createElement('time');t.className='mpw-t';t.textContent=label;c.insertBefore(t,tm?tm.nextSibling:c.firstChild);}
+          if(n>1){var s=document.createElement('span');s.className='mpw-end';s.textContent=' → เสร็จ '+(end.slice(0,7)===w.slice(0,7)?Number(end.slice(8)):fmt(end))+(o.endTime?' '+o.endTime:'');s.style.cssText='font-size:.85em;font-weight:600;color:var(--c);white-space:nowrap';var h=c.querySelector('.mpr-h');c.insertBefore(s,h||null);}
+          var tip=' · ทำ '+fmt(w)+(o.start?' '+o.start:'')+(n>1||o.endTime?' → เสร็จ '+fmt(end)+(o.endTime?' '+o.endTime:''):'');
+          if((c.title||'').indexOf(' · ทำ ')<0)c.title=(c.title||'')+tip;
+        });
+        for(var i=1;i<n;i++){
+          var k=add(w,i);
+          [].forEach.call(pages.querySelectorAll('.mp-day[data-day="'+k+'"]'),function(day){
+            var idx=seen[k]=(seen[k]||0)+1;if(idx>2)return;
+            if(getComputedStyle(day).position==='static')day.style.position='relative';
+            var b=document.createElement('div'),last=i===n-1;b.className='mpw-bar';
+            b.title=(x.title||'')+' · ทำวันที่ '+(i+1)+'/'+n+(last?' · เสร็จ'+(o.endTime?' '+o.endTime:''):'');
+            b.style.cssText='position:absolute;left:24px;right:'+(last?'14px':'0')+';top:'+(4+(idx-1)*6)+'px;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,'+col+' 0 5px,transparent 5px 8px);opacity:.9;pointer-events:auto';
+            if(last){var ck=document.createElement('span');ck.textContent='✓';ck.style.cssText='position:absolute;right:-12px;top:-5px;font-size:10px;line-height:1;font-weight:700;color:'+col;b.appendChild(ck);}
+            day.appendChild(b);
+          });
+        }
+      });
+    }
+    new MutationObserver(function(){decorate();}).observe(pages,{childList:true});
+    decorate();
+
+    /* ช่องแก้ไขด่วนเมื่อคลิกการ์ด (mpx) */
+    function hookEd(){
+      var wk=dlg.querySelector('#mpxWork');if(!wk||wk.dataset.mpw)return;wk.dataset.mpw='1';
+      var box=wk.closest('.mpx-grid'),x=box&&box.parentNode._x;
+      var row=fields('mpwE');box.appendChild(row);
+      setTimeout(function(){var e=box.parentNode,it=e._x;if(it)fill(row,'mpwE',parse(it.notes));var r=e.getBoundingClientRect();if(r.bottom>window.innerHeight-12)e.style.top=Math.max(12,window.innerHeight-r.height-12)+'px';},0);
+      row.querySelector('#mpwEEnd').addEventListener('change',function(){if(this.value&&!wk.value)wk.value=this.value;});
+    }
+    new MutationObserver(hookEd).observe(dlg,{childList:true,subtree:true});
+    dlg.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-a="save"]');if(!b)return;
+      var box=b.closest('div[hidden],div');while(box&&!box.querySelector('#mpwEStart'))box=box.parentNode;
+      if(!box||box===document)return;var x=box._x;if(!x)return;
+      var wk=box.querySelector('#mpxWork').value,o=read(box,'mpwE'),old=parse(x.notes),err=box.querySelector('.mpx-err');
+      if(!wk)o={start:'',end:'',endTime:''};
+      var e1=check(wk,o);if(e1){e.preventDefault();e.stopImmediatePropagation();if(err)err.textContent=e1;return;}
+      if(lineOf(o)===lineOf(old))return; // ให้ mpx บันทึกตามปกติ
+      e.preventDefault();e.stopImmediatePropagation();
+      var d=box.querySelector('#mpxDate').value,t=box.querySelector('#mpxTime').value,M=window.athitMpx;
+      if(!d&&M.orig(x).date){err.textContent='เลือกวันโพสต์ก่อนบันทึก';return;}
+      if(!d&&t){err.textContent='ใส่เวลาได้เมื่อเลือกวันโพสต์แล้ว';return;}
+      var notes=withLine(M.buildNotes(x,d?{date:d,time:t}:(x.date?{date:x.date,time:x.time}:null),wk===workOf(x.notes)?undefined:wk),o);
+      box.hidden=true;box._x=null;
+      say('กำลังบันทึก…');
+      M.save(x,notes,function(){say('บันทึกเวลาทำคอนเทนต์ “'+(x.title||'')+'” แล้ว'+(o.end&&o.end!==wk?' · ทำ '+fmt(wk)+' → เสร็จ '+fmt(o.end):''));if(typeof window.draw==='function')window.draw();decorate();},function(er){say('บันทึกไม่สำเร็จ: '+(er&&er.message||er),true);});
+    },true);
+    function say(m,bad){var t=dlg.querySelector('.mpx-toast');if(!t)return;t.innerHTML='';var d=document.createElement('div');if(bad)d.className='err';d.textContent=m;t.appendChild(d);if(!bad)setTimeout(function(){if(t.firstChild===d)t.innerHTML='';},6000);}
+    (function hint(){var h=dlg.querySelector('.mpx-hint');if(!h){setTimeout(hint,700);return;}if(h.querySelector('.mpw-hint'))return;var s=document.createElement('span');s.className='mpw-hint';s.innerHTML=' · <b>เส้นประด้านบนช่องวัน</b> = ช่วงทำคอนเทนต์ถึงวันเสร็จ ✓';h.appendChild(s);})();
+    return true;
+  }
+  var a=0;(function w1(){if(installForm())return;if(++a<60)setTimeout(w1,500);})();
+  var b=0;(function w2(){if(installTable())return;if(++b<60)setTimeout(w2,500);})();
+})();
+</script>
 <style id="content-links-style">
   #contentLinksPanel{grid-column:1/-1;min-width:0}
   #contentLinksPanel h2,#contentLinksDialog h2{margin:0}
