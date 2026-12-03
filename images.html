@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="th">
+<head><title>ATHITStudio | คลังภาพ</title><script>
+/* planner-api.js: ใช้แทน google.script.run เมื่อหน้าเว็บโฮสต์อยู่นอก Apps Script
+ * โค้ดเดิมที่เรียก google.script.run.withSuccessHandler(...).xxx() หรือ plannerRun.xxx()
+ * ใช้ได้ต่อโดยไม่ต้องแก้ เพราะตัวนี้แปลงทุกคำสั่งเป็น fetch() ไปที่ Web App URL */
+(function () {
+  var API_URL = 'https://script.google.com/macros/s/AKfycbxROPD-60ZTaW6wZAFSB5oDlTBXZx7esfQ1CDAQQC98twek0Ae8x0eWXBgUsJEr6zknPw/exec';
+  var MAIN_PAGE = 'index.html';
+  var KEY = 'athit:planner:token';
+  var token = null;
+  var loginPromise = null;
+  var initialLogin = false;
+  try { token = sessionStorage.getItem(KEY); } catch (e) {}
+
+  function saveToken(t) { token = t; try { t ? sessionStorage.setItem(KEY, t) : sessionStorage.removeItem(KEY); } catch (e) {} }
+
+  function post(payload) {
+    return fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (' + r.status + ')');
+      return r.text();
+    }).then(function (text) {
+      try { return JSON.parse(text); }
+      catch (e) { throw new Error('เซิร์ฟเวอร์ไม่ได้ตอบเป็น JSON: ตรวจว่า Deploy Web App ตั้ง "Who has access" เป็น Anyone และใช้ URL ที่ลงท้ายด้วย /exec'); }
+    });
+  }
+
+  function domReady() {
+    return new Promise(function (res) {
+      if (document.readyState !== 'loading') res();
+      else document.addEventListener('DOMContentLoaded', res, { once: true });
+    });
+  }
+
+  function showLogin() {
+    return domReady().then(function () {
+      return new Promise(function (resolve) {
+        var css = document.createElement('style');
+        css.textContent =
+          '#plannerLogin{box-sizing:border-box;width:min(calc(100% - 32px),440px);border:1px solid #232829;border-radius:10px;padding:clamp(28px,6vw,44px);color:#f1f8fa;background:#101313;box-shadow:0 30px 80px rgba(0,0,0,.6);font:15px/1.6 Inter,"IBM Plex Sans Thai",Prompt,system-ui,sans-serif}' +
+          '#plannerLogin::backdrop{background:rgba(0,0,0,.92)}#plannerLogin .mark{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:#f1f8fa;color:#000;font-weight:600;font-size:19px;margin-bottom:28px}' +
+          '#plannerLogin .eyebrow{margin:0;color:#00c4ff;font-size:11px;font-weight:500;letter-spacing:.14em}#plannerLogin h1{margin:10px 0 8px;font-size:clamp(32px,7vw,42px);font-weight:300;letter-spacing:-.035em;line-height:1.1;color:#f1f8fa}' +
+          '#plannerLogin p{margin:0 0 26px;color:#b9c6c9}#plannerLogin label{display:block;font-size:12px;font-weight:500;color:#b9c6c9}' +
+          '#plannerLogin input,#plannerLogin button{display:block;box-sizing:border-box;width:100%;min-height:48px;margin-top:10px;font:inherit}' +
+          '#plannerLogin input{border:1px solid #343b3c;border-radius:6px;padding:11px 14px;background:#000;color:#f1f8fa}#plannerLogin input:focus{outline:none;border-color:#00c4ff}' +
+          '#plannerLogin button{margin-top:18px;border:0;border-radius:999px;background:#00c4ff;color:#00121a;font-weight:500;cursor:pointer}#plannerLogin button:disabled{opacity:.6;cursor:wait}' +
+          '#plannerLogin [role=alert]{margin:14px 0 0;color:#ff8a80}' +
+          'html.planner-locked body>:not(#plannerLogin),html.planner-locked dialog:not(#plannerLogin){visibility:hidden!important}';
+        document.documentElement.classList.add('planner-locked');
+        document.head.appendChild(css);
+        var dlg = document.createElement('dialog');
+        dlg.id = 'plannerLogin';
+        dlg.innerHTML =
+          '<form><div class="mark" aria-hidden="true">A</div><p class="eyebrow">ATHITSTUDIO · CONTENT PLANNER</p>' +
+          '<h1>เข้าสู่ระบบ</h1><p>กรอกรหัสเพื่อเปิด Content Planner</p>' +
+          '<label for="plannerPassword">รหัสผ่าน</label>' +
+          '<input id="plannerPassword" type="password" autocomplete="current-password" maxlength="256" required autofocus>' +
+          '<p role="alert" hidden></p><button type="submit">เข้าสู่ระบบ</button></form>';
+        document.body.appendChild(dlg);
+        var form = dlg.querySelector('form'), input = dlg.querySelector('input'),
+            alertEl = dlg.querySelector('[role=alert]'), btn = dlg.querySelector('button');
+        dlg.addEventListener('cancel', function (e) { e.preventDefault(); });
+        // ถ้าแอปเปิด dialog อื่นทับ ให้ยกหน้าล็อกอินกลับขึ้นมาบนสุด
+        var raising = false;
+        var observer = new MutationObserver(function () {
+          if (raising || !dlg.isConnected) return;
+          var others = document.querySelectorAll('dialog[open]:not(#plannerLogin)');
+          if (!others.length) return;
+          raising = true;
+          var v = input.value;
+          dlg.close(); dlg.showModal(); input.value = v; input.focus();
+          setTimeout(function () { raising = false; });
+        });
+        observer.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          btn.disabled = true; alertEl.hidden = true;
+          post({ op: 'login', password: input.value }).then(function (res) {
+            if (!res.ok) throw new Error(res.error || 'เข้าสู่ระบบไม่สำเร็จ');
+            saveToken(res.token);
+            // ล็อกอินครั้งแรกตอนเปิดหน้า: โหลดหน้าใหม่ เพื่อให้แอปเริ่มทำงานพร้อม token
+            // (ตัวจับเวลา timeout ของแอปเริ่มนับตั้งแต่เปิดหน้า จึงหมดเวลาระหว่างรอกรอกรหัส)
+            if (initialLogin) { location.reload(); return; }
+            observer.disconnect();
+            dlg.close(); dlg.remove(); css.remove();
+            document.documentElement.classList.remove('planner-locked');
+            resolve(res.token);
+          }).catch(function (err) {
+            alertEl.textContent = err.message; alertEl.hidden = false;
+            btn.disabled = false; input.select();
+          });
+        });
+        dlg.showModal();
+      });
+    });
+  }
+
+  function ensureToken() {
+    if (token) return Promise.resolve(token);
+    if (!loginPromise) loginPromise = showLogin().then(function (t) { loginPromise = null; return t; });
+    return loginPromise;
+  }
+
+  // google.script.run แปลง <form> ที่ส่งเป็นอาร์กิวเมนต์ให้เป็น object เหมือนกัน
+  function convertArg(a) {
+    if (typeof HTMLFormElement !== 'undefined' && a instanceof HTMLFormElement) {
+      var o = {};
+      new FormData(a).forEach(function (v, k) { if (typeof v === 'string') o[k] = v; });
+      return o;
+    }
+    return a;
+  }
+
+  function call(action, args, opts, retried) {
+    ensureToken().then(function (t) {
+      return post({ op: 'run', token: t, action: action, args: args });
+    }).then(function (res) {
+      if (res.ok) {
+        var r = res.result;
+        if (action === 'iv_getInit' && r && r.mainUrl) r.mainUrl = MAIN_PAGE;
+        if (opts.withSuccessHandler) setTimeout(function () { opts.withSuccessHandler(r, opts.withUserObject); });
+        return;
+      }
+      if (res.code === 'SESSION' && !retried) { saveToken(null); return call(action, args, opts, true); }
+      throw new Error(res.error || 'เกิดข้อผิดพลาด');
+    }).catch(function (err) {
+      if (opts.withFailureHandler) opts.withFailureHandler(err, opts.withUserObject);
+      else console.error('[' + action + ']', err);
+    });
+  }
+
+  function chain(opts) {
+    return new Proxy({}, {
+      get: function (_, name) {
+        if (typeof name !== 'string' || name === 'then') return undefined;
+        if (name === 'withSuccessHandler' || name === 'withFailureHandler' || name === 'withUserObject') {
+          return function (v) { var n = Object.assign({}, opts); n[name] = v; return chain(n); };
+        }
+        return function () { call(name, Array.prototype.map.call(arguments, convertArg), opts, false); };
+      }
+    });
+  }
+
+  var run = chain({});
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+  window.google.script.run = run;
+  window.plannerRun = run;
+  window.plannerLogout = function () { saveToken(null); location.reload(); };
+  if (!token) { initialLogin = true; ensureToken(); } // ยังไม่ล็อกอิน: แสดงหน้าล็อกอินทันทีและซ่อนแอปไว้
+})();
+
+</script>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :host,:root{
+    --bg:#0b0b0d; --bg2:#111114; --card:#16161a; --card2:#1d1d22; --ink:#f2f2f4; --muted:#9a9aa5; --line:#2a2a31; --line2:#3a3a43;
+    --pri:#f07852; --pri2:#ff9878; --pri-ink:#140a02; --pri-soft:rgba(240,120,82,.14); --pri-line:rgba(240,120,82,.45);
+    --ok:#3ddc97; --ok-soft:rgba(61,220,151,.12); --bad:#ff5d5d; --bad-soft:rgba(255,93,93,.12);
+    --r:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  :host{display:block}
+  :host,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;font-size:15px;line-height:1.55}
+  body{background:radial-gradient(1200px 500px at 85% -10%,rgba(240,120,82,.10),transparent 60%),var(--bg);min-height:100vh}
+  :host{border-radius:18px;overflow:hidden;background:var(--bg)}
+  button,input,select,textarea{font:inherit;color:inherit}
+  a{color:var(--pri2)}
+  ::selection{background:var(--pri);color:var(--pri-ink)}
+  ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#33333b;border-radius:10px;border:2px solid var(--bg)}
+  .wrap{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+
+  header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--pri),#e0502c);display:grid;place-items:center;font-size:22px;box-shadow:0 6px 20px rgba(240,120,82,.35)}
+  header.top h1{font-size:24px;margin:0;font-weight:700;letter-spacing:.2px}
+  header.top h1 em{font-style:normal;color:var(--pri)}
+  header.top .sub{color:var(--muted);font-size:13px}
+  header.top .links{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+  .tabs{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--line);padding:5px;border-radius:14px;margin-bottom:18px;overflow-x:auto;width:fit-content;max-width:100%}
+  .tab{border:0;background:transparent;padding:9px 18px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--muted);white-space:nowrap;transition:.15s}
+  .tab:hover{color:var(--ink)}
+  .tab.on{background:var(--pri);color:var(--pri-ink);box-shadow:0 4px 14px rgba(240,120,82,.3)}
+  .tab .badge{background:var(--card2);color:var(--ink);border-radius:99px;font-size:11px;padding:1px 8px;margin-left:6px}
+  .tab.on .badge{background:var(--pri-ink);color:var(--pri)}
+  .panel{display:none}.panel.on{display:block;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+  @media (max-width:880px){.grid2{grid-template-columns:1fr}}
+  h2{font-size:16px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+  h2 .n{width:26px;height:26px;border-radius:8px;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center;font-size:13px;border:1px solid var(--pri-line)}
+  h3{font-size:14.5px;margin:20px 0 8px;color:var(--pri2)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line2);background:var(--card2);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);font-size:14px;transition:.15s;white-space:nowrap}
+  .btn:hover{border-color:var(--pri-line);color:#fff;background:#24242a}
+  .btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+  .btn.pri:hover{background:var(--pri2);border-color:var(--pri2);color:var(--pri-ink)}
+  .btn.ghost{background:transparent}
+  .btn.bad{color:var(--bad);background:transparent;border-color:rgba(255,93,93,.35)}
+  .btn.bad:hover{background:var(--bad-soft);color:var(--bad)}
+  .btn.sm{padding:5px 11px;font-size:13px;border-radius:9px}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.block{width:100%;padding:13px;font-size:15.5px;border-radius:12px}
+
+  /* paste zone */
+  .drop{position:relative;border:1.5px dashed var(--line2);border-radius:14px;min-height:320px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(255,255,255,.015) 14px 28px),var(--bg2);cursor:pointer;outline:none;transition:.15s}
+  .drop:hover{border-color:var(--pri-line)}
+  .drop:focus,.drop.hover{border-color:var(--pri);background:var(--pri-soft);box-shadow:0 0 0 4px rgba(240,120,82,.12)}
+  .drop .big{width:64px;height:64px;border-radius:18px;background:var(--pri-soft);border:1px solid var(--pri-line);display:grid;place-items:center;font-size:28px;margin:0 auto}
+  .drop .t1{font-weight:700;font-size:17px;margin-top:14px}
+  .drop .t2{color:var(--muted);font-size:13px;margin-top:2px}
+  .drop kbd{background:var(--card2);border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;padding:0 7px;font-size:12px;font-family:inherit;color:var(--pri2)}
+  .drop img{max-width:100%;max-height:440px;border-radius:10px;display:block;background:repeating-conic-gradient(#222 0 25%,#2c2c2c 0 50%) 50%/16px 16px}
+  .drop.has{padding:12px;cursor:default;border-style:solid;border-color:var(--line)}
+  .drop .clear{position:absolute;top:10px;right:10px;backdrop-filter:blur(6px);background:rgba(0,0,0,.6)}
+  .meta-line{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .pill{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;color:#cfcfd6}
+  .pill.ok{background:var(--ok-soft);border-color:rgba(61,220,151,.3);color:var(--ok)}
+  .urlrow{display:flex;gap:8px;margin-top:14px}
+  .urlrow input{flex:1}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .notice{background:var(--pri-soft);border:1px solid var(--pri-line);color:#ffd2ae;border-radius:12px;padding:10px 14px;font-size:13px;margin-top:12px}
+
+  label.f{display:block;font-weight:600;font-size:13px;margin:14px 0 6px;color:#d8d8de}
+  label.f .req{color:var(--pri)}
+  label.f small{font-weight:400;color:var(--muted)}
+  input[type=text],input[type=url],input[type=search],select,textarea{width:100%;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;background:var(--bg2);outline:none;transition:.15s}
+  input::placeholder,textarea::placeholder{color:#6b6b75}
+  input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(240,120,82,.18)}
+  select option{background:var(--card2)}
+  textarea{min-height:74px;resize:vertical}
+  input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){.row2{grid-template-columns:1fr}}
+  .keep{display:flex;gap:8px;align-items:center;margin:16px 0 12px;font-size:13.5px;cursor:pointer;color:var(--muted)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:99px;padding:6px 13px;cursor:pointer;user-select:none;font-size:13.5px;background:var(--bg2);transition:.15s}
+  .chip:hover{border-color:var(--pri-line)}
+  .chip input{margin:0}
+  .chip.on{background:var(--pri-soft);border-color:var(--pri);color:var(--pri2);font-weight:600}
+  .addtype{display:flex;gap:6px;margin-top:10px}
+  .addtype input{max-width:260px;padding:7px 12px}
+
+  /* library */
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .toolbar input[type=search]{flex:1;min-width:220px}
+  .toolbar select{width:auto;min-width:170px}
+  .selbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(22,22,26,.85);backdrop-filter:blur(10px);border:1px solid var(--line);border-left:3px solid var(--pri);border-radius:14px;padding:9px 14px;margin-bottom:16px;position:sticky;top:8px;z-index:5}
+  .selbar #selInfo{color:var(--pri2);font-weight:600;font-size:14px}
+  .selbar .sp{flex:1}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:.18s}
+  .item:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:var(--shadow)}
+  .item.sel{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri),0 8px 24px rgba(240,120,82,.15)}
+  .item .thumb{aspect-ratio:4/3;background:repeating-conic-gradient(#1c1c20 0 25%,#232328 0 50%) 50%/16px 16px;display:flex;align-items:center;justify-content:center;cursor:zoom-in;overflow:hidden}
+  .item .thumb img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .3s}
+  .item:hover .thumb img{transform:scale(1.03)}
+  .item .ck{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);border:1px solid var(--line2);border-radius:9px;padding:5px 6px;display:flex}
+  .item .ck input{width:17px;height:17px;margin:0;cursor:pointer}
+  .item .body{padding:12px 14px;flex:1;display:flex;flex-direction:column;gap:6px}
+  .item .nm{font-weight:700;line-height:1.35;word-break:break-word}
+  .item .sm{font-size:12px;color:var(--muted)}
+  .item .tchips{display:flex;flex-wrap:wrap;gap:4px}
+  .item .tchips span{font-size:11.5px;background:var(--pri-soft);color:var(--pri2);border-radius:99px;padding:1px 9px}
+  .item .acts{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:var(--bg2)}
+  .item .acts .btn{padding:6px 9px;font-size:12.5px}
+  .item .acts .btn:first-child{background:var(--pri-soft);border-color:var(--pri-line);color:var(--pri2)}
+  .item .acts .btn:first-child:hover{background:var(--pri);color:var(--pri-ink)}
+  .empty{text-align:center;color:var(--muted);padding:70px 10px;border:1px dashed var(--line2);border-radius:16px}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:9000;padding:24px}
+  .modal.on{display:flex;animation:fade .18s ease}
+  .mbox{background:var(--card);border:1px solid var(--line2);border-radius:20px;width:100%;max-width:640px;max-height:calc(100vh - 48px);display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+  .mbox.view{max-width:1080px}
+  .mbox.wide{max-width:1180px;height:calc(100vh - 48px)}
+  .mhead{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);flex:none}
+  .mhead::before{content:"";width:4px;height:20px;border-radius:4px;background:var(--pri)}
+  .mhead h2{margin:0;flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbody{padding:18px 22px;overflow:auto;flex:1;min-height:0}
+  .mfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:14px 22px;border-top:1px solid var(--line);background:var(--bg2);flex:none}
+  .x{border:1px solid var(--line2);background:var(--card2);width:34px;height:34px;border-radius:10px;font-size:18px;cursor:pointer;color:var(--muted);line-height:1;display:grid;place-items:center}
+  .x:hover{color:#fff;border-color:var(--pri)}
+  @media (max-width:640px){.modal{padding:0;align-items:flex-end}.mbox,.mbox.wide{max-height:94vh;height:auto;border-radius:20px 20px 0 0}.mbox.wide{height:94vh}}
+
+  .vgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:20px;align-items:start}
+  @media (max-width:820px){.vgrid{grid-template-columns:1fr}}
+  .vstage{background:repeating-conic-gradient(#18181c 0 25%,#1f1f24 0 50%) 50%/18px 18px;border:1px solid var(--line);border-radius:14px;min-height:300px;display:flex;align-items:center;justify-content:center;padding:12px;color:var(--muted);gap:8px}
+  .viewer-img{max-width:100%;max-height:62vh;display:block;border-radius:6px}
+  .kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:13.5px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .kv div:nth-child(odd){color:var(--muted);font-size:12.5px;padding-top:1px}
+  .kv div{word-break:break-word}
+  .kv a{word-break:break-all}
+  .mfoot .grow{margin-right:auto}
+
+  .printgrid{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;height:100%;min-height:0}
+  @media (max-width:900px){.printgrid{grid-template-columns:1fr;height:auto}}
+  .popts{overflow:auto;padding-right:4px;min-height:0}
+  .popts label{display:flex;align-items:center;gap:9px;font-size:13.5px;margin:5px 0;cursor:pointer;color:#d8d8de}
+  .popts .grp{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .popts .grp b{display:block;font-size:12px;margin-bottom:6px;color:var(--pri2);text-transform:uppercase;letter-spacing:.5px}
+  .popts .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .pright{display:flex;flex-direction:column;min-height:0}
+  .ppreview{flex:1;min-height:300px;border:1px solid var(--line);border-radius:14px;background:#0e0e11;padding:20px;overflow:auto}
+  .ppreview .paper{background:#fff;color:#1b2433;margin:0 auto;box-shadow:0 10px 40px rgba(0,0,0,.5);padding:30px 32px;border-radius:4px}
+  .ppreview .paper a{color:#2557d6}
+  .progress{height:6px;background:var(--card2);border-radius:99px;overflow:hidden;margin:8px 0 12px}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--pri2));width:0;transition:width .2s}
+  #pLoading{color:var(--muted);font-size:13.5px}
+
+  table.guide{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  table.guide th,table.guide td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  table.guide tr:last-child td{border-bottom:0}
+  table.guide th{background:var(--bg2);font-size:12.5px;color:var(--muted);font-weight:600}
+  table.guide td:first-child{font-weight:600;white-space:nowrap}
+  table.guide tr:hover td{background:rgba(255,255,255,.02)}
+  .tag{display:inline-block;font-size:11px;border-radius:6px;padding:2px 8px;font-weight:600;white-space:nowrap}
+  .tag.req{background:var(--pri-soft);color:var(--pri2);border:1px solid var(--pri-line)}
+  .tag.auto{background:var(--ok-soft);color:var(--ok)}
+  .tag.opt{background:var(--card2);color:#c4c4cc;border:1px solid var(--line2)}
+  .guide-list{font-size:13.5px;color:#d8d8de;padding-left:20px}
+  .guide-list li{margin:4px 0}
+  .guide-list b{color:var(--pri2)}
+
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:var(--card2);border:1px solid var(--line2);border-left:3px solid var(--pri);color:#fff;padding:11px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:9500;max-width:92vw;font-size:14px;pointer-events:none;box-shadow:var(--shadow)}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.bad{border-left-color:var(--bad)}
+  .spin{width:16px;height:16px;border:2px solid rgba(0,0,0,.25);border-top-color:var(--pri-ink);border-radius:50%;animation:sp .7s linear infinite;display:inline-block;vertical-align:-3px}
+  .spin.dark{border-color:var(--line2);border-top-color:var(--pri)}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="logo">🖼️</div>
+    <div>
+      <h1>คลังภาพ <em>Image Vault</em></h1>
+      <div class="sub">วางภาพ → ตั้งชื่อ → ติ๊กประเภท → บันทึก · ไฟล์ต้นฉบับเก็บใน Google Drive · ข้อมูลเก็บใน Google Sheet</div>
+    </div>
+    <div class="links">
+      <a class="btn sm" id="lnkMain" href="#" target="_top">← หน้าหลัก</a>
+      <a class="btn sm" id="lnkSheet" href="#" target="_blank">📊 เปิด Sheet</a>
+      <a class="btn sm" id="lnkFolder" href="#" target="_blank">📁 โฟลเดอร์ภาพ</a>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab on" data-tab="save">➕ บันทึกภาพ</button>
+    <button class="tab" data-tab="lib">🗂️ คลังภาพ <span class="badge" id="cnt">0</span></button>
+    <button class="tab" data-tab="guide">📋 ต้องบันทึกอะไรบ้าง</button>
+  </nav>
+
+  <!-- ============ บันทึกภาพ ============ -->
+  <section class="panel on" id="p-save">
+    <div class="grid2">
+      <div class="card">
+        <h2><span class="n">1</span>วางภาพ</h2>
+        <div class="drop" id="drop" tabindex="0">
+          <div id="dropEmpty">
+            <div class="big">📋</div>
+            <div class="t1">คัดลอกภาพ แล้วกด <kbd>Ctrl</kbd>+<kbd>V</kbd> / <kbd>⌘</kbd>+<kbd>V</kbd></div>
+            <div class="t2">วางได้ทั้งภาพ, ลิงก์ภาพ, ลิงก์ Google Drive หรือลากไฟล์มาวาง · คลิกเพื่อเลือกไฟล์</div>
+            <div style="margin-top:12px"><button class="btn sm" id="btnReadClip" type="button">📥 วางจากคลิปบอร์ด</button></div>
+          </div>
+          <img id="previewImg" alt="" hidden>
+          <button class="btn sm clear" id="btnClearImg" type="button" hidden>✕ ล้างภาพ</button>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <div class="meta-line" id="imgMeta"></div>
+        <div class="urlrow">
+          <input type="url" id="urlInput" placeholder="หรือวางลิงก์ภาพที่นี่  https://...">
+          <button class="btn" id="btnLoadUrl" type="button">ดึงภาพ</button>
+        </div>
+        <div class="hint">ลิงก์ภาพจะถูกดาวน์โหลดเป็นไฟล์จริงเก็บไว้ใน Drive — ลิงก์ต้นทางหายไปภายหลัง ภาพก็ยังอยู่ และคัดลอกออกมาเป็นไฟล์ภาพได้</div>
+        <div class="notice" id="origHint" hidden></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">2</span>ข้อมูลภาพ</h2>
+        <form id="saveForm" autocomplete="off">
+          <label class="f">ชื่อภาพ <span class="req">*</span> <small>ตั้งให้ค้นหาเจอง่าย เช่น “โปรเดือน 11 – โพสต์หลัก”</small></label>
+          <input type="text" id="f_name" required maxlength="150">
+
+          <label class="f">ประเภทคอนเทนต์ <span class="req">*</span> <small>ติ๊กได้หลายข้อ · อันแรกที่ติ๊กใช้เป็นหัวข้อตอนพิมพ์</small></label>
+          <div class="chips" id="typeChips"></div>
+          <div class="addtype">
+            <input type="text" id="newType" placeholder="+ เพิ่มประเภทใหม่">
+            <button class="btn sm" type="button" id="btnAddType">เพิ่ม</button>
+          </div>
+
+          <label class="f">คำอธิบาย / Caption <small>ภาพนี้คืออะไร ใช้ทำอะไร</small></label>
+          <textarea id="f_desc"></textarea>
+
+          <div class="row2">
+            <div>
+              <label class="f">แท็ก / คีย์เวิร์ด <small>คั่นด้วย ,</small></label>
+              <input type="text" id="f_tags" placeholder="ลดราคา, สีแดง, ปีใหม่">
+            </div>
+            <div>
+              <label class="f">โปรเจกต์ / แคมเปญ</label>
+              <input type="text" id="f_project" list="projectList">
+              <datalist id="projectList"></datalist>
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label class="f">เครดิต / เจ้าของภาพ</label>
+              <input type="text" id="f_credit" placeholder="ทีมกราฟิก / ชื่อช่างภาพ">
+            </div>
+            <div>
+              <label class="f">สิทธิ์การใช้งาน</label>
+              <select id="f_rights"></select>
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label class="f">URL ต้นฉบับ <small>(ถ้ามี)</small></label>
+              <input type="url" id="f_sourceUrl" placeholder="https://">
+            </div>
+            <div>
+              <label class="f">สถานะ</label>
+              <select id="f_status"></select>
+            </div>
+          </div>
+          <label class="f">หมายเหตุ</label>
+          <input type="text" id="f_note">
+
+          <label class="keep">
+            <input type="checkbox" id="keepFields" checked> คงค่าประเภท/โปรเจกต์/เครดิตไว้สำหรับภาพถัดไป
+          </label>
+          <button class="btn pri block" type="submit" id="btnSave">💾 บันทึกลง Google Sheet</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ คลังภาพ ============ -->
+  <section class="panel" id="p-lib">
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="🔎 ค้นหาชื่อ คำอธิบาย แท็ก โปรเจกต์ รหัส...">
+      <select id="fType"><option value="">ทุกประเภท</option></select>
+      <select id="fProject"><option value="">ทุกโปรเจกต์</option></select>
+      <button class="btn" id="btnReload" type="button">↻ รีเฟรช</button>
+    </div>
+    <div class="selbar">
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="ckAll"> เลือกทั้งหมดที่แสดง</label>
+      <span id="selInfo">ยังไม่ได้เลือก</span>
+      <span class="sp"></span>
+      <button class="btn sm" id="btnCopyRows" type="button">📄 คัดลอกข้อมูล</button>
+      <button class="btn sm" id="btnPrint" type="button">🖨️ พิมพ์ / สรุป PDF</button>
+    </div>
+    <div class="gallery" id="gallery"></div>
+    <div class="empty" id="libEmpty" hidden>ยังไม่มีภาพ — ไปที่แท็บ “บันทึกภาพ” แล้ววางภาพแรกได้เลย</div>
+  </section>
+
+  <!-- ============ คู่มือฟิลด์ ============ -->
+  <section class="panel" id="p-guide">
+    <div class="card">
+      <h2>ถ้าเก็บข้อมูลแบบภาพ ต้องบันทึกอะไรบ้าง</h2>
+      <p class="hint" style="margin-top:0">แบ่งเป็น 3 กลุ่ม: <span class="tag req">ต้องกรอก</span> คนบันทึกใส่เอง · <span class="tag opt">แนะนำ</span> ใส่แล้วค้นหา/ใช้งานง่ายขึ้น · <span class="tag auto">อัตโนมัติ</span> ระบบบันทึกให้เอง</p>
+      <h3>ก. ระบุตัวตนของภาพ — “ภาพนี้คืออะไร”</h3>
+      <table class="guide">
+        <tr><th style="width:170px">ฟิลด์</th><th style="width:90px">กลุ่ม</th><th>ทำไมต้องเก็บ / ตัวอย่าง</th></tr>
+        <tr><td>ชื่อภาพ</td><td><span class="tag req">ต้องกรอก</span></td><td>ใช้ค้นหาและเป็นหัวภาพตอนพิมพ์ · ตั้งแบบ <i>[เรื่อง] – [ใช้ที่ไหน] – [เวอร์ชัน]</i> เช่น “โปร 11.11 – โพสต์หลัก – v2”</td></tr>
+        <tr><td>ประเภทคอนเทนต์</td><td><span class="tag req">ต้องกรอก</span></td><td>จัดกลุ่ม/กรอง/แบ่งหัวข้อในรายงาน PDF · รายการดึงจากแท็บ <b>ContentTypes</b></td></tr>
+        <tr><td>คำอธิบาย / Caption</td><td><span class="tag opt">แนะนำ</span></td><td>บอกว่าในภาพมีอะไร ใช้ทำอะไร หรือแคปชันที่จะโพสต์คู่กัน</td></tr>
+        <tr><td>แท็ก / คีย์เวิร์ด</td><td><span class="tag opt">แนะนำ</span></td><td>คำที่คนจะใช้ค้น เช่น สินค้า สี เทศกาล</td></tr>
+        <tr><td>โปรเจกต์ / แคมเปญ</td><td><span class="tag opt">แนะนำ</span></td><td>ดึงภาพทั้งแคมเปญออกมาพิมพ์/สรุปได้ในครั้งเดียว</td></tr>
+      </table>
+      <h3>ข. ที่มาและสิทธิ์ — “ใช้ได้ไหม ของใคร”</h3>
+      <table class="guide">
+        <tr><th style="width:170px">ฟิลด์</th><th style="width:90px">กลุ่ม</th><th>ทำไมต้องเก็บ / ตัวอย่าง</th></tr>
+        <tr><td>เครดิต / เจ้าของภาพ</td><td><span class="tag opt">แนะนำ</span></td><td>ใครถ่าย/ออกแบบ ต้องให้เครดิตใคร</td></tr>
+        <tr><td>สิทธิ์การใช้งาน</td><td><span class="tag opt">แนะนำ</span></td><td>กันการนำภาพที่ไม่มีสิทธิ์ไปใช้ภายนอก (ของเราเอง / ได้รับอนุญาต / ใช้ภายในเท่านั้น ฯลฯ)</td></tr>
+        <tr><td>URL ต้นฉบับ</td><td><span class="tag opt">แนะนำ</span></td><td>ภาพมาจากไหน ตามกลับไปหาต้นทางได้ (ระบบเติมให้ถ้าวางจากลิงก์)</td></tr>
+        <tr><td>วิธีนำเข้า</td><td><span class="tag auto">อัตโนมัติ</span></td><td>วางภาพ / ลิงก์ / อัปโหลดไฟล์</td></tr>
+        <tr><td>สถานะ</td><td><span class="tag opt">แนะนำ</span></td><td>ใช้งาน / ร่าง-รออนุมัติ / เก็บถาวร</td></tr>
+      </table>
+      <h3>ค. ข้อมูลเทคนิคของไฟล์ — “ไฟล์เป็นแบบไหน อยู่ที่ไหน”</h3>
+      <table class="guide">
+        <tr><th style="width:170px">ฟิลด์</th><th style="width:90px">กลุ่ม</th><th>ทำไมต้องเก็บ / ตัวอย่าง</th></tr>
+        <tr><td>รหัสภาพ (ID)</td><td><span class="tag auto">อัตโนมัติ</span></td><td>รหัสไม่ซ้ำ เช่น IMG-261110-142233-K7Q ใช้อ้างอิงในงาน/แชต</td></tr>
+        <tr><td>กว้าง × สูง (px), อัตราส่วน</td><td><span class="tag auto">อัตโนมัติ</span></td><td>รู้ทันทีว่าเหมาะกับ Feed (4:5, 1:1), Story (9:16) หรือแบนเนอร์</td></tr>
+        <tr><td>ชนิดไฟล์, ขนาดไฟล์</td><td><span class="tag auto">อัตโนมัติ</span></td><td>JPG/PNG/WebP/GIF และขนาด KB — เช็กข้อจำกัดของแพลตฟอร์มก่อนอัป</td></tr>
+        <tr><td>ชื่อไฟล์, Drive File ID, ลิงก์ไฟล์ Drive</td><td><span class="tag auto">อัตโนมัติ</span></td><td>ตำแหน่งไฟล์ต้นฉบับ (ไบต์ตรงตามต้นฉบับ ไม่ถูกบีบอัด)</td></tr>
+        <tr><td>ลิงก์ภาพตรง</td><td><span class="tag auto">อัตโนมัติ</span></td><td>ลิงก์ที่แปะในเว็บ/แชต/สูตร IMAGE() ได้ทันที</td></tr>
+        <tr><td>ตัวอย่างภาพ</td><td><span class="tag auto">อัตโนมัติ</span></td><td>สูตร =IMAGE() แสดงภาพย่อใน Sheet</td></tr>
+        <tr><td>SHA-256</td><td><span class="tag auto">อัตโนมัติ</span></td><td>ลายนิ้วมือไฟล์ ใช้เตือนเมื่อบันทึกภาพเดิมซ้ำ</td></tr>
+        <tr><td>วันที่บันทึก, ผู้บันทึก, อัปเดตล่าสุด</td><td><span class="tag auto">อัตโนมัติ</span></td><td>ตรวจย้อนหลังได้ว่าใครเพิ่ม/แก้เมื่อไร</td></tr>
+        <tr><td>หมายเหตุ</td><td><span class="tag opt">แนะนำ</span></td><td>เรื่องอื่น ๆ เช่น “ห้ามใช้หลัง 31 ธ.ค.”</td></tr>
+      </table>
+      <h3>เรื่องคุณภาพไฟล์</h3>
+      <ul class="guide-list">
+        <li>ระบบเก็บ<b>ไบต์ของไฟล์ตามที่ได้รับมา</b>ลง Drive โดยไม่ย่อหรือบีบอัดซ้ำ</li>
+        <li><b>ดาวน์โหลดต้นฉบับ</b> = ได้ไฟล์เดิมทุกไบต์ (JPG ก็ได้ JPG, GIF ก็ได้ GIF)</li>
+        <li><b>คัดลอกภาพ</b> = เบราว์เซอร์ให้คัดลอกภาพได้เฉพาะรูปแบบ PNG ระบบจึงแปลงเป็น PNG ขนาดเต็ม ซึ่งไม่ลดคุณภาพ พิกเซลตรงกับต้นฉบับ (แต่ GIF จะเหลือเฟรมแรก)</li>
+        <li>ภาพที่ “คัดลอกรูปภาพ” จากเว็บ เบราว์เซอร์จะส่งมาเป็น PNG — ถ้าต้องการไฟล์ต้นฉบับแท้ ให้วาง<b>ลิงก์ภาพ</b>แทน (ระบบจะเสนอให้ดึงต้นฉบับเองถ้าเจอลิงก์ในคลิปบอร์ด)</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- viewer -->
+<div class="modal" id="mView"><div class="mbox view">
+  <div class="mhead"><h2 id="vTitle">ภาพ</h2><button class="x" data-close>×</button></div>
+  <div class="mbody">
+    <div class="notice" id="vNotice" hidden style="margin:0 0 14px"></div>
+    <div class="vgrid">
+      <div class="vstage" id="vImgWrap"><span class="spin dark"></span></div>
+      <div class="kv" id="vKv"></div>
+    </div>
+  </div>
+  <div class="mfoot" id="vActs"></div>
+</div></div>
+
+<!-- edit -->
+<div class="modal" id="mEdit"><div class="mbox">
+  <div class="mhead"><h2>แก้ไขข้อมูลภาพ</h2><button class="x" data-close>×</button></div>
+  <div class="mbody">
+    <label class="f">ชื่อภาพ</label><input type="text" id="e_name">
+    <label class="f">ประเภทคอนเทนต์</label><div class="chips" id="e_types"></div>
+    <label class="f">คำอธิบาย / Caption</label><textarea id="e_desc"></textarea>
+    <div class="row2">
+      <div><label class="f">แท็ก</label><input type="text" id="e_tags"></div>
+      <div><label class="f">โปรเจกต์ / แคมเปญ</label><input type="text" id="e_project" list="projectList"></div>
+    </div>
+    <div class="row2">
+      <div><label class="f">เครดิต</label><input type="text" id="e_credit"></div>
+      <div><label class="f">สิทธิ์การใช้งาน</label><select id="e_rights"></select></div>
+    </div>
+    <div class="row2">
+      <div><label class="f">URL ต้นฉบับ</label><input type="url" id="e_sourceUrl"></div>
+      <div><label class="f">สถานะ</label><select id="e_status"></select></div>
+    </div>
+    <label class="f">หมายเหตุ</label><input type="text" id="e_note">
+  </div>
+  <div class="mfoot">
+    <button class="btn bad grow" id="btnDelete" type="button">🗑️ ลบ</button>
+    <button class="btn" data-close type="button">ยกเลิก</button>
+    <button class="btn pri" id="btnUpdate" type="button">บันทึกการแก้ไข</button>
+  </div>
+</div></div>
+
+<!-- print -->
+<div class="modal" id="mPrint"><div class="mbox wide">
+  <div class="mhead"><h2>พิมพ์ / สรุปเป็น PDF</h2><button class="x" data-close>×</button></div>
+  <div class="mbody">
+    <div class="printgrid">
+      <div class="popts">
+        <div class="grp">
+          <b>หัวรายงาน</b>
+          <input type="text" id="pTitle" value="สรุปคลังภาพ">
+          <input type="text" id="pSub" placeholder="หัวข้อรอง / ผู้จัดทำ (ถ้ามี)" style="margin-top:6px">
+        </div>
+        <div class="grp">
+          <b>แบ่งหัวข้อตาม</b>
+          <label><input type="radio" name="pGroup" value="type" checked> ประเภทคอนเทนต์</label>
+          <label><input type="radio" name="pGroup" value="project"> โปรเจกต์ / แคมเปญ</label>
+          <label><input type="radio" name="pGroup" value="none"> ไม่แบ่งหัวข้อ</label>
+          <label><input type="checkbox" id="pBreak"> ขึ้นหน้าใหม่ทุกหัวข้อ</label>
+        </div>
+        <div class="grp">
+          <b>รูปแบบหน้า</b>
+          <label><input type="radio" name="pLayout" value="1"> ภาพใหญ่ 1 ภาพ/แถว</label>
+          <label><input type="radio" name="pLayout" value="2" checked> 2 ภาพ/แถว</label>
+          <label><input type="radio" name="pLayout" value="3"> 3 ภาพ/แถว</label>
+          <label><input type="radio" name="pLayout" value="list"> ตาราง (ภาพย่อ + ข้อมูล)</label>
+        </div>
+        <div class="grp">
+          <b>กระดาษ</b>
+          <div class="seg">
+            <label><input type="radio" name="pOrient" value="portrait" checked> A4 แนวตั้ง</label>
+            <label><input type="radio" name="pOrient" value="landscape"> A4 แนวนอน</label>
+          </div>
+        </div>
+        <div class="grp">
+          <b>ข้อมูลที่แสดงใต้ภาพ</b>
+          <div id="pFields" class="seg"></div>
+        </div>
+        <div class="grp">
+          <label><input type="checkbox" id="pSummary" checked> ตารางสรุปจำนวนต่อหัวข้อ</label>
+          <label><input type="checkbox" id="pToc" checked> สารบัญรายการภาพท้ายรายงาน</label>
+        </div>
+      </div>
+      <div class="pright">
+        <div id="pLoading" hidden><span class="spin dark"></span> กำลังโหลดภาพต้นฉบับ <span id="pLoadTxt"></span><div class="progress"><i id="pBar"></i></div></div>
+        <div class="ppreview"><div class="paper" id="pPaper"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <span class="hint grow" style="margin:0;align-self:center">ในหน้าพิมพ์ เลือกปลายทาง “บันทึกเป็น PDF” ได้</span>
+    <button class="btn" id="btnPdfDrive" type="button">☁️ สร้าง PDF เก็บใน Drive</button>
+    <button class="btn pri" id="btnDoPrint" type="button">🖨️ พิมพ์ / บันทึก PDF</button>
+  </div>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const ROOT = window.__IV_ROOT || document;          // ฝังในแอปหลัก = Shadow DOM, เปิดเดี่ยว = document
+const EMBED = !!window.__IV_ROOT;
+const isVisible = () => !EMBED || (window.__IV_VISIBLE ? window.__IV_VISIBLE() : true);
+const $ = s => ROOT.querySelector(s);
+const $$ = s => Array.from(ROOT.querySelectorAll(s));
+const OFFSCREEN = 'position:fixed;left:-9999px;top:0;opacity:0';
+function printArea(){
+  let el = document.getElementById('ivPrintArea');
+  if (!el){
+    const st = document.createElement('style'); st.id = 'ivPrintStyle';
+    st.textContent = '#ivPrintArea{display:none}@media print{html,body{background:#fff!important}body>*:not(#ivPrintArea){display:none!important}#ivPrintArea{display:block!important}}';
+    document.head.appendChild(st);
+    el = document.createElement('div'); el.id = 'ivPrintArea'; document.body.appendChild(el);
+  }
+  return el;
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const run = (fn, ...args) => new Promise((res, rej) => {
+  google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e && e.message ? e : new Error(String(e))))[fn](...args);
+});
+
+const S = { types: [], records: [], rights: [], status: [], selected: new Set(), cache: {}, img: null, editId: null };
+
+/* ---------------- toast ---------------- */
+let toastT;
+function toast(msg, bad){
+  const t = $('#toast'); t.textContent = msg; t.className = 'on' + (bad ? ' bad' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = '', bad ? 5000 : 2600);
+}
+const fail = e => { console.error(e); toast('⚠️ ' + (e && e.message || e), true); };
+
+/* ---------------- tabs / modal ---------------- */
+$$('.tab').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function showTab(t){
+  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + t));
+  if (t === 'lib') renderLib();
+}
+const openModal = id => $(id).classList.add('on');
+const closeModal = id => $(id).classList.remove('on');
+$$('.modal').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m || e.target.hasAttribute('data-close')) m.classList.remove('on'); });
+});
+ROOT.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.modal.on').forEach(m => m.classList.remove('on')); });
+const activeTab = () => ($('.tab.on') || {}).dataset.tab;
+
+/* ---------------- init ---------------- */
+function fillSelect(sel, arr){ sel.innerHTML = '<option value="">— เลือก —</option>' + arr.map(v => '<option>' + esc(v) + '</option>').join(''); }
+async function init(){
+  try{
+    const d = await run('iv_getInit');
+    S.types = d.types; S.records = d.records; S.rights = d.rights; S.status = d.status;
+    if (d.mainUrl && !EMBED) $('#lnkMain').href = d.mainUrl; else $('#lnkMain').hidden = true;
+    $('#lnkSheet').href = d.sheetUrl; $('#lnkFolder').href = d.folderUrl;
+    S.maxMB = d.maxMB;
+    fillSelect($('#f_rights'), S.rights); fillSelect($('#e_rights'), S.rights);
+    fillSelect($('#f_status'), S.status); fillSelect($('#e_status'), S.status);
+    $('#f_status').value = S.status[0] || '';
+    renderTypeChips($('#typeChips'), []);
+    refreshFilters(); updateCount();
+  }catch(e){ fail(e); }
+}
+
+/* ---------------- content type chips ---------------- */
+function renderTypeChips(box, checked){
+  box.innerHTML = S.types.map(t => {
+    const on = checked.indexOf(t) > -1;
+    return '<label class="chip' + (on ? ' on' : '') + '"><input type="checkbox" value="' + esc(t) + '"' + (on ? ' checked' : '') + '>' + esc(t) + '</label>';
+  }).join('') || '<span class="hint">ยังไม่มีประเภท — เพิ่มด้านล่าง หรือใส่ในแท็บ ContentTypes</span>';
+  box._order = box._order || [];
+  box.onchange = e => {
+    const lab = e.target.closest('.chip'); if (!lab) return;
+    lab.classList.toggle('on', e.target.checked);
+    const v = e.target.value;
+    box._order = box._order.filter(x => x !== v);
+    if (e.target.checked) box._order.push(v);
+  };
+  box._order = checked.slice();
+}
+function getChecked(box){
+  const now = $$('#' + box.id + ' input:checked').map(i => i.value);
+  const ordered = (box._order || []).filter(v => now.indexOf(v) > -1);
+  now.forEach(v => { if (ordered.indexOf(v) === -1) ordered.push(v); });
+  return ordered;
+}
+$('#btnAddType').onclick = addType;
+$('#newType').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); addType(); } });
+async function addType(){
+  const v = $('#newType').value.trim(); if (!v) return;
+  const keep = getChecked($('#typeChips')); keep.push(v);
+  try{
+    S.types = await run('iv_addContentType', v);
+    renderTypeChips($('#typeChips'), keep); $('#newType').value = ''; refreshFilters();
+    toast('เพิ่มประเภท “' + v + '” แล้ว');
+  }catch(e){ fail(e); }
+}
+
+/* ---------------- image intake ---------------- */
+const drop = $('#drop');
+function b64ToBlob(b64, mime){
+  const bin = atob(b64), n = bin.length, u = new Uint8Array(n);
+  for (let i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+  return new Blob([u], { type: mime });
+}
+function readAsDataURL(blob){
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+}
+function imgDims(src){
+  return new Promise(res => { const i = new Image(); i.onload = () => res({ w: i.naturalWidth, h: i.naturalHeight }); i.onerror = () => res({ w: 0, h: 0 }); i.src = src; });
+}
+const fmtSize = b => b > 1048576 ? (b / 1048576).toFixed(2) + ' MB' : Math.round(b / 1024) + ' KB';
+
+async function setImage({ dataBase64, mimeType, fileName, size, source, sourceUrl }){
+  const dataUrl = 'data:' + mimeType + ';base64,' + dataBase64;
+  const d = await imgDims(dataUrl);
+  S.img = { dataBase64, mimeType, fileName: fileName || '', size, width: d.w, height: d.h, source, sourceUrl: sourceUrl || '' };
+  $('#previewImg').src = dataUrl; $('#previewImg').hidden = false;
+  $('#dropEmpty').hidden = true; $('#btnClearImg').hidden = false; drop.classList.add('has');
+  $('#imgMeta').innerHTML = [
+    '<span class="pill ok">✓ ' + esc(source) + '</span>',
+    '<span class="pill">' + esc(mimeType.replace('image/', '').toUpperCase()) + '</span>',
+    d.w ? '<span class="pill">' + d.w + ' × ' + d.h + ' px</span>' : '',
+    '<span class="pill">' + fmtSize(size) + '</span>'
+  ].join('');
+  if (sourceUrl && !$('#f_sourceUrl').value) $('#f_sourceUrl').value = sourceUrl;
+  if (!$('#f_name').value && fileName && !/^image(\.\w+)?$/i.test(fileName)) $('#f_name').value = fileName.replace(/\.\w+$/, '').replace(/[_-]+/g, ' ');
+  if (S.maxMB && size > S.maxMB * 1048576) toast('ไฟล์ใหญ่เกิน ' + S.maxMB + ' MB จะบันทึกไม่ได้', true);
+  $('#f_name').focus();
+}
+async function setImageFromBlob(blob, source, fileName){
+  if (!blob || !/^image\//.test(blob.type)) return toast('ไฟล์นี้ไม่ใช่ภาพ', true);
+  const dataUrl = await readAsDataURL(blob); // อ่านไบต์ตรง ๆ — ไม่ผ่าน canvas คุณภาพไม่เปลี่ยน
+  await setImage({ dataBase64: dataUrl.split(',')[1], mimeType: blob.type, fileName, size: blob.size, source });
+  $('#origHint').hidden = true;
+}
+function clearImage(){
+  S.img = null; $('#previewImg').hidden = true; $('#previewImg').removeAttribute('src');
+  $('#dropEmpty').hidden = false; $('#btnClearImg').hidden = true; drop.classList.remove('has');
+  $('#imgMeta').innerHTML = ''; $('#origHint').hidden = true; $('#urlInput').value = '';
+}
+$('#btnClearImg').onclick = e => { e.stopPropagation(); clearImage(); };
+
+async function loadFromUrl(url){
+  url = String(url || '').trim(); if (!url) return;
+  if (/^data:image\//i.test(url)){
+    const m = url.match(/^data:([^;,]+)(;base64)?,(.*)$/i);
+    if (!m) return toast('data URL ไม่ถูกต้อง', true);
+    const b64 = m[2] ? m[3] : btoa(unescape(decodeURIComponent(m[3])));
+    return setImage({ dataBase64: b64, mimeType: m[1], size: Math.round(b64.length * 0.75), source: 'วาง data URL' });
+  }
+  const btn = $('#btnLoadUrl'); btn.disabled = true; btn.innerHTML = '<span class="spin dark"></span> กำลังดึง';
+  try{
+    const r = await run('iv_previewUrl', url);
+    await setImage({ dataBase64: r.dataBase64, mimeType: r.mimeType, fileName: r.fileName, size: r.size, source: 'ลิงก์', sourceUrl: url });
+    $('#origHint').hidden = true;
+    toast('ดึงภาพจากลิงก์แล้ว (ไฟล์ต้นฉบับ)');
+  }catch(e){ fail(e); }
+  finally{ btn.disabled = false; btn.textContent = 'ดึงภาพ'; }
+}
+$('#btnLoadUrl').onclick = () => loadFromUrl($('#urlInput').value);
+$('#urlInput').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); loadFromUrl(e.target.value); } });
+
+function showOrigHint(src){
+  const box = $('#origHint');
+  box.innerHTML = 'พบลิงก์ต้นฉบับของภาพที่วาง — ภาพที่คัดลอกจากเว็บมักถูกแปลงเป็น PNG <button class="btn sm" type="button" id="btnUseOrig" style="margin-left:6px">ดึงไฟล์ต้นฉบับจากลิงก์แทน</button>';
+  box.hidden = false;
+  $('#btnUseOrig').onclick = () => loadFromUrl(src);
+}
+
+// วางภาพ (Ctrl+V) ได้ทุกที่ในแท็บบันทึกภาพ
+document.addEventListener('paste', async e => {
+  if (!isVisible() || activeTab() !== 'save' || $$('.modal.on').length) return;
+  const cd = e.clipboardData; if (!cd) return;
+  const file = Array.from(cd.items || []).filter(i => i.kind === 'file' && /^image\//.test(i.type)).map(i => i.getAsFile())[0];
+  const html = cd.getData('text/html') || '';
+  const text = (cd.getData('text/plain') || '').trim();
+  let htmlSrc = '';
+  const m = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (m && /^https?:/i.test(m[1])) htmlSrc = m[1].replace(/&amp;/g, '&');
+  const t = (e.composedPath && e.composedPath()[0]) || e.target;
+  const inTextField = t && t.matches && t.matches('input,textarea') && t.id !== 'urlInput';
+
+  if (file){
+    e.preventDefault();
+    await setImageFromBlob(file, 'วางภาพ', file.name);
+    if (htmlSrc){ $('#f_sourceUrl').value = htmlSrc; showOrigHint(htmlSrc); }
+    return;
+  }
+  if (inTextField) return; // ปล่อยให้วางข้อความลงช่องตามปกติ
+  if (/^(https?:\/\/\S+|data:image\/\S+)$/i.test(text)){ e.preventDefault(); $('#urlInput').value = text.slice(0, 2000); loadFromUrl(text); }
+  else if (htmlSrc){ e.preventDefault(); $('#urlInput').value = htmlSrc; loadFromUrl(htmlSrc); }
+});
+
+$('#btnReadClip').onclick = async e => {
+  e.stopPropagation();
+  try{
+    if (!navigator.clipboard || !navigator.clipboard.read) throw new Error();
+    const items = await navigator.clipboard.read();
+    for (const it of items){
+      const ty = it.types.find(x => /^image\//.test(x));
+      if (ty){ return setImageFromBlob(await it.getType(ty), 'วางภาพ', ''); }
+      if (it.types.indexOf('text/plain') > -1){
+        const txt = (await (await it.getType('text/plain')).text()).trim();
+        if (/^https?:\/\//i.test(txt)){ $('#urlInput').value = txt; return loadFromUrl(txt); }
+      }
+    }
+    toast('ไม่พบภาพในคลิปบอร์ด', true);
+  }catch(err){ toast('เบราว์เซอร์ไม่อนุญาตให้อ่านคลิปบอร์ด — กด Ctrl+V / ⌘+V แทนได้เลย'); drop.focus(); }
+};
+drop.addEventListener('click', e => { if (!S.img && !e.target.closest('button')) $('#fileInput').click(); });
+$('#fileInput').onchange = e => { const f = e.target.files[0]; if (f) setImageFromBlob(f, 'อัปโหลดไฟล์', f.name); e.target.value = ''; };
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('hover'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('hover'); }));
+drop.addEventListener('drop', e => {
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) return setImageFromBlob(f, 'อัปโหลดไฟล์', f.name);
+  const u = (e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain') || '').split('\n')[0].trim();
+  if (u){ $('#urlInput').value = u; loadFromUrl(u); }
+});
+
+/* ---------------- save ---------------- */
+$('#saveForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!S.img) return toast('ยังไม่มีภาพ — วางภาพหรือใส่ลิงก์ก่อน', true);
+  const name = $('#f_name').value.trim();
+  if (!name){ $('#f_name').focus(); return toast('กรุณาตั้งชื่อภาพ', true); }
+  const types = getChecked($('#typeChips'));
+  if (!types.length) return toast('กรุณาติ๊กประเภทคอนเทนต์อย่างน้อย 1 ข้อ', true);
+  const p = Object.assign({}, S.img, {
+    name, types,
+    desc: $('#f_desc').value.trim(), tags: $('#f_tags').value.trim(), project: $('#f_project').value.trim(),
+    credit: $('#f_credit').value.trim(), rights: $('#f_rights').value, status: $('#f_status').value,
+    note: $('#f_note').value.trim(), sourceUrl: $('#f_sourceUrl').value.trim() || S.img.sourceUrl
+  });
+  const btn = $('#btnSave'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> กำลังบันทึก...';
+  try{
+    let r = await run('iv_saveImage', p);
+    if (r.duplicate){
+      if (!confirm('ภาพนี้ถูกบันทึกไว้แล้ว:\n' + r.existing.name + ' (' + r.existing.id + ')\n\nต้องการบันทึกซ้ำอีกรายการหรือไม่?')) return;
+      p.allowDuplicate = true; r = await run('iv_saveImage', p);
+    }
+    S.records.unshift(r.record);
+    S.cache[r.record.fileId] = { b64: S.img.dataBase64, mime: S.img.mimeType };
+    toast('✅ บันทึก “' + name + '” แล้ว · ' + r.record.id);
+    resetForm(); refreshFilters(); updateCount();
+  }catch(err){ fail(err); }
+  finally{ btn.disabled = false; btn.textContent = '💾 บันทึกลง Google Sheet'; }
+});
+function resetForm(){
+  const keep = $('#keepFields').checked;
+  const keepTypes = keep ? getChecked($('#typeChips')) : [];
+  ['#f_name', '#f_desc', '#f_tags', '#f_note', '#f_sourceUrl'].forEach(s => $(s).value = '');
+  if (!keep){ ['#f_project', '#f_credit'].forEach(s => $(s).value = ''); $('#f_rights').value = ''; }
+  renderTypeChips($('#typeChips'), keepTypes);
+  clearImage(); drop.focus();
+}
+
+/* ---------------- library ---------------- */
+function updateCount(){ $('#cnt').textContent = S.records.length; }
+function refreshFilters(){
+  const ft = $('#fType'), fp = $('#fProject'), cur = ft.value, curP = fp.value;
+  const used = new Set(S.types);
+  S.records.forEach(r => splitTypes(r.types).forEach(t => used.add(t)));
+  ft.innerHTML = '<option value="">ทุกประเภท</option>' + Array.from(used).map(t => '<option>' + esc(t) + '</option>').join('');
+  ft.value = cur;
+  const projects = Array.from(new Set(S.records.map(r => r.project).filter(Boolean)));
+  fp.innerHTML = '<option value="">ทุกโปรเจกต์</option>' + projects.map(t => '<option>' + esc(t) + '</option>').join('');
+  fp.value = curP;
+  $('#projectList').innerHTML = projects.map(p => '<option value="' + esc(p) + '">').join('');
+}
+const splitTypes = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
+function filtered(){
+  const q = $('#q').value.trim().toLowerCase(), ft = $('#fType').value, fp = $('#fProject').value;
+  return S.records.filter(r => {
+    if (ft && splitTypes(r.types).indexOf(ft) === -1) return false;
+    if (fp && r.project !== fp) return false;
+    if (!q) return true;
+    return [r.name, r.desc, r.tags, r.project, r.id, r.types, r.credit, r.note].join(' ').toLowerCase().indexOf(q) > -1;
+  });
+}
+['#q', '#fType', '#fProject'].forEach(s => $(s).addEventListener('input', renderLib));
+$('#btnReload').onclick = async () => {
+  try{ S.records = await run('iv_listRecords'); refreshFilters(); updateCount(); renderLib(); toast('โหลดข้อมูลล่าสุดแล้ว'); }catch(e){ fail(e); }
+};
+
+function renderLib(){
+  const list = filtered(), g = $('#gallery');
+  $('#libEmpty').hidden = list.length > 0;
+  if (!S.records.length) $('#libEmpty').textContent = 'ยังไม่มีภาพ — ไปที่แท็บ “บันทึกภาพ” แล้ววางภาพแรกได้เลย';
+  else if (!list.length) $('#libEmpty').textContent = 'ไม่พบภาพที่ตรงกับการค้นหา';
+  g.innerHTML = list.map(r => {
+    const sel = S.selected.has(r.id);
+    return '<div class="item' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '">' +
+      '<label class="ck"><input type="checkbox" data-act="sel"' + (sel ? ' checked' : '') + '></label>' +
+      '<div class="thumb" data-act="view"><img loading="lazy" alt="" data-fid="' + esc(r.fileId) + '" src="' + esc(r.thumbUrl) + '"></div>' +
+      '<div class="body"><div class="nm">' + esc(r.name) + '</div>' +
+      '<div class="tchips">' + splitTypes(r.types).map(t => '<span>' + esc(t) + '</span>').join('') + '</div>' +
+      '<div class="sm">' + [r.width && (r.width + '×' + r.height), r.ratio, (r.mimeType || '').replace('image/', '').toUpperCase(), r.sizeKB && (r.sizeKB + ' KB')].filter(Boolean).join(' · ') + '</div>' +
+      '<div class="sm">' + esc(r.id) + ' · ' + esc(r.createdAt) + '</div></div>' +
+      '<div class="acts">' +
+        '<button class="btn" data-act="copy" title="คัดลอกภาพไปวางที่อื่น">📋 คัดลอกภาพ</button>' +
+        '<button class="btn" data-act="dl" title="ดาวน์โหลดไฟล์ต้นฉบับ">⬇️</button>' +
+        '<button class="btn" data-act="link" title="คัดลอกลิงก์ภาพตรง">🔗</button>' +
+        '<button class="btn" data-act="edit" title="แก้ไข">✏️</button>' +
+      '</div></div>';
+  }).join('');
+  // ภาพย่อโหลดไม่ได้ (ไฟล์ไม่ได้แชร์) -> ลองลิงก์ตรง -> สุดท้ายดึงจากเซิร์ฟเวอร์
+  $$('#gallery img[data-fid]').forEach(img => {
+    img.onerror = function(){
+      const fid = this.dataset.fid;
+      if (!this.dataset.try){ this.dataset.try = '1'; this.src = 'https://lh3.googleusercontent.com/d/' + fid + '=w600'; return; }
+      this.onerror = null;
+      getImageData(fid).then(d => { this.src = 'data:' + d.mime + ';base64,' + d.b64; }).catch(() => {});
+    };
+  });
+  updateSel();
+}
+function updateSel(){
+  const n = S.selected.size;
+  $('#selInfo').textContent = n ? 'เลือกแล้ว ' + n + ' ภาพ' : 'ยังไม่ได้เลือก';
+  $('#btnPrint').disabled = !n; $('#btnCopyRows').disabled = !n;
+  const vis = filtered();
+  $('#ckAll').checked = vis.length > 0 && vis.every(r => S.selected.has(r.id));
+}
+$('#ckAll').onchange = e => { filtered().forEach(r => e.target.checked ? S.selected.add(r.id) : S.selected.delete(r.id)); renderLib(); };
+const byId = id => S.records.find(r => r.id === id);
+
+$('#gallery').addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const card = el.closest('.item'); const r = byId(card.dataset.id); if (!r) return;
+  const act = el.dataset.act;
+  if (act === 'sel'){ el.checked ? S.selected.add(r.id) : S.selected.delete(r.id); card.classList.toggle('sel', el.checked); updateSel(); return; }
+  if (act === 'view') openViewer(r);
+  if (act === 'copy') copyImage(r);
+  if (act === 'dl') downloadOriginal(r);
+  if (act === 'link') copyText(r.directUrl, 'คัดลอกลิงก์ภาพแล้ว');
+  if (act === 'edit') openEdit(r);
+});
+
+/* ---------------- original image data (cached) ---------------- */
+async function getImageData(fid){
+  if (S.cache[fid]) return S.cache[fid];
+  const d = await run('iv_getImageData', fid);
+  return (S.cache[fid] = { b64: d.dataBase64, mime: d.mimeType });
+}
+const dataUrlOf = d => 'data:' + d.mime + ';base64,' + d.b64;
+
+/* ---------------- copy / download ---------------- */
+function toPng(blob){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(blob), img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight; // ขนาดเต็ม ไม่ย่อ
+      c.getContext('2d').drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? res(b) : rej(new Error('แปลงภาพไม่สำเร็จ')), 'image/png');
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('เปิดภาพไม่สำเร็จ')); };
+    img.src = url;
+  });
+}
+async function copyImage(r){
+  toast('กำลังเตรียมภาพต้นฉบับ...');
+  const pngPromise = getImageData(r.fileId).then(d => {
+    const blob = b64ToBlob(d.b64, d.mime);
+    return d.mime === 'image/png' ? blob : toPng(blob);
+  });
+  try{
+    if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) throw new Error('unsupported');
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngPromise })]);
+    toast('📋 คัดลอกภาพแล้ว ' + (r.width ? r.width + '×' + r.height + ' px ' : '') + '— วาง (Ctrl+V) ในงานได้เลย');
+  }catch(err){
+    try{
+      const d = await getImageData(r.fileId);
+      if (execCopyImage(dataUrlOf(d))) return toast('📋 คัดลอกภาพแล้ว — วางในงานได้เลย');
+    }catch(e2){}
+    openViewer(r, 'เบราว์เซอร์ไม่อนุญาตให้คัดลอกอัตโนมัติในหน้านี้ — คลิกขวาที่ภาพ แล้วเลือก “คัดลอกรูปภาพ” (ได้ภาพขนาดเต็ม) หรือกด ⬇️ ดาวน์โหลดไฟล์ต้นฉบับ');
+  }
+}
+function execCopyImage(src){
+  const box = document.createElement('div');
+  box.contentEditable = 'true'; box.style.cssText = OFFSCREEN;
+  const img = document.createElement('img'); img.src = src; box.appendChild(img);
+  document.body.appendChild(box);
+  const range = document.createRange(); range.selectNode(img);
+  const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+  let ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+  sel.removeAllRanges(); box.remove();
+  return ok;
+}
+async function copyText(txt, msg){
+  try{ await navigator.clipboard.writeText(txt); }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = OFFSCREEN;
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  toast(msg || 'คัดลอกแล้ว');
+}
+async function downloadOriginal(r){
+  try{
+    toast('กำลังเตรียมไฟล์ต้นฉบับ...');
+    const d = await getImageData(r.fileId);
+    const url = URL.createObjectURL(b64ToBlob(d.b64, d.mime));
+    const a = document.createElement('a'); a.href = url; a.download = r.fileName || (r.id + '.png');
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast('⬇️ ดาวน์โหลด ' + (r.fileName || '') + ' (ไฟล์ต้นฉบับ)');
+  }catch(e){ fail(e); }
+}
+
+$('#btnCopyRows').onclick = () => {
+  const rows = S.records.filter(r => S.selected.has(r.id));
+  const head = ['รหัส', 'ชื่อภาพ', 'ประเภท', 'คำอธิบาย', 'แท็ก', 'โปรเจกต์', 'ขนาด', 'ลิงก์ภาพ'];
+  const clean = v => String(v || '').replace(/[\t\r\n]+/g, ' ');
+  const txt = [head.join('\t')].concat(rows.map(r => [r.id, r.name, r.types, r.desc, r.tags, r.project, r.width ? r.width + '×' + r.height : '', r.directUrl].map(clean).join('\t'))).join('\n');
+  copyText(txt, '📄 คัดลอกข้อมูล ' + rows.length + ' รายการ — วางใน Sheet/Excel ได้เลย');
+};
+
+/* ---------------- viewer ---------------- */
+async function openViewer(r, notice){
+  $('#vTitle').textContent = r.name;
+  $('#vNotice').hidden = !notice; $('#vNotice').textContent = notice || '';
+  $('#vImgWrap').innerHTML = '<span class="spin dark"></span> กำลังโหลดไฟล์ต้นฉบับ...';
+  const rows = [
+    ['รหัสภาพ', r.id], ['ประเภทคอนเทนต์', r.types], ['คำอธิบาย', r.desc], ['แท็ก', r.tags], ['โปรเจกต์', r.project],
+    ['เครดิต', r.credit], ['สิทธิ์การใช้งาน', r.rights], ['สถานะ', r.status], ['ขนาดภาพ', r.width ? r.width + ' × ' + r.height + ' px (' + r.ratio + ')' : ''],
+    ['ไฟล์', [r.fileName, r.mimeType, r.sizeKB && r.sizeKB + ' KB'].filter(Boolean).join(' · ')], ['วิธีนำเข้า', r.source],
+    ['URL ต้นฉบับ', r.sourceUrl ? '<a href="' + esc(r.sourceUrl) + '" target="_blank">' + esc(r.sourceUrl) + '</a>' : ''],
+    ['ลิงก์ภาพตรง', '<a href="' + esc(r.directUrl) + '" target="_blank">' + esc(r.directUrl) + '</a>'],
+    ['บันทึกโดย', [r.createdBy, r.createdAt].filter(Boolean).join(' · ')], ['หมายเหตุ', r.note]
+  ].filter(x => x[1]);
+  $('#vKv').innerHTML = rows.map(x => '<div>' + x[0] + '</div><div>' + (/^<a /.test(x[1]) ? x[1] : esc(x[1])) + '</div>').join('');
+  $('#vActs').innerHTML =
+    '<a class="btn ghost grow" href="' + esc(r.fileUrl) + '" target="_blank">📁 เปิดใน Drive</a>' +
+        '<button class="btn" data-v="link">🔗 คัดลอกลิงก์</button>' +
+    '<button class="btn" data-v="dl">⬇️ ดาวน์โหลดต้นฉบับ</button>' +
+    '<button class="btn pri" data-v="copy">📋 คัดลอกภาพ</button>';
+  $('#vActs').onclick = e => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    if (b.dataset.v === 'copy') copyImage(r);
+    if (b.dataset.v === 'dl') downloadOriginal(r);
+    if (b.dataset.v === 'link') copyText(r.directUrl, 'คัดลอกลิงก์ภาพแล้ว');
+  };
+  openModal('#mView');
+  try{
+    const d = await getImageData(r.fileId);
+    $('#vImgWrap').innerHTML = '<img class="viewer-img" alt="" src="' + dataUrlOf(d) + '">';
+  }catch(e){ $('#vImgWrap').innerHTML = '<img class="viewer-img" alt="" src="' + esc(r.directUrl) + '">'; }
+}
+
+/* ---------------- edit ---------------- */
+function openEdit(r){
+  S.editId = r.id;
+  ['name', 'desc', 'tags', 'project', 'credit', 'sourceUrl', 'note'].forEach(k => $('#e_' + k).value = r[k] || '');
+  const extra = splitTypes(r.types).filter(t => S.types.indexOf(t) === -1);
+  const saveTypes = S.types; S.types = S.types.concat(extra);
+  renderTypeChips($('#e_types'), splitTypes(r.types)); S.types = saveTypes;
+  ensureOption($('#e_rights'), r.rights); ensureOption($('#e_status'), r.status);
+  openModal('#mEdit');
+}
+function ensureOption(sel, v){
+  if (v && !Array.from(sel.options).some(o => o.value === v)){ const o = document.createElement('option'); o.textContent = v; sel.appendChild(o); }
+  sel.value = v || '';
+}
+$('#btnUpdate').onclick = async () => {
+  const f = {
+    name: $('#e_name').value.trim(), types: getChecked($('#e_types')), desc: $('#e_desc').value.trim(), tags: $('#e_tags').value.trim(),
+    project: $('#e_project').value.trim(), credit: $('#e_credit').value.trim(), rights: $('#e_rights').value,
+    status: $('#e_status').value, sourceUrl: $('#e_sourceUrl').value.trim(), note: $('#e_note').value.trim()
+  };
+  if (!f.name) return toast('ชื่อภาพห้ามว่าง', true);
+  const btn = $('#btnUpdate'); btn.disabled = true;
+  try{
+    const rec = await run('iv_updateRecord', S.editId, f);
+    const i = S.records.findIndex(r => r.id === S.editId); if (i > -1) S.records[i] = rec;
+    closeModal('#mEdit'); refreshFilters(); renderLib(); toast('บันทึกการแก้ไขแล้ว');
+  }catch(e){ fail(e); }
+  finally{ btn.disabled = false; }
+};
+$('#btnDelete').onclick = async () => {
+  const r = byId(S.editId); if (!r) return;
+  if (!confirm('ลบ “' + r.name + '” ?\n\nแถวใน Sheet จะถูกลบ และไฟล์ภาพจะย้ายไปถังขยะของ Drive (กู้คืนได้ภายใน 30 วัน)')) return;
+  try{
+    await run('iv_deleteRecord', r.id);
+    S.records = S.records.filter(x => x.id !== r.id); S.selected.delete(r.id);
+    closeModal('#mEdit'); refreshFilters(); updateCount(); renderLib(); toast('ลบแล้ว');
+  }catch(e){ fail(e); }
+};
+
+/* ---------------- print / PDF ---------------- */
+const PFIELDS = [
+  ['name', 'ชื่อภาพ', 1], ['types', 'ประเภทคอนเทนต์', 1], ['desc', 'คำอธิบาย', 1], ['tags', 'แท็ก', 0], ['project', 'โปรเจกต์', 0],
+  ['credit', 'เครดิต', 0], ['rights', 'สิทธิ์การใช้งาน', 0], ['dims', 'ขนาดภาพ', 1], ['file', 'ชนิด/ขนาดไฟล์', 0],
+  ['date', 'วันที่บันทึก', 0], ['id', 'รหัสภาพ', 1], ['link', 'ลิงก์ภาพ', 0], ['note', 'หมายเหตุ', 0]
+];
+$('#pFields').innerHTML = PFIELDS.map(f => '<label><input type="checkbox" value="' + f[0] + '"' + (f[2] ? ' checked' : '') + '> ' + f[1] + '</label>').join('');
+
+let printToken = 0;
+$('#btnPrint').onclick = async () => {
+  const items = S.records.filter(r => S.selected.has(r.id));
+  if (!items.length) return;
+  openModal('#mPrint');
+  const token = ++printToken;
+  const need = items.filter(r => !S.cache[r.fileId]);
+  if (need.length){
+    $('#pLoading').hidden = false; let done = 0;
+    const tick = () => { $('#pLoadTxt').textContent = done + '/' + need.length; $('#pBar').style.width = (done / need.length * 100) + '%'; };
+    tick();
+    const queue = need.slice();
+    const worker = async () => { while (queue.length){ const r = queue.shift(); try{ await getImageData(r.fileId); }catch(e){} done++; tick(); } };
+    await Promise.all([worker(), worker(), worker()]);
+    if (token !== printToken) return;
+    $('#pLoading').hidden = true;
+  }
+  renderPreview();
+};
+$('#mPrint .popts').addEventListener('input', () => renderPreview());
+
+function printOpts(){
+  return {
+    title: $('#pTitle').value.trim() || 'สรุปคลังภาพ',
+    sub: $('#pSub').value.trim(),
+    group: ($('input[name=pGroup]:checked') || {}).value || 'type',
+    layout: ($('input[name=pLayout]:checked') || {}).value || '2',
+    orient: ($('input[name=pOrient]:checked') || {}).value || 'portrait',
+    brk: $('#pBreak').checked, summary: $('#pSummary').checked, toc: $('#pToc').checked,
+    fields: $$('#pFields input:checked').map(i => i.value)
+  };
+}
+function renderPreview(){
+  const o = printOpts();
+  const paper = $('#pPaper');
+  paper.style.maxWidth = o.orient === 'landscape' ? '1000px' : '720px';
+  paper.innerHTML = buildReport(S.records.filter(r => S.selected.has(r.id)), o, false);
+}
+
+function fieldVal(r, k){
+  switch (k){
+    case 'dims': return r.width ? r.width + ' × ' + r.height + ' px' + (r.ratio ? ' (' + r.ratio + ')' : '') : '';
+    case 'file': return [(r.mimeType || '').replace('image/', '').toUpperCase(), r.sizeKB && r.sizeKB + ' KB'].filter(Boolean).join(' · ');
+    case 'date': return r.createdAt;
+    case 'link': return r.directUrl;
+    default: return r[k] || '';
+  }
+}
+
+/** สร้าง HTML รายงาน (ใช้ table เพื่อให้พิมพ์และแปลง PDF ใน Drive ได้ตรงกัน) */
+function buildReport(items, o, forPdf){
+  const pageW = o.orient === 'landscape' ? 960 : 660;
+  const cols = o.layout === 'list' ? 1 : Number(o.layout);
+  const maxH = { 1: 560, 2: 330, 3: 230 }[cols] || 300;
+  const label = {}; PFIELDS.forEach(f => label[f[0]] = f[1]);
+
+  const keyOf = r => o.group === 'type' ? (splitTypes(r.types)[0] || 'ไม่ระบุประเภท') : o.group === 'project' ? (r.project || 'ไม่ระบุโปรเจกต์') : '';
+  const groups = [], gmap = {};
+  items.forEach(r => { const k = keyOf(r); if (!gmap[k]){ gmap[k] = []; groups.push(k); } gmap[k].push(r); });
+
+  const imgTag = (r, boxW, boxH) => {
+    const d = S.cache[r.fileId]; const src = d ? dataUrlOf(d) : r.directUrl;
+    let w = Number(r.width) || boxW, h = Number(r.height) || Math.round(boxW * 0.75);
+    const s = Math.min(1, boxW / w, boxH / h); w = Math.round(w * s); h = Math.round(h * s);
+    return '<img src="' + src + '" width="' + w + '" height="' + h + '" style="width:' + w + 'px;height:' + h + 'px;border:1px solid #e3e8ef">';
+  };
+  const meta = r => o.fields.filter(k => k !== 'name').map(k => {
+    const v = fieldVal(r, k); if (!v) return '';
+    return '<div style="font-size:11px;color:#344054;margin-top:2px;word-break:break-all"><span style="color:#667085">' + label[k] + ':</span> ' + esc(v) + '</div>';
+  }).join('');
+
+  let num = 0;
+  const css =
+    '<style>' +
+    '@page{size:A4 ' + o.orient + ';margin:12mm}' +
+    '.ivr{font-family:Prompt,"Noto Sans Thai",Tahoma,sans-serif;color:#1b2433;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.ivr table{border-collapse:collapse;width:100%}' +
+    '.ivr .cell{page-break-inside:avoid;break-inside:avoid}' +
+    '.ivr h2{page-break-after:avoid;break-after:avoid}' +
+    '</style>';
+
+  let h = css + '<div class="ivr">';
+  h += '<table><tr><td style="border-bottom:3px solid #1f3a5f;padding-bottom:8px">' +
+    '<div style="font-size:24px;font-weight:700">' + esc(o.title) + '</div>' +
+    (o.sub ? '<div style="font-size:14px;color:#475467">' + esc(o.sub) + '</div>' : '') +
+    '<div style="font-size:12px;color:#667085;margin-top:2px">จำนวน ' + items.length + ' ภาพ · พิมพ์เมื่อ ' + new Date().toLocaleString('th-TH') + '</div>' +
+    '</td></tr></table>';
+
+  if (o.summary && o.group !== 'none'){
+    h += '<div style="font-size:15px;font-weight:700;margin:14px 0 6px">สรุปจำนวนภาพตาม' + (o.group === 'type' ? 'ประเภทคอนเทนต์' : 'โปรเจกต์') + '</div>' +
+      '<table style="font-size:12.5px"><tr style="background:#f2f5f9"><th style="text-align:left;padding:5px 8px;border:1px solid #d0d7e2;width:50px">ที่</th><th style="text-align:left;padding:5px 8px;border:1px solid #d0d7e2">หัวข้อ</th><th style="text-align:right;padding:5px 8px;border:1px solid #d0d7e2;width:90px">จำนวน</th></tr>' +
+      groups.map((g, i) => '<tr><td style="padding:5px 8px;border:1px solid #d0d7e2">' + (i + 1) + '</td><td style="padding:5px 8px;border:1px solid #d0d7e2">' + esc(g) + '</td><td style="padding:5px 8px;border:1px solid #d0d7e2;text-align:right">' + gmap[g].length + '</td></tr>').join('') +
+      '<tr style="font-weight:700"><td style="padding:5px 8px;border:1px solid #d0d7e2" colspan="2">รวม</td><td style="padding:5px 8px;border:1px solid #d0d7e2;text-align:right">' + items.length + '</td></tr></table>';
+  }
+
+  groups.forEach((g, gi) => {
+    const list = gmap[g];
+    const brk = o.brk && (gi > 0 || o.summary) ? 'page-break-before:always;break-before:page;' : '';
+    if (g) h += '<h2 style="' + brk + 'font-size:17px;margin:20px 0 8px;padding:6px 10px;background:#1f3a5f;color:#fff;border-radius:6px">' + (gi + 1) + '. ' + esc(g) + ' <span style="font-weight:400;font-size:13px">(' + list.length + ' ภาพ)</span></h2>';
+    else h += '<div style="height:14px"></div>';
+
+    if (o.layout === 'list'){
+      const tw = 170;
+      h += '<table style="font-size:12px">';
+      list.forEach(r => {
+        num++;
+        h += '<tr class="cell"><td style="width:' + (tw + 12) + 'px;padding:8px 6px;border-bottom:1px solid #e3e8ef;vertical-align:top;text-align:center">' + imgTag(r, tw, 150) + '</td>' +
+          '<td style="padding:8px 6px;border-bottom:1px solid #e3e8ef;vertical-align:top">' +
+          '<div style="font-weight:700;font-size:13.5px">' + num + '. ' + esc(r.name) + '</div>' + meta(r) + '</td></tr>';
+      });
+      h += '</table>';
+    } else {
+      const cw = Math.floor(pageW / cols) - 14;
+      h += '<table style="table-layout:fixed">';
+      for (let i = 0; i < list.length; i += cols){
+        h += '<tr>';
+        for (let c = 0; c < cols; c++){
+          const r = list[i + c];
+          if (!r){ h += '<td style="width:' + (100 / cols) + '%"></td>'; continue; }
+          num++;
+          h += '<td class="cell" style="width:' + (100 / cols) + '%;vertical-align:top;padding:7px">' +
+            '<div class="cell" style="border:1px solid #e3e8ef;border-radius:8px;padding:8px">' +
+            '<div style="text-align:center">' + imgTag(r, cw - 18, maxH) + '</div>' +
+            (o.fields.indexOf('name') > -1 ? '<div style="font-weight:700;font-size:13px;margin-top:6px">' + num + '. ' + esc(r.name) + '</div>' : '') +
+            meta(r) + '</div></td>';
+        }
+        h += '</tr>';
+      }
+      h += '</table>';
+    }
+  });
+
+  if (o.toc){
+    h += '<div style="page-break-before:always;break-before:page;font-size:15px;font-weight:700;margin:6px 0">รายการภาพทั้งหมด</div>' +
+      '<table style="font-size:11.5px"><tr style="background:#f2f5f9">' +
+      ['ที่', 'รหัส', 'ชื่อภาพ', 'ประเภท', 'ขนาด', 'ลิงก์ภาพ'].map(x => '<th style="text-align:left;padding:4px 6px;border:1px solid #d0d7e2">' + x + '</th>').join('') + '</tr>';
+    let n = 0;
+    groups.forEach(g => gmap[g].forEach(r => {
+      n++;
+      h += '<tr>' + [n, r.id, r.name, r.types, r.width ? r.width + '×' + r.height : '', r.directUrl].map(v => '<td style="padding:4px 6px;border:1px solid #d0d7e2;word-break:break-all">' + esc(v) + '</td>').join('') + '</tr>';
+    }));
+    h += '</table>';
+  }
+  h += '</div>';
+  return h;
+}
+
+$('#btnDoPrint').onclick = () => {
+  const o = printOpts();
+  const pa = printArea();
+  pa.innerHTML = buildReport(S.records.filter(r => S.selected.has(r.id)), o, false);
+  const imgs = Array.from(pa.querySelectorAll('img'));
+  Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))).then(() => {
+    window.print();
+  });
+};
+$('#btnPdfDrive').onclick = async () => {
+  const o = printOpts(); const btn = $('#btnPdfDrive');
+  btn.disabled = true; btn.innerHTML = '<span class="spin dark"></span> กำลังสร้าง PDF...';
+  try{
+    const html = '<html><head><meta charset="utf-8"></head><body>' + buildReport(S.records.filter(r => S.selected.has(r.id)), o, true) + '</body></html>';
+    const r = await run('iv_htmlToPdf', html, o.title);
+    toast('☁️ สร้าง PDF แล้ว: ' + r.name);
+    window.open(r.url, '_blank');
+  }catch(e){ fail(e); }
+  finally{ btn.disabled = false; btn.textContent = '☁️ สร้าง PDF เก็บใน Drive'; }
+};
+window.addEventListener('afterprint', () => { const pa = document.getElementById('ivPrintArea'); if (pa) pa.innerHTML = ''; });
+
+if (EMBED) $('#lnkMain').hidden = true;
+window.__IV_FOCUS = () => { if (activeTab() === 'save' && !S.img) drop.focus({ preventScroll: true }); };
+init();
+if (!EMBED) drop.focus();
+})();
+</script>
+</body>
+</html>
+<!-- ThemeModern: ธีมใหม่ทุกหน้า (โหลดท้ายสุดใน plannerPage_ / iv_page_)
+     โทนดำ-ฟ้า, ตัวอักษรบางขนาดใหญ่, กริดแบ่งสัดส่วนด้วยเส้นบาง
+     1) CSS ชั้นบนสุด: โครงหน้า ตัวอักษร ปุ่ม ฟอร์ม การ์ด
+     2) JS เปลี่ยนสีส้ม/โทนน้ำตาลเดิมทั้งหมดเป็นพาเลตต์ใหม่ (รวมสไตล์ที่ถูกเพิ่มทีหลัง และหน้าคลังภาพใน Shadow DOM) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap">
+<style id="athit-modern-theme">
+:root{
+  --m-bg:#000;--m-surface:#101313;--m-surface-2:#171b1c;--m-surface-3:#1f2425;
+  --m-line:#232829;--m-line-2:#343b3c;
+  --m-text:#f1f8fa;--m-text-2:#b9c6c9;--m-muted:#6a797c;
+  --m-accent:#00c4ff;--m-accent-2:#5fdcff;--m-accent-ink:#00121a;--m-accent-soft:rgba(0,196,255,.12);--m-accent-line:rgba(0,196,255,.45);
+  --m-r:6px;--m-r-lg:10px;--m-gutter:clamp(16px,4vw,48px);--m-top:72px;
+  --m-font:"Inter","IBM Plex Sans Thai",system-ui,-apple-system,sans-serif;
+  --ink:var(--m-text);--muted:var(--m-muted);--line:var(--m-line);--olive:var(--m-accent);--soft:var(--m-surface-2);
+  color-scheme:dark;
+}
+/* ระดับ 1 = กฎทั่วไป (เบา) · ระดับ 2 = โครงหน้าที่รู้จัก (:root:not(#_) body ชนะ !important เดิม) */
+
+/* ===== พื้นฐาน ===== */
+:root:not(#_) body{background:var(--m-bg)!important;color:var(--m-text)!important;font:400 15px/1.6 var(--m-font)!important;-webkit-font-smoothing:antialiased}
+:root:not(#_) body :is(button,input,select,textarea,h1,h2,h3,h4,h5,h6,p,label,small,span,div,a,li,td,th,strong,b,summary,dialog,article,section){font-family:var(--m-font)!important}
+body ::selection{background:var(--m-accent);color:var(--m-accent-ink)}
+body a{color:var(--m-accent)}
+body :where(h1,h2,h3){color:var(--m-text);letter-spacing:-.01em}
+body ::-webkit-scrollbar{width:10px;height:10px}
+body ::-webkit-scrollbar-thumb{background:var(--m-line-2);border-radius:10px;border:3px solid var(--m-bg)}
+body ::-webkit-scrollbar-track{background:transparent}
+
+/* ===== ปุ่มทั่วไป (ระดับ 1) ===== */
+body button{border-radius:999px!important;box-shadow:none!important;transform:none!important;background:transparent!important;color:var(--m-text)!important;border:1px solid var(--m-line-2)!important;font-weight:400!important;transition:background-color .18s,border-color .18s,color .18s!important}
+body button:hover:not(:disabled){border-color:var(--m-accent)!important;color:var(--m-accent)!important;box-shadow:none!important;transform:none!important}
+body button:focus-visible{outline:2px solid var(--m-accent)!important;outline-offset:2px}
+body :is(button[type="submit"],.primary,.btn-primary){background:var(--m-accent)!important;border-color:var(--m-accent)!important;color:var(--m-accent-ink)!important;font-weight:500!important}
+body :is(button[type="submit"],.primary,.btn-primary):hover:not(:disabled){background:var(--m-accent-2)!important;border-color:var(--m-accent-2)!important;color:var(--m-accent-ink)!important}
+
+/* ===== ฟอร์ม (ระดับ 1) ===== */
+body :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),select,textarea){background:var(--m-bg)!important;color:var(--m-text)!important;border:1px solid var(--m-line-2)!important;border-radius:var(--m-r)!important;box-shadow:none!important;transition:border-color .18s,box-shadow .18s}
+body :where(input,select,textarea):focus{outline:none!important;border-color:var(--m-accent)!important;box-shadow:0 0 0 3px var(--m-accent-soft)!important}
+body :where(input,textarea)::placeholder{color:var(--m-muted)!important}
+body :where(input[type="checkbox"],input[type="radio"],input[type="range"],progress){accent-color:var(--m-accent)}
+:root:not(#_) body .field label{font-size:12px!important;font-weight:500!important;letter-spacing:.02em;color:var(--m-text-2)!important}
+:root:not(#_) body .field :is(input,select,textarea){min-height:44px;padding:10px 13px!important}
+:root:not(#_) body .field textarea{min-height:96px}
+:root:not(#_) body .grid{gap:14px!important}
+
+/* ===== โครงหน้า ===== */
+:root:not(#_) body .shell{max-width:1360px!important;padding:0 var(--m-gutter) 72px!important;margin:0 auto!important}
+
+/* แถบบน */
+:root:not(#_) body .shell>.top{position:sticky;top:0;z-index:60;box-sizing:border-box;height:var(--m-top);margin:0 calc(var(--m-gutter)*-1)!important;padding:0 var(--m-gutter)!important;background:rgba(0,0,0,.85)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--m-line)!important;gap:16px!important;flex-wrap:nowrap!important;align-items:center!important}
+:root:not(#_) body .shell>.top .brand{gap:14px!important;min-width:0}
+:root:not(#_) body .shell>.top .mark{width:36px!important;height:36px!important;flex:0 0 36px;border-radius:8px!important;background:var(--m-text)!important;color:#000!important;font:600 18px/1 var(--m-font)!important;box-shadow:none!important}
+:root:not(#_) body .shell>.top .brand b{display:block;font:400 21px/1.1 var(--m-font)!important;letter-spacing:-.03em!important;color:var(--m-text)!important}
+:root:not(#_) body .shell>.top .brand small{font-size:10px!important;line-height:1.2;letter-spacing:.22em!important;color:var(--m-muted)!important;margin-top:4px}
+:root:not(#_) body a.link{display:inline-flex;align-items:center;gap:6px;padding:9px 18px!important;border:1px solid var(--m-accent)!important;border-radius:999px!important;color:var(--m-accent)!important;font-size:14px!important;font-weight:400!important;line-height:1.2;white-space:nowrap;text-decoration:none!important;transition:background .2s,color .2s}
+:root:not(#_) body a.link:hover{background:var(--m-accent)!important;color:var(--m-accent-ink)!important}
+
+/* เมนูแท็บหลัก */
+:root:not(#_) body .view-nav{position:sticky;top:var(--m-top);z-index:55;width:auto!important;max-width:none!important;margin:0 calc(var(--m-gutter)*-1)!important;padding:10px var(--m-gutter)!important;gap:4px!important;background:rgba(0,0,0,.85)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:0!important;border-bottom:1px solid var(--m-line)!important;border-radius:0!important;box-shadow:none!important;scrollbar-width:none}
+:root:not(#_) body .view-nav::-webkit-scrollbar{display:none}
+:root:not(#_) body .view-nav button{flex:0 0 auto!important;min-height:38px!important;padding:8px 16px!important;border:1px solid transparent!important;border-radius:999px!important;background:transparent!important;color:var(--m-text-2)!important;font-size:14px!important;font-weight:400!important;box-shadow:none!important;transform:none!important;letter-spacing:0!important}
+:root:not(#_) body .view-nav button:hover{color:var(--m-text)!important;border-color:var(--m-line-2)!important;background:transparent!important}
+:root:not(#_) body .view-nav button.active{background:var(--m-accent)!important;border-color:var(--m-accent)!important;color:var(--m-accent-ink)!important;font-weight:500!important}
+
+/* ===== Hero ทุกหน้า: ตัวหนังสือใหญ่บาง ไม่มีกล่อง คั่นเส้นล่าง ===== */
+:root:not(#_) body :is(.hero,.planner-hero-balanced,.finance-hero,.clip-hero,.ib-hero,.social-hero,.ads-hero,.dash-head,.cal-head){background:transparent!important;border:0!important;border-bottom:1px solid var(--m-line)!important;border-radius:0!important;box-shadow:none!important;padding:clamp(40px,6vw,88px) 0 clamp(32px,4vw,56px)!important;margin:0 0 clamp(28px,3vw,40px)!important;gap:32px!important;align-items:end!important}
+:root:not(#_) body :is(.hero,.planner-hero-balanced,.finance-hero,.clip-hero,.ib-hero,.social-hero,.ads-hero,.dash-head,.cal-head) h1{font:300 clamp(38px,5.6vw,76px)/1.08 var(--m-font)!important;letter-spacing:-.035em!important;margin:14px 0 18px!important;color:var(--m-text)!important;max-width:980px}
+:root:not(#_) body :is(.hero,.planner-hero-balanced,.finance-hero,.clip-hero,.ib-hero,.social-hero,.ads-hero,.dash-head,.cal-head) p{font-size:clamp(15px,1.3vw,18px)!important;line-height:1.65!important;color:var(--m-text-2)!important;max-width:640px}
+:root:not(#_) body :is(.eyebrow,.finance-eyebrow,.clip-eyebrow,.ib-eyebrow,.social-eyebrow,.ads-eyebrow,.ads-detail-eyebrow){color:var(--m-accent)!important;font-size:12px!important;font-weight:500!important;letter-spacing:.2em!important;text-transform:uppercase}
+:root:not(#_) body #contentPdfSummaryBtn{border-radius:999px!important;background:transparent!important;border:1px solid var(--m-line-2)!important;color:var(--m-text)!important;font:400 15px var(--m-font)!important}
+:root:not(#_) body #contentPdfSummaryBtn:hover{border-color:var(--m-accent)!important;color:var(--m-accent)!important}
+
+/* ===== การ์ด / แผง ===== */
+:root:not(#_) body :is(.panel,.cal-panel,.cal-summary-panel,.clip-panel,.dash-panel,.home-profile-panel,.ib-panel,.card,.ads-card,.ads-detail-card,.ads-yearly-card,.annual-card,.annual-format-card,.clip-card,.dash-card,.finance-card,.home-card,.home-rank-card,.ib-card,.po-card,.social-card,.weekly-card,.home-summary,.annual-format-summary,.content-progress,.ads-summary,.ads-page-summary,.ib-summary,.type-summary-box){background:var(--m-surface)!important;border:1px solid var(--m-line)!important;border-radius:var(--m-r-lg)!important;box-shadow:none!important;color:var(--m-text)}
+:root:not(#_) body :is(.panel,.dash-panel,.cal-panel,.clip-panel,.ib-panel,.finance-card,.ads-card,.social-card){padding:clamp(20px,2.4vw,32px)!important}
+:root:not(#_) body :is(.panel,.cal-panel,.dash-panel,.clip-panel,.ib-panel,.finance-card,.ads-card,.social-card,.home-card) :is(.card,.clip-card,.ib-card,.po-card,.home-card,.weekly-card,.annual-card,.content-progress,.home-rank-card){background:var(--m-surface-2)!important}
+:root:not(#_) body :is(.panel,.cal-panel,.dash-panel,.clip-panel,.ib-panel,.finance-card,.ads-card,.social-card) h2{font:300 clamp(22px,2vw,30px)/1.2 var(--m-font)!important;letter-spacing:-.02em!important;margin:0 0 6px!important;color:var(--m-text)!important}
+:root:not(#_) body :is(.sub,.muted,.hint,.quiet,.meta,.finance-muted,.dash-period){color:var(--m-muted)!important}
+:root:not(#_) body .cols{gap:clamp(16px,2vw,24px)!important}
+:root:not(#_) body :is(.item,.record){border-color:var(--m-line)!important}
+:root:not(#_) body :is(.empty,[class$="-empty"]){color:var(--m-muted)!important}
+
+/* ===== กริดตัวเลข: ช่องเท่ากัน คั่นเส้น 1px (หลังการ์ด เพื่อให้ชนะ) ===== */
+:root:not(#_) body :is(.stats,.dash-cards,.finance-kpis,.clip-stats,.social-kpis,.ads-kpis,.home-project-kpis,.cal-stats){gap:1px!important;background:var(--m-line)!important;border:1px solid var(--m-line)!important;border-radius:var(--m-r-lg)!important;overflow:hidden;margin-bottom:clamp(28px,3vw,40px)!important;box-shadow:none!important;padding:0!important}
+:root:not(#_) body :is(.stats,.dash-cards,.finance-kpis,.clip-stats,.social-kpis,.ads-kpis,.home-project-kpis,.cal-stats)>*{background:var(--m-bg)!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:clamp(20px,2.4vw,32px)!important;margin:0!important}
+:root:not(#_) body :is(.stats,.dash-cards,.finance-kpis,.clip-stats,.social-kpis,.ads-kpis,.home-project-kpis,.cal-stats)>* small{display:block;color:var(--m-muted)!important;font-size:13px!important;letter-spacing:.02em}
+:root:not(#_) body :is(.stats,.dash-cards,.finance-kpis,.clip-stats,.social-kpis,.ads-kpis,.home-project-kpis,.cal-stats)>* strong{display:block;font:300 clamp(30px,3.4vw,50px)/1.1 var(--m-font)!important;letter-spacing:-.04em!important;color:var(--m-text)!important;margin-top:10px!important}
+:root:not(#_) body .finance-kpi.net strong{color:var(--m-accent)!important}
+:root:not(#_) body .cal-stats>* strong{font-size:clamp(24px,2.4vw,38px)!important}
+
+:root:not(#_) body .planner-form-arrow{width:36px!important;height:36px!important;border:1px solid var(--m-line-2)!important;border-radius:999px!important;background:transparent!important;color:var(--m-text)!important;font-size:20px!important}
+:root:not(#_) body .planner-form-accordion>summary:hover .planner-form-arrow{border-color:var(--m-accent)!important;color:var(--m-accent)!important}
+:root:not(#_) body .planner-form-accordion[open] .planner-form-arrow{background:var(--m-text)!important;border-color:var(--m-text)!important;color:#000!important}
+:root:not(#_) body .planner-form-accordion[open]>summary{border-bottom-color:var(--m-line)!important}
+:root:not(#_) body .planner-form-accordion>summary{color:var(--m-text)!important}
+
+/* ===== แท็บย่อย / ตัวกรอง ===== */
+:root:not(#_) body :is(.tabs,[role="tablist"]){gap:6px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+:root:not(#_) body :is(.tabs,[role="tablist"]) button,:root:not(#_) body .tab{background:transparent!important;border:1px solid var(--m-line-2)!important;color:var(--m-text-2)!important;padding:7px 15px!important;font-size:13px!important}
+:root:not(#_) body :is(.tabs,[role="tablist"]) button:is(.active,[aria-pressed="true"],[aria-selected="true"]),:root:not(#_) body .tab.active{background:var(--m-text)!important;border-color:var(--m-text)!important;color:#000!important;font-weight:500!important}
+:root:not(#_) body :is([class*="toolbar"],[class$="-filter"]){background:transparent!important;border-color:var(--m-line)!important;box-shadow:none!important}
+
+/* ===== ป้าย / ชิป ===== */
+:root:not(#_) body :is(.badge,.pill,.chip){border-radius:999px!important}
+:root:not(#_) body .badge{background:var(--m-accent-soft)!important;color:var(--m-accent)!important}
+
+/* ===== ตาราง ===== */
+:root:not(#_) body table th{color:var(--m-muted)!important;font-weight:500!important;font-size:12px!important;letter-spacing:.06em}
+:root:not(#_) body table :is(th,td){border-color:var(--m-line)!important}
+
+/* ===== ป๊อปอัป ===== */
+:root:not(#_) body :is(dialog,[role="dialog"],.content-detail-card){background:var(--m-surface)!important;color:var(--m-text)!important;border:1px solid var(--m-line-2)!important;border-radius:var(--m-r-lg)!important;box-shadow:0 30px 80px rgba(0,0,0,.6)!important}
+body dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+:root:not(#_) body :is(dialog,[role="dialog"]) h1{font-weight:300!important;letter-spacing:-.03em!important}
+:root:not(#_) body .content-detail-row{background:var(--m-surface-2)!important;border-radius:var(--m-r)!important}
+:root:not(#_) body .toast{background:var(--m-text)!important;color:#000!important;border-radius:999px!important;padding:12px 22px!important;font-weight:500;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+
+/* หน้าคลังภาพ (โฮสต์ Shadow DOM) */
+:root:not(#_) body #imageVaultPage{margin:clamp(28px,3vw,40px) 0 64px!important;border-radius:0!important}
+
+/* ===== มือถือ ===== */
+@media (max-width:760px){
+  :root{--m-top:60px}
+  :root:not(#_) body .shell>.top .brand small{display:none!important}
+  :root:not(#_) body .shell>.top .brand b{font-size:18px!important}
+  :root:not(#_) body .shell>.top a.link{padding:7px 13px!important;font-size:12px!important}
+  :root:not(#_) body :is(.stats,.dash-cards,.finance-kpis,.clip-stats,.social-kpis,.ads-kpis,.home-project-kpis,.cal-stats){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  :root:not(#_) body :is(.hero,.planner-hero-balanced,.finance-hero,.clip-hero,.ib-hero,.social-hero,.ads-hero,.dash-head,.cal-head){padding:32px 0 28px!important;align-items:start!important}
+  :root:not(#_) body :is(.stats,.dash-cards,.finance-kpis,.clip-stats,.social-kpis,.ads-kpis,.home-project-kpis,.cal-stats)>*:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (max-width:420px){:root:not(#_) body .stats{grid-template-columns:1fr!important}}
+@media (prefers-reduced-motion:reduce){body *{transition:none!important;animation:none!important}}
+</style>
+<script id="athit-modern-theme-js">
+(function(){
+  'use strict';
+  if (window.__athitModernTheme) return;
+  window.__athitModernTheme = true;
+
+  /* ---------- แปลงสีเดิม → พาเลตต์ใหม่ ---------- */
+  var ACCENT_H = 194;
+  function toHsl(r, g, b){
+    r/=255; g/=255; b/=255;
+    var max=Math.max(r,g,b), min=Math.min(r,g,b), h=0, s=0, l=(max+min)/2, d=max-min;
+    if (d){
+      s = l>0.5 ? d/(2-max-min) : d/(max+min);
+      if (max===r) h=((g-b)/d+(g<b?6:0)); else if (max===g) h=(b-r)/d+2; else h=(r-g)/d+4;
+      h*=60;
+    }
+    return [h,s,l];
+  }
+  function fromHsl(h, s, l){
+    h/=360;
+    function f(p,q,t){ if(t<0)t+=1; if(t>1)t-=1; if(t<1/6)return p+(q-p)*6*t; if(t<1/2)return q; if(t<2/3)return p+(q-p)*(2/3-t)*6; return p; }
+    var r,g,b;
+    if (!s){ r=g=b=l; } else { var q=l<0.5?l*(1+s):l+s-l*s, p=2*l-q; r=f(p,q,h+1/3); g=f(p,q,h); b=f(p,q,h-1/3); }
+    return [Math.round(r*255),Math.round(g*255),Math.round(b*255)];
+  }
+  function mapRgb(r, g, b){
+    var x=toHsl(r,g,b), h=x[0], s=x[1], l=x[2];
+    // ส้ม / ส้มทอง / ทอง (สีหลักเดิม) → ฟ้า ความสว่างเดิม
+    if (s>=0.35 && h>=8 && h<=48 && l>=0.22 && l<=0.93) return fromHsl(ACCENT_H, Math.max(0.85, s), Math.min(Math.max(l, 0.42), 0.9));
+    // พื้นหลัง / เส้น / ตัวหนังสือโทนน้ำตาลอุ่น → เทาเย็นเป็นกลาง
+    if (s>0.02 && h<=62 && (s<0.35 || l<0.22)){
+      if (l<0.55) return fromHsl(188, Math.min(s, 0.07), l);
+      return fromHsl(194, Math.min(s, 0.22), l);
+    }
+    return null;
+  }
+  var COLOR_RE=/#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[,\/]\s*([\d.]+%?))?\s*\)/gi;
+  function hex2(n){ return ('0'+n.toString(16)).slice(-2); }
+  function remap(value){
+    if (!value || (value.indexOf('#')<0 && value.indexOf('rgb')<0)) return value;
+    return value.replace(COLOR_RE, function(m, hex, R, G, B, A){
+      var r,g,b,a=null;
+      if (hex){
+        var hx=hex;
+        if (hx.length<=4) hx=hx.split('').map(function(c){return c+c;}).join('');
+        r=parseInt(hx.slice(0,2),16); g=parseInt(hx.slice(2,4),16); b=parseInt(hx.slice(4,6),16);
+        if (hx.length===8) a=parseInt(hx.slice(6,8),16)/255;
+      } else {
+        r=+R; g=+G; b=+B;
+        if (A!=null) a = /%$/.test(A) ? parseFloat(A)/100 : +A;
+      }
+      var n=mapRgb(r,g,b);
+      if (!n) return m;
+      if (a==null || a>=1) return '#'+hex2(n[0])+hex2(n[1])+hex2(n[2]);
+      return 'rgba('+n[0]+','+n[1]+','+n[2]+','+(Math.round(a*1000)/1000)+')';
+    });
+  }
+
+  var done = new WeakSet();
+  function remapRules(rules){
+    for (var i=0;i<rules.length;i++){
+      var rule=rules[i];
+      if (rule.cssRules && !rule.style) { remapRules(rule.cssRules); continue; }
+      var st=rule.style; if (!st) continue;
+      for (var j=0;j<st.length;j++){
+        var p=st[j], v=st.getPropertyValue(p);
+        if (!v || (v.indexOf('#')<0 && v.indexOf('rgb')<0)) continue;
+        var nv=remap(v);
+        if (nv!==v) st.setProperty(p, nv, st.getPropertyPriority(p));
+      }
+      if (rule.cssRules && rule.cssRules.length) remapRules(rule.cssRules);
+    }
+  }
+  function remapSheet(sheet){
+    if (!sheet || done.has(sheet)) return;
+    var owner=sheet.ownerNode;
+    if (owner && (/^athit-modern-theme/.test(owner.id||'') || (owner.hasAttribute && owner.hasAttribute('data-theme-keep')))) { done.add(sheet); return; }
+    var rules; try { rules=sheet.cssRules; } catch(e){ return; } // ฟอนต์จากโดเมนอื่น
+    if (!rules) return;
+    done.add(sheet);
+    try { remapRules(rules); } catch(e){}
+  }
+  function remapAllSheets(root){
+    var list=(root||document).styleSheets;
+    for (var i=0;i<list.length;i++) remapSheet(list[i]);
+  }
+
+  var lastInline = new WeakMap();
+  function remapEl(el){
+    if (!el || el.nodeType!==1) return;
+    if (el.closest && el.closest('[data-theme-keep]')) return; // ส่วนที่กำหนดสีเอง (เช่น กราฟ) ไม่ต้องแปลงสี
+    var s=el.getAttribute('style');
+    if (s && lastInline.get(el)!==s && (s.indexOf('#')>=0 || s.indexOf('rgb')>=0)){
+      var ns=remap(s);
+      lastInline.set(el, ns);
+      if (ns!==s) el.setAttribute('style', ns);
+    }
+    ['fill','stroke','stop-color','color','bgcolor'].forEach(function(a){
+      var v=el.getAttribute && el.getAttribute(a);
+      if (v && (v.charAt(0)==='#' || v.indexOf('rgb')===0)){ var nv=remap(v); if (nv!==v) el.setAttribute(a, nv); }
+    });
+    if (el.tagName==='STYLE' && el.sheet) { done.delete(el.sheet); remapSheet(el.sheet); }
+  }
+  function remapTree(node){
+    if (!node || node.nodeType!==1 && node.nodeType!==11) return;
+    if (node.nodeType===1) remapEl(node);
+    var all=node.querySelectorAll ? node.querySelectorAll('[style],[fill],[stroke],[stop-color],style') : [];
+    for (var i=0;i<all.length;i++) remapEl(all[i]);
+  }
+
+  function watch(root, sheetsRoot){
+    var pending=false;
+    var mo=new MutationObserver(function(muts){
+      for (var i=0;i<muts.length;i++){
+        var m=muts[i];
+        if (m.type==='attributes') { remapEl(m.target); continue; }
+        if (m.type==='characterData'){ var p=m.target.parentNode; if (p && p.tagName==='STYLE' && p.sheet){ done.delete(p.sheet); remapSheet(p.sheet);} continue; }
+        for (var k=0;k<m.addedNodes.length;k++) remapTree(m.addedNodes[k]);
+      }
+      if (!pending){ pending=true; requestAnimationFrame(function(){ pending=false; remapAllSheets(sheetsRoot); if (sheetsRoot===document) findShadow(); }); }
+    });
+    mo.observe(root, {childList:true, subtree:true, attributes:true, attributeFilter:['style','fill','stroke'], characterData:true});
+  }
+
+  /* ---------- หน้าคลังภาพ (Shadow DOM) ---------- */
+  var SHADOW_CSS = ''+
+    ':host{--bg:#000;--bg2:#0b0d0d;--card:#101313;--card2:#171b1c;--ink:#f1f8fa;--muted:#6a797c;--line:#232829;--line2:#343b3c;'+
+    '--pri:#00c4ff;--pri2:#5fdcff;--pri-ink:#00121a;--pri-soft:rgba(0,196,255,.12);--pri-line:rgba(0,196,255,.45);--r:10px;--shadow:none;'+
+    'font-family:"Inter","IBM Plex Sans Thai",system-ui,sans-serif!important;background:transparent!important;border-radius:0!important}'+
+    ':host *{font-family:inherit!important}'+
+    '.wrap{max-width:none!important;padding:0!important}'+
+    'header.top{padding:0 0 clamp(28px,3vw,40px)!important;margin-bottom:clamp(24px,3vw,36px)!important;border-bottom:1px solid var(--line)}'+
+    'header.top h1{font-weight:300!important;font-size:clamp(34px,4.6vw,60px)!important;letter-spacing:-.035em!important;line-height:1.08!important}'+
+    '.logo{border-radius:8px!important;background:var(--ink)!important;box-shadow:none!important}'+
+    '.card{border-radius:var(--r)!important;box-shadow:none!important}'+
+    'h2{font-weight:400!important;letter-spacing:-.01em}'+
+    'h2 .n{border-radius:999px!important}'+
+    '.tabs{background:transparent!important;border:0!important;padding:0!important;gap:6px!important}'+
+    '.tab{border:1px solid var(--line2)!important;border-radius:999px!important;font-weight:400!important;color:var(--muted)}'+
+    '.tab.on{background:var(--ink)!important;border-color:var(--ink)!important;color:#000!important;box-shadow:none!important;font-weight:500!important}'+
+    '.tab.on .badge{background:#000!important;color:var(--ink)!important}'+
+    'button{border-radius:999px!important;box-shadow:none!important}'+
+    'input,select,textarea{border-radius:6px!important}'+
+    'input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--pri)!important;box-shadow:0 0 0 3px var(--pri-soft)!important}';
+  function themeShadow(root){
+    if (!root || root.__athitThemed) return;
+    root.__athitThemed = true;
+    var st=document.createElement('style');
+    st.id='athit-modern-theme-shadow';
+    st.textContent=SHADOW_CSS;
+    root.appendChild(st);
+    remapAllSheets(root);
+    remapTree(root);
+    watch(root, root);
+  }
+  function findShadow(){
+    var host=document.getElementById('imageVaultPage');
+    if (host && host.shadowRoot) themeShadow(host.shadowRoot);
+    else if (window.__IV_ROOT && window.__IV_ROOT.host) themeShadow(window.__IV_ROOT);
+  }
+
+  /* ---------- เมนูหลัก: ให้ไฮไลต์เฉพาะแท็บที่กดล่าสุด (บางแท็บเดิมไม่ล้างสถานะของแท็บอื่น) ---------- */
+  function navSync(){
+    var nav=document.querySelector('.view-nav'); if (!nav || nav.__athitSync) return;
+    nav.__athitSync=true;
+    nav.addEventListener('click', function(e){
+      var b=e.target.closest && e.target.closest('button'); if (!b || !nav.contains(b)) return;
+      if (b.hasAttribute('popovertarget')) return; // ปุ่มเปิดเมนู (Content/DATA) ไม่ใช่การเปลี่ยนหน้า
+      setTimeout(function(){
+        if (!b.classList.contains('active')) return; // แท็บที่ถูกบล็อก/เด้งกลับ: ปล่อยตามโค้ดเดิม
+        Array.prototype.forEach.call(nav.querySelectorAll('button.active'), function(x){
+          // ปุ่มเมนู Content/DATA คำนวณไฮไลต์เองจากแท็บย่อย (NavLinks) จึงไม่ล้างที่นี่
+          if (x!==b && !x.hasAttribute('popovertarget')){ x.classList.remove('active'); x.removeAttribute('aria-current'); }
+        });
+      }, 0);
+    });
+  }
+
+  function start(){
+    navSync();
+    remapAllSheets(document);
+    remapTree(document.body);
+    watch(document.documentElement, document);
+    findShadow();
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
