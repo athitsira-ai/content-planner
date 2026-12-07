@@ -1179,6 +1179,9 @@ var form=document.getElementById('form');form.addEventListener('submit',function
 .mp-legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.mp-legend span{display:inline-flex;align-items:center;gap:5px;background:#f4f4f1;color:#1d1d1b;border-radius:99px;padding:2px 9px;font-size:10px}
 .mp-legend i{width:10px;height:4px;border-radius:2px;background:var(--c)}.mp-legend i.mp-w{background:repeating-linear-gradient(90deg,var(--c) 0 2px,transparent 2px 4px)}
 .mp-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:min-content;gap:4px;align-content:start}
+/* Expand only after pagination has measured content at its natural height. */
+.mp-cal.mp-fill{flex:1 1 0;min-height:0;grid-template-rows:min-content repeat(var(--mp-weeks),minmax(min-content,1fr));grid-auto-rows:auto;align-content:stretch}
+.mp-sheet>.mp-head,.mp-sheet>.mp-legend,.mp-sheet>.mp-foot,.mp-sheet>.mp-uns{flex-shrink:0}
 .mp-dow{font-size:10px;font-weight:600;color:#8a8a84;padding:0 6px 2px}
 .mp-day{background:#f4f4f1;border-radius:7px;padding:4px 4px 5px;min-height:44px;min-width:0}.mp-day.mp-out{background:#fafaf8;opacity:.45}.mp-day.mp-today{box-shadow:inset 0 0 0 1.5px #f0582b}
 .mp-num{display:block;font-size:11px;font-weight:600;padding:0 3px 3px;color:#1d1d1b}.mp-num small{font-weight:400;color:#8a8a84;font-size:9px;margin-left:3px}
@@ -1191,6 +1194,27 @@ var form=document.getElementById('form');form.addEventListener('submit',function
 .mp-uns h4{margin:0 0 2px;font-size:11px;font-weight:600;color:#1d1d1b}.mp-uns h4 small{margin-left:6px;color:#c2410c;background:#fde8df;border-radius:99px;padding:1px 7px;font-weight:500}
 .mp-uns-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 5px}
 .mp-foot{display:flex;justify-content:space-between;color:#a3a39c;font-size:9px;margin-top:6px}
+.mp-card .mp-part{color:#8a8a84;font-size:.88em;margin-left:3px}
+:root:not(#_) body .mp-sheet .mp-card.mp-t{background:#fff!important;box-shadow:inset 0 0 0 .9px color-mix(in srgb,var(--c) 62%,#fff)!important}
+:root:not(#_) body .mp-sheet .mp-card.mp-t.mp-done{color:#7a7a75!important;text-decoration:line-through;text-decoration-color:#b5b5b0}
+.mp-ag-title{display:flex;align-items:baseline;gap:10px;margin:0 0 6px}.mp-ag-title b{font-size:14px;font-weight:600;color:#1f2425}.mp-ag-title span{color:#888780;font-size:10px}
+.mp-ag{display:grid;border-radius:7px;box-shadow:0 0 0 .8px #dfe3e5;overflow:hidden;align-content:start}
+.mp-ag-row{display:grid;grid-template-columns:104px 92px 112px minmax(0,1fr) 250px 30px;align-items:center;border-top:.6px solid #eceff0;font-size:10.5px;line-height:1.35;color:#1f2425;break-inside:avoid}
+.mp-ag-row>span{padding:3px 7px;min-width:0;overflow-wrap:anywhere}
+.mp-ag-hd{background:#f4f6f7;font-weight:600;color:#55554f;border-top:0;font-size:10px}
+.mp-ag-row.mp-ag-first{border-top:1px solid #c9d0d3}
+.mp-ag-row.mp-ag-today{background:#f0fbff}
+.mp-ag-date{font-weight:600}.mp-ag-date small{font-weight:400;color:#888780;font-size:9px;margin-left:4px}
+.mp-ag-time{font-weight:600;font-variant-numeric:tabular-nums}
+.mp-ag-type i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:-1px}
+.mp-ag-type i.mp-w{background:repeating-linear-gradient(90deg,var(--c) 0 2px,transparent 2px 4px);box-shadow:0 0 0 .6px var(--c)}
+.mp-ag-type i.mp-t{background:#fff;box-shadow:inset 0 0 0 1.5px var(--c)}
+.mp-ag-det{color:#6b6b66;font-size:9.5px}
+.mp-ag-chk{text-align:center}.mp-ag-chk b{display:inline-block;width:11px;height:11px;border:1px solid #9aa3a6;border-radius:3px;line-height:11px;font-size:9px;color:#25864b;text-align:center}
+.mp-ag-row.mp-ag-done .mp-ag-item{color:#7a7a75}
+.mp-ag-empty{padding:18px;text-align:center;color:#888780}
+#weeklyPlannerDialog .mp-ag-toggle{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+#weeklyPlannerDialog .mp-ag-toggle input{width:auto;min-height:0;margin:0}
 :root:not(#_) body .mp-sheet,:root:not(#_) body .mp-sheet *{font-family:Prompt,system-ui,sans-serif!important} /* ฟอนต์เดียวกับไฟล์ PDF เพื่อให้แบ่งหน้าตรงกัน */
 @media(max-width:720px){#weeklyPlannerActions{flex-direction:column;align-items:stretch}#weeklyPlannerDialog{padding:12px}}
 </style>
@@ -1261,7 +1285,7 @@ var form=document.getElementById('form');form.addEventListener('submit',function
   dialog.id = 'weeklyPlannerDialog';
   dialog.setAttribute('aria-labelledby', 'weeklyTitle');
   dialog.innerHTML = '<div class="weekly-toolbar"><h2 id="weeklyTitle">ตารางคอนเทนต์รายเดือน</h2><button type="button" data-week="print">บันทึกเป็น PDF</button><button type="button" data-week="close">ปิด ✕</button></div>' +
-    '<div class="weekly-toolbar"><button type="button" data-week="prev">‹ เดือนก่อน</button><button type="button" data-week="today">เดือนนี้</button><button type="button" data-week="next">เดือนถัดไป ›</button><label for="weeklyAnchor">เลือกเดือน</label><input type="month" id="weeklyAnchor"></div>' +
+    '<div class="weekly-toolbar"><button type="button" data-week="prev">‹ เดือนก่อน</button><button type="button" data-week="today">เดือนนี้</button><button type="button" data-week="next">เดือนถัดไป ›</button><label for="weeklyAnchor">เลือกเดือน</label><input type="month" id="weeklyAnchor"><label class="mp-ag-toggle"><input type="checkbox" id="weeklyAgenda" checked> แนบหน้าตารางเวลา</label></div>' +
     '<section class="weekly-report" aria-live="polite"><div class="mp-pages"></div></section>';
   document.body.appendChild(dialog);
   var report = dialog.querySelector('.weekly-report');
@@ -1273,6 +1297,22 @@ var form=document.getElementById('form');form.addEventListener('submit',function
   var shortMonth = new Intl.DateTimeFormat('th-TH', { month:'short', timeZone:'UTC' });
   var SHEET_W = 1123, SHEET_H = 794, FOOT_ROOM = 26; // A4 แนวนอนที่ 96dpi
   function node(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  // คิวงาน (แท็บปฏิทิน) แสดงรวมในตารางรายเดือน
+  var TASK = ['คิวงาน', '#7c5cff'];
+  var agendaBox = dialog.querySelector('#weeklyAgenda');
+  try { if (localStorage.getItem('athitMpAgenda') === '0') agendaBox.checked = false; } catch (_) {}
+  agendaBox.onchange = function () { try { localStorage.setItem('athitMpAgenda', agendaBox.checked ? '1' : '0'); } catch (_) {} render(); };
+  var tasksAsked = false;
+  function ensureTasks() {
+    if (tasksAsked || (window.calTasks && window.calTasks.length) || typeof window.athitReadRpc !== 'function') return;
+    tasksAsked = true;
+    try {
+      window.athitReadRpc().withSuccessHandler(function (a) { window.calTasks = a || []; if (dialog.open) render(); })
+        .withFailureHandler(function () { tasksAsked = false; }).getWorkTasks();
+    } catch (_) { tasksAsked = false; }
+  }
+  function taskRange(t) { var s = String(t.time || ''), e = String(t.endTime || ''); return s && e && e !== s ? s + '–' + e : s; }
+  function taskDone(t) { return t.status === 'เสร็จแล้ว'; }
   function today() {
     var parts = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Bangkok', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(new Date());
     return ['year','month','day'].map(function (type) { return parts.find(function (part) { return part.type === type; }).value; }).join('-');
@@ -1294,6 +1334,15 @@ var form=document.getElementById('form');form.addEventListener('submit',function
   }
   // การ์ดในตาราง: แถบสีตามสถานะ + เวลาลง (ถ้ามี) + หัวข้อ · แถบลาย = วันทำ
   function card(entry) {
+    if (entry.task) {
+      var t = entry.task, tc = node('div', 'mp-card mp-t' + (taskDone(t) ? ' mp-done' : ''));
+      tc.style.setProperty('--c', TASK[1]);
+      tc.title = TASK[0] + ' · ' + (t.status || '') + (t.taskType ? ' · ' + t.taskType : '');
+      if (entry.time) tc.appendChild(node('time', null, entry.time));
+      tc.appendChild(document.createTextNode((taskDone(t) ? '✓ ' : '') + (t.title || '')));
+      if (entry.part) tc.appendChild(node('small', 'mp-part', entry.part));
+      return tc;
+    }
     var c = node('div', 'mp-card' + (entry.work ? ' mp-w' : ''));
     c.style.setProperty('--c', statuses[entry.status][1]);
     c.dataset.m = entry.item.month; c.dataset.r = entry.item.row; if (entry.work) c.dataset.work = '1'; // ใช้ระบุรายการตอนลาก/แก้ไขในตาราง (NavLinks)
@@ -1323,7 +1372,21 @@ var form=document.getElementById('form');form.addEventListener('submit',function
       if (workEntries && !same) workEntries.push({ item:item, time:'', work:true, status:state });
       if (postEntries) postEntries.push({ item:item, time:time, status:state });
     });
-    entries.forEach(function (list) { list.sort(function (a, b) { return (a.time || '99').localeCompare(b.time || '99', 'en', {numeric:true}); }); });
+    var linked = {};
+    (window.rows || []).forEach(function (item) { linked[item.month + '|' + item.row] = 1; });
+    (window.calTasks || []).forEach(function (t) {
+      if (!t || !/^\d{4}-\d{2}-\d{2}$/.test(String(t.date || '')) || t.status === 'ยกเลิก') return;
+      if (t.contentRecordRow && linked[t.contentRecordMonth + '|' + t.contentRecordRow]) return; // มีการ์ดคอนเทนต์ที่เชื่อมกันอยู่แล้ว
+      var s = String(t.date), e = /^\d{4}-\d{2}-\d{2}$/.test(String(t.endDate || '')) && String(t.endDate) > s ? String(t.endDate) : s;
+      var start = new Date(s + 'T00:00:00Z'), total = Math.min(62, Math.round((new Date(e + 'T00:00:00Z') - start) / 86400000) + 1);
+      for (var n = 0; n < total; n++) {
+        var list = entries.get(key(offset(start, n)));
+        if (!list) continue;
+        var time = total === 1 ? taskRange(t) : n === 0 ? String(t.time || '') : n === total - 1 && t.endTime ? '–' + t.endTime : '';
+        list.push({ item:{ title:t.title }, task:t, time:time, sort:n === 0 ? String(t.time || '') : '', status:'task', part:total > 1 ? 'วัน ' + (n + 1) + '/' + total : '' });
+      }
+    });
+    entries.forEach(function (list) { list.sort(function (a, b) { return (a.sort != null ? a.sort || '99' : a.time || '99').localeCompare(b.sort != null ? b.sort || '99' : b.time || '99', 'en', {numeric:true}); }); });
     unscheduled.sort(function (a, b) { return String(a.item.title || '').localeCompare(String(b.item.title || ''), 'th'); });
     var weeks = [];
     for (var i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
@@ -1331,7 +1394,7 @@ var form=document.getElementById('form');form.addEventListener('submit',function
   }
   function sheetHead(no, total) {
     var head = node('header', 'mp-head'), brand = node('div', 'mp-brand'), m = node('div', 'mp-month');
-    brand.innerHTML = '<span class="mp-logo">A</span><div><h1>ตารางคอนเทนต์รายเดือน</h1><small>ATHITStudio · Content Planner</small></div>';
+    brand.innerHTML = '<span class="mp-logo">A</span><div><h1>ตารางคอนเทนต์ + คิวงานรายเดือน</h1><small>ATHITStudio · Content Planner</small></div>';
     m.append(node('b', null, monthFormat.format(monthStart)), node('span', null, 'หน้า ' + no + '/' + total));
     head.append(brand, m);
     return head;
@@ -1339,6 +1402,7 @@ var form=document.getElementById('form');form.addEventListener('submit',function
   function legend() {
     var l = node('div', 'mp-legend');
     Object.keys(statuses).forEach(function (k) { var s = node('span'), i = node('i'); i.style.setProperty('--c', statuses[k][1]); s.append(i, statuses[k][0]); l.appendChild(s); });
+    var ts = node('span'), ti = node('i'); ti.style.setProperty('--c', TASK[1]); ts.append(ti, TASK[0] + ' (กรอบ)'); l.appendChild(ts);
     var s = node('span'), i = node('i', 'mp-w'); i.style.setProperty('--c', '#77776f'); s.append(i, 'แถบลาย = วันทำ'); l.appendChild(s);
     return l;
   }
@@ -1404,17 +1468,78 @@ var form=document.getElementById('form');form.addEventListener('submit',function
       }
     }
     sheets.push(sheet);
+    if (agendaBox.checked) agendaSheets(data, todayKey, measure, fits).forEach(function (s) { sheets.push(s); });
     var printed = new Date().toLocaleString('th-TH', {timeZone:'Asia/Bangkok'});
     sheets.forEach(function (s, index) {
       s.replaceChild(sheetHead(index + 1, sheets.length), s.firstChild);
-      var spacer = node('div'); spacer.style.flex = '1';
       var foot = node('div', 'mp-foot');
       foot.append(node('span', null, 'ATHITStudio · Content Planner · พิมพ์ ' + printed), node('span', null, 'A4 แนวนอน · หน้า ' + (index + 1) + '/' + sheets.length));
-      s.append(spacer, foot);
+      s.appendChild(foot);
+      if (s.contains(s._cal)) {
+        var weekCount = Math.max(1, (s._cal.children.length - 7) / 7);
+        s._cal.style.setProperty('--mp-weeks', String(weekCount));
+        s._cal.classList.add('mp-fill');
+      } else {
+        foot.style.marginTop = 'auto';
+      }
       s.remove();
     });
     measure.remove();
     return sheets;
+  }
+  // หน้า "ตารางเวลา": ทุกรายการของเดือนเรียงตามวันและเวลา พร้อมช่องติ๊กสำหรับพิมพ์
+  var agDay = new Intl.DateTimeFormat('th-TH', { weekday:'short', day:'numeric', month:'short', timeZone:'UTC' });
+  function agendaRow(k, entry, first) {
+    var t = entry.task, it = entry.item, row = node('div', 'mp-ag-row');
+    var done = t ? taskDone(t) : !!(it.published || it.checked || entry.status === 'posted');
+    if (first) row.classList.add('mp-ag-first');
+    if (done) row.classList.add('mp-ag-done');
+    var date = node('span', 'mp-ag-date');
+    if (first) { var p = agDay.formatToParts(new Date(k + 'T00:00:00Z')); date.textContent = p.filter(function (x) { return x.type !== 'weekday'; }).map(function (x) { return x.value; }).join('').trim(); date.appendChild(node('small', null, (p.find(function (x) { return x.type === 'weekday'; }) || {}).value || '')); }
+    var time = node('span', 'mp-ag-time', t ? (entry.part && entry.part.indexOf('วัน 1/') !== 0 ? (entry.time || 'ต่อเนื่อง') : (taskRange(t) || 'ทั้งวัน')) : (entry.work ? 'วันทำ' : (entry.time || '—')));
+    var type = node('span', 'mp-ag-type'), dot = node('i', t ? 'mp-t' : entry.work ? 'mp-w' : null);
+    var col = t ? TASK[1] : statuses[entry.status][1];
+    dot.style.setProperty('--c', col);
+    type.append(dot, t ? TASK[0] : statuses[entry.status][0]);
+    var item = node('span', 'mp-ag-item', (t ? t.title : it.title) || '');
+    var det = t ? [t.taskType, t.priority && t.priority !== 'ปกติ' ? 'ด่วน: ' + t.priority : '', t.status, entry.part, t.durationMinutes ? Math.round(Number(t.durationMinutes) / 6) / 10 + ' ชม.' : '']
+                : [entry.work ? 'โพสต์ ' + (it.date || 'ยังไม่ระบุ') : '', it.pillar, it.format, it.platform];
+    var chk = node('span', 'mp-ag-chk'); chk.appendChild(node('b', null, done ? '✓' : ''));
+    row.append(date, time, type, item, node('span', 'mp-ag-det', det.filter(Boolean).join(' · ')), chk);
+    return row;
+  }
+  function agendaSheets(data, todayKey, measure, fits) {
+    var out = [], sheet, table;
+    function fresh() {
+      sheet = node('div', 'mp-sheet mp-ag-sheet');
+      var title = node('div', 'mp-ag-title');
+      title.append(node('b', null, 'ตารางเวลา'), node('span', null, 'ทุกรายการของเดือนเรียงตามวันและเวลา · ช่อง ✓ ใช้ติ๊กเมื่อเสร็จ'));
+      table = node('div', 'mp-ag');
+      var hd = node('div', 'mp-ag-row mp-ag-hd');
+      ['วันที่', 'เวลา', 'ประเภท', 'รายการ', 'รายละเอียด', '✓'].forEach(function (h) { hd.appendChild(node('span', null, h)); });
+      table.appendChild(hd);
+      sheet.append(sheetHead(0, 0), legend(), title, table);
+      measure.appendChild(sheet);
+      out.push(sheet);
+    }
+    fresh();
+    var any = false;
+    Array.from(data.entries.keys()).sort().forEach(function (k) {
+      (data.entries.get(k) || []).forEach(function (entry, index) {
+        any = true;
+        var row = agendaRow(k, entry, index === 0);
+        if (k === todayKey) row.classList.add('mp-ag-today');
+        table.appendChild(row);
+        if (fits(sheet) || table.children.length <= 2) return;
+        row.remove();
+        fresh();
+        row = agendaRow(k, entry, true);
+        if (k === todayKey) row.classList.add('mp-ag-today');
+        table.appendChild(row);
+      });
+    });
+    if (!any) table.appendChild(node('div', 'mp-ag-empty', 'เดือนนี้ยังไม่มีรายการที่ระบุวัน'));
+    return out;
   }
   function fitSheets() {
     Array.prototype.forEach.call(pagesHost.children, function (wrap) {
@@ -1446,7 +1571,7 @@ var form=document.getElementById('form');form.addEventListener('submit',function
     if (!printWindow) { window.notice('เบราว์เซอร์บล็อกหน้าต่างพิมพ์'); return; }
     var doc = printWindow.document;
     doc.documentElement.lang = 'th';
-    doc.title = 'ATHITStudio — ตารางคอนเทนต์รายเดือน ' + monthFormat.format(monthStart);
+    doc.title = 'ATHITStudio — ตารางคอนเทนต์ + คิวงาน ' + monthFormat.format(monthStart);
     var style = doc.createElement('style');
     style.textContent = document.getElementById('weeklyPlannerStyles').textContent +
       '@page{size:A4 landscape;margin:0}html,body{margin:0;padding:0;background:#fff}' +
@@ -1477,7 +1602,7 @@ var form=document.getElementById('form');form.addEventListener('submit',function
   }
   function shiftMonth(date, amount) { return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + amount, 1)); }
   function setMonth(value) { monthStart = new Date(value + '-01T00:00:00Z'); render(); }
-  open.onclick = function () { dialog.showModal(); setMonth(selectedMonth()); }; // เปิดก่อนวาด เพื่อให้วัดความกว้างหน้ากระดาษได้
+  open.onclick = function () { dialog.showModal(); setMonth(selectedMonth()); ensureTasks(); }; // เปิดก่อนวาด เพื่อให้วัดความกว้างหน้ากระดาษได้
   anchor.onchange = function () { if (anchor.value) setMonth(anchor.value); };
   dialog.querySelector('[data-week="prev"]').onclick = function () { monthStart = shiftMonth(monthStart, -1); render(); };
   dialog.querySelector('[data-week="next"]').onclick = function () { monthStart = shiftMonth(monthStart, 1); render(); };
@@ -2442,13 +2567,14 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
       ls.push(TAG+' วันโพสต์ '+(o.date||'ไม่ระบุ')+(o.date&&pad(o.time)?' '+pad(o.time):'')+' → '+post.date+(pad(post.time)?' '+pad(post.time):'')+' · แก้ '+stamp());
     return ls.join('\n');
   }
-  function payload(x,notes){
+  function payload(x,notes,title){
     var o=orig(x);
     if(o.date&&o.date.slice(5,7)!==String(x.month))throw new Error('แถวนี้อยู่ในชีทเดือน '+x.month+' แต่วันโพสต์ในชีทเป็นเดือน '+o.date.slice(5,7)+' กรุณาแก้ผ่านฟอร์ม "แก้ไข" แทน');
     if(o.date&&String(o.time||'').trim()&&!pad(o.time))throw new Error('เวลาในชีทอ่านไม่ได้ ('+o.time+') กรุณาแก้ผ่านฟอร์ม "แก้ไข" แทน');
     var p={recordMonth:x.month,recordRow:x.row,date:o.date,noSchedule:o.date?'':'1',time:o.date?pad(o.time):''};
     if(!o.date)p.storagePeriod=(x.planYear||new Date().getFullYear())+'-'+('0'+String(x.planMonth||x.month)).slice(-2);
     ['title','platform','format','pillar','goal','status','tagsGroup','hook','caption','cta','tags','image'].forEach(function(k){p[k]=x[k]||'';});
+    if(title!=null)p.title=title;
     p.notes=notes;
     return p;
   }
@@ -2458,9 +2584,9 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
     x.date=o.date;x.time=o.time;delete x._orig;delete x._adj;delete x._athitStale;x._athitOv=0;
     apply(x);
   }
-  function save(x,notes,done,fail){
-    var p;try{p=payload(x,notes);}catch(e){fail(e);return;}
-    google.script.run.withSuccessHandler(function(){relocal(x,notes);done();}).withFailureHandler(fail).saveRecord(p);
+  function save(x,notes,done,fail,title){
+    var p;try{p=payload(x,notes,title);}catch(e){fail(e);return;}
+    google.script.run.withSuccessHandler(function(){if(title!=null)x.title=title;relocal(x,notes);done();}).withFailureHandler(fail).saveRecord(p);
   }
   window.athitMpx={buildNotes:buildNotes,save:save,orig:orig}; // ใช้ร่วมกับไทม์ไลน์บ้านลูกค้า
 
@@ -2475,10 +2601,10 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
     var report=dlg.querySelector('.weekly-report'),pages=dlg.querySelector('.mp-pages');
     if(!report||!pages)return false;
     var hint=document.createElement('div');hint.className='mpx-hint';
-    hint.innerHTML='<span><b>ลากการ์ด</b> ไปวันอื่นเพื่อย้ายวัน</span><span><b>คลิกการ์ด</b> เพื่อแก้วันและเวลา</span><span>การปรับจะบันทึกในหมายเหตุ ไม่แก้วันในชีท</span>';
+    hint.innerHTML='<span><b>ลากการ์ด</b> ไปวันอื่นเพื่อย้ายวัน</span><span><b>คลิกการ์ด</b> เพื่อแก้หัวข้อ วันและเวลา</span><span>หัวข้อบันทึกลงชีททันที · การปรับวันบันทึกในหมายเหตุ ไม่แก้วันในชีท</span>';
     var toast=document.createElement('div');toast.className='mpx-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
     report.before(hint,toast);
-    var ed=document.createElement('div');ed.id='mpxEd';ed.hidden=true;ed.setAttribute('role','dialog');ed.setAttribute('aria-label','แก้วันและเวลา');
+    var ed=document.createElement('div');ed.id='mpxEd';ed.hidden=true;ed.setAttribute('role','dialog');ed.setAttribute('aria-label','แก้หัวข้อ วันและเวลา');
     dlg.appendChild(ed);
 
     var undo=null,busy=false;
@@ -2490,19 +2616,19 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
       toast.appendChild(d);
     }
     function after(){window.draw();if(typeof window.load==='function')setTimeout(window.load,400);}
-    function commit(x,notes,msg){
+    function commit(x,notes,msg,title){
       if(busy)return;busy=true;
-      var prev=String(x.notes||'').replace(/^Platform:\s*[^\n]*\n?/,''),prevKey=[x.month,x.row];
+      var prev=String(x.notes||'').replace(/^Platform:\s*[^\n]*\n?/,''),prevKey=[x.month,x.row],prevTitle=title!=null?String(x.title||''):undefined;
       say('กำลังบันทึก…');
-      save(x,notes,function(){busy=false;undo={key:prevKey,notes:prev};say(msg,true);after();},
-        function(e){busy=false;say('บันทึกไม่สำเร็จ: '+(e&&e.message||e),false,true);});
+      save(x,notes,function(){busy=false;undo={key:prevKey,notes:prev,title:prevTitle};say(msg,true);after();},
+        function(e){busy=false;say('บันทึกไม่สำเร็จ: '+(e&&e.message||e),false,true);},title);
     }
     function doUndo(){
       if(!undo||busy)return;
       var u=undo,x=(window.rows||[]).find(function(r){return String(r.month)===String(u.key[0])&&String(r.row)===String(u.key[1]);});
       if(!x){say('ไม่พบรายการเดิม',false,true);return;}
       undo=null;busy=true;say('กำลังเลิกทำ…');
-      save(x,u.notes,function(){busy=false;say('เลิกทำแล้ว');after();},function(e){busy=false;say('เลิกทำไม่สำเร็จ: '+(e&&e.message||e),false,true);});
+      save(x,u.notes,function(){busy=false;say('เลิกทำแล้ว');after();},function(e){busy=false;say('เลิกทำไม่สำเร็จ: '+(e&&e.message||e),false,true);},u.title);
     }
 
     function moveTo(card,day){
@@ -2520,13 +2646,14 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
       var x=itemOf(card);if(!x)return;
       var o=orig(x),w=workOf(x);
       ed.innerHTML='<button type="button" class="mpx-x" aria-label="ปิด">✕</button><h3></h3><p class="mpx-sub"></p>'+
-        '<div class="mpx-grid"><label>วันโพสต์<input type="date" id="mpxDate"></label><label>เวลา<input type="time" id="mpxTime"></label>'+
+        '<div class="mpx-grid"><label class="full">หัวข้อคอนเทนต์<input type="text" id="mpxTitle" maxlength="300" autocomplete="off"></label><label>วันโพสต์<input type="date" id="mpxDate"></label><label>เวลา<input type="time" id="mpxTime"></label>'+
         '<label class="full">วันที่ทำคอนเทนต์ (ไม่บังคับ)<input type="date" id="mpxWork"></label></div>'+
         '<div class="mpx-orig"></div><p class="mpx-err" role="alert"></p>'+
         '<div class="mpx-act">'+(x._adj?'<button type="button" class="ghost" data-a="reset">คืนค่าเดิมจากชีท</button>':'')+
         '<button type="button" data-a="detail">รายละเอียด</button><button type="button" class="pri" data-a="save">บันทึก</button></div>';
       ed.querySelector('h3').textContent=x.title||'ไม่มีชื่อ';
       ed.querySelector('.mpx-sub').textContent=[x.platform,x.status].filter(Boolean).join(' · ')||'แผนคอนเทนต์';
+      ed.querySelector('#mpxTitle').value=x.title||'';
       ed.querySelector('#mpxDate').value=x.date||'';
       ed.querySelector('#mpxTime').value=pad(x.time);
       ed.querySelector('#mpxWork').value=w;
@@ -2550,13 +2677,14 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
       if(a==='detail'){closeEd();if(typeof window.showContentDetails==='function')window.showContentDetails(x);return;}
       if(a==='reset'){var o=orig(x);closeEd();commit(x,buildNotes(x,null),'คืนค่า “'+(x.title||'')+'” เป็น '+fmt(o.date,o.time)+' ตามชีท');return;}
       if(a==='save'){
-        var d=ed.querySelector('#mpxDate').value,t=ed.querySelector('#mpxTime').value,wk=ed.querySelector('#mpxWork').value;
+        var d=ed.querySelector('#mpxDate').value,t=ed.querySelector('#mpxTime').value,wk=ed.querySelector('#mpxWork').value,tt=ed.querySelector('#mpxTitle').value.replace(/\s+/g,' ').trim();
+        if(!tt){err.textContent='ใส่หัวข้อคอนเทนต์ก่อนบันทึก';return;}
         if(!d&&orig(x).date){err.textContent='เลือกวันโพสต์ก่อนบันทึก';return;}
         if(!d&&t){err.textContent='ใส่เวลาได้เมื่อเลือกวันโพสต์แล้ว';return;}
-        var postSame=d===String(x.date||'')&&pad(t)===pad(x.time),workSame=wk===workOf(x);
-        if(postSame&&workSame){closeEd();return;}
+        var postSame=d===String(x.date||'')&&pad(t)===pad(x.time),workSame=wk===workOf(x),titleSame=tt===String(x.title||'').trim();
+        if(postSame&&workSame&&titleSame){closeEd();return;}
         closeEd();
-        commit(x,buildNotes(x,d?{date:d,time:t}:null,workSame?undefined:wk),'บันทึก “'+(x.title||'')+'” · '+fmt(d||x.date,d?t:x.time));
+        commit(x,buildNotes(x,d?{date:d,time:t}:null,workSame?undefined:wk),(titleSame?'บันทึก “'+tt+'” · '+fmt(d||x.date,d?t:x.time):'แก้หัวข้อเป็น “'+tt+'”'+(postSame&&workSame?'':' · '+fmt(d||x.date,d?t:x.time))),titleSame?undefined:tt);
       }
     });
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ed.hidden){e.preventDefault();e.stopPropagation();closeEd();}},true);
@@ -2638,7 +2766,6 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(start,0);});else setTimeout(start,0);
 })();
 </script>
-
 <!-- ATHIT home timeline: ไทม์ไลน์ "คอนเทนต์บ้านลูกค้า" แยกแถวต่อบ้าน + ป๊อปอัปภาพ/แก้ไข + ซิงค์อัตโนมัติ (ไม่แก้ฟังก์ชันชีท) -->
 <style id="athit-hml-style">
 :root:not(#_) body #athitHml{margin:4px 0 18px;color:var(--m-text,#f1f8fa)}
@@ -3041,7 +3168,6 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
   var tries=0;(function wait(){if(install())return;if(++tries<40)setTimeout(wait,500);})();
 })();
 </script>
-
 <!-- ATHIT monthly range: ลากขอบขวาของการ์ดในตารางรายเดือนเพื่อขยายเป็นหลายวัน (เก็บในหมายเหตุ ไม่แก้ฟังก์ชันชีท) -->
 <style id="athit-mpr-style">
 #weeklyPlannerDialog .mp-card[data-m]:not([data-work]){padding-right:12px}
@@ -6851,5 +6977,296 @@ body dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webk
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addOpener); else addOpener();
   window.__fbLayouts = { LAYOUTS:LAYOUTS, get L() { return L; }, images:function () { return images; }, slotBlob:slotBlob, addFiles:addFiles, choose:choose };
   choose(0);
+})();
+</script>
+<!-- CalendarUnified: ปฏิทินรวม "คอนเทนต์ + คิวงาน" ในแท็บ Calendar (เดือน / สัปดาห์ / รายการ) — ต่อท้ายสุดใน plannerPage_ -->
+<style id="athit-cu-style">
+#calGrid,#calList,#calView{display:none!important}
+#cuWrap{--cu-content:#00c4ff;--cu-shoot:#a78bfa;--cu-task:#ffb547;--cu-done:#3ddc97;--cu-bg:var(--m-surface,#101313);--cu-bg2:var(--m-surface-2,#171b1c);--cu-bg3:var(--m-surface-3,#1f2425);--cu-line:var(--m-line,#232829);--cu-line2:var(--m-line-2,#343b3c);--cu-text:var(--m-text,#f1f8fa);--cu-text2:var(--m-text-2,#b9c6c9);--cu-muted:var(--m-muted,#6a797c);margin:4px 0 18px;color:var(--cu-text);font-family:inherit}
+:is(#cuWrap,#cuSheet) *{box-sizing:border-box}
+:is(#cuWrap,#cuSheet) button{font:inherit;color:inherit;cursor:pointer}
+:is(#cuWrap,#cuSheet) .cu-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+:is(#cuWrap,#cuSheet) .cu-seg{display:inline-flex;padding:3px;border:1px solid var(--cu-line2);border-radius:999px;background:var(--cu-bg2)}
+:root:not(#_) body :is(#cuWrap,#cuSheet) .cu-seg button{min-height:34px!important;padding:0 16px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--cu-text2)!important;font-size:13px!important;font-weight:500!important;width:auto!important;box-shadow:none!important}
+:root:not(#_) body :is(#cuWrap,#cuSheet) .cu-seg button[aria-selected="true"]{background:var(--cu-text)!important;color:#0b0d0e!important;font-weight:600!important}
+:is(#cuWrap,#cuSheet) .cu-filters{display:flex;flex-wrap:wrap;gap:6px}
+:root:not(#_) body :is(#cuWrap,#cuSheet) .cu-chip{display:inline-flex;align-items:center;gap:7px;min-height:32px!important;padding:0 12px!important;border:1px solid var(--cu-line2)!important;border-radius:999px!important;background:transparent!important;color:var(--cu-text2)!important;font-size:12.5px!important;width:auto!important;box-shadow:none!important}
+:root:not(#_) body :is(#cuWrap,#cuSheet) .cu-chip[aria-pressed="true"]{border-color:var(--cu-text2)!important;color:var(--cu-text)!important;background:var(--cu-bg3)!important}
+:is(#cuWrap,#cuSheet) .cu-chip i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--cu-text2));flex:none}
+:is(#cuWrap,#cuSheet) .cu-chip b{font-weight:600;color:var(--cu-text);font-variant-numeric:tabular-nums}
+:is(#cuWrap,#cuSheet) .cu-board{border:1px solid var(--cu-line);border-radius:16px;background:var(--cu-bg);overflow:hidden}
+/* ---- เดือน ---- */
+:is(#cuWrap,#cuSheet) .cu-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+:is(#cuWrap,#cuSheet) .cu-wd{padding:10px 10px 8px;font-size:11px;letter-spacing:.06em;color:var(--cu-muted);text-transform:uppercase;border-bottom:1px solid var(--cu-line)}
+:is(#cuWrap,#cuSheet) .cu-wd.we{color:#ff8a80}
+:is(#cuWrap,#cuSheet) .cu-cell{position:relative;min-height:118px;padding:6px 6px 8px;border-right:1px solid var(--cu-line);border-bottom:1px solid var(--cu-line);display:flex;flex-direction:column;gap:3px;min-width:0;cursor:pointer;transition:background .15s}
+:is(#cuWrap,#cuSheet) .cu-cell:nth-child(7n){border-right:0}
+:is(#cuWrap,#cuSheet) .cu-cell:hover{background:var(--cu-bg2)}
+:is(#cuWrap,#cuSheet) .cu-cell.out{opacity:.38}
+:is(#cuWrap,#cuSheet) .cu-num{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:2px 4px 4px;font-size:12.5px;color:var(--cu-text2);font-variant-numeric:tabular-nums}
+:is(#cuWrap,#cuSheet) .cu-num em{font-style:normal;font-size:10.5px;color:#ff8a80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#cuWrap,#cuSheet) .cu-cell.today .cu-num span{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--cu-content);color:#00121a;font-weight:700}
+:is(#cuWrap,#cuSheet) .cu-cell.sel{background:var(--cu-bg2);box-shadow:inset 0 0 0 1.5px var(--cu-line2)}
+:root:not(#_) body :is(#cuWrap,#cuSheet) .cu-ev{display:flex;align-items:center;gap:6px;width:100%!important;min-height:22px!important;padding:2px 7px 2px 6px!important;border:0!important;border-radius:6px!important;background:color-mix(in srgb,var(--c) 14%,transparent)!important;color:var(--cu-text)!important;font-size:11.5px!important;line-height:1.3!important;text-align:left!important;box-shadow:inset 2px 0 0 var(--c)!important;overflow:hidden}
+:is(#cuWrap,#cuSheet) .cu-ev:hover{background:color-mix(in srgb,var(--c) 24%,transparent)!important}
+:is(#cuWrap,#cuSheet) .cu-ev time{flex:none;color:var(--c);font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums}
+:is(#cuWrap,#cuSheet) .cu-ev span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#cuWrap,#cuSheet) .cu-ev.done span,:is(#cuWrap,#cuSheet) .cu-row.done .cu-row-title{color:var(--cu-text2)}
+:is(#cuWrap,#cuSheet) .cu-ev.done::after{content:"✓";margin-left:auto;color:var(--cu-done);font-weight:700}
+:is(#cuWrap,#cuSheet) .cu-ev.cancel span,:is(#cuWrap,#cuSheet) .cu-row.cancel .cu-row-title{text-decoration:line-through;color:var(--cu-muted)}
+:is(#cuWrap,#cuSheet) .cu-ev.shoot{background:transparent!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent)!important;border-style:dashed!important}
+:is(#cuWrap,#cuSheet) .cu-more{padding:1px 6px;font-size:11px;color:var(--cu-text2);text-align:left}
+:is(#cuWrap,#cuSheet) .cu-dots{display:none;gap:3px;flex-wrap:wrap;padding:0 4px}
+:is(#cuWrap,#cuSheet) .cu-dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+/* ---- สัปดาห์ ---- */
+:is(#cuWrap,#cuSheet) .cu-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+:is(#cuWrap,#cuSheet) .cu-wcol{min-height:340px;border-right:1px solid var(--cu-line);display:flex;flex-direction:column;min-width:0}
+:is(#cuWrap,#cuSheet) .cu-wcol:last-child{border-right:0}
+:is(#cuWrap,#cuSheet) .cu-whead{padding:12px 10px 10px;border-bottom:1px solid var(--cu-line);display:flex;align-items:baseline;gap:8px}
+:is(#cuWrap,#cuSheet) .cu-whead small{font-size:11px;color:var(--cu-muted);letter-spacing:.04em}
+:is(#cuWrap,#cuSheet) .cu-whead strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+:is(#cuWrap,#cuSheet) .cu-wcol.today .cu-whead strong{color:var(--cu-content)}
+:is(#cuWrap,#cuSheet) .cu-wbody{padding:8px;display:flex;flex-direction:column;gap:6px;flex:1}
+:root:not(#_) body :is(#cuWrap,#cuSheet) .cu-card{display:block;width:100%!important;padding:8px 9px!important;border:0!important;border-radius:10px!important;background:color-mix(in srgb,var(--c) 12%,var(--cu-bg2))!important;box-shadow:inset 3px 0 0 var(--c)!important;color:var(--cu-text)!important;text-align:left!important;font-size:12.5px!important;line-height:1.35!important}
+:is(#cuWrap,#cuSheet) .cu-card time{display:block;font-size:11px;color:var(--c);font-weight:600;margin-bottom:2px}
+:is(#cuWrap,#cuSheet) .cu-card b{display:block;font-weight:600;overflow-wrap:anywhere}
+:is(#cuWrap,#cuSheet) .cu-card small{display:block;margin-top:3px;color:var(--cu-text2);font-size:11px}
+:is(#cuWrap,#cuSheet) .cu-add{margin-top:auto;padding:6px;border:1px dashed var(--cu-line2);border-radius:8px;background:transparent;color:var(--cu-muted);font-size:12px}
+:is(#cuWrap,#cuSheet) .cu-add:hover{color:var(--cu-text);border-color:var(--cu-text2)}
+/* ---- รายการ ---- */
+:is(#cuWrap,#cuSheet) .cu-list{padding:4px 0}
+:is(#cuWrap,#cuSheet) .cu-day{display:grid;grid-template-columns:92px 1fr;border-bottom:1px solid var(--cu-line)}
+:is(#cuWrap,#cuSheet) .cu-day:last-child{border-bottom:0}
+:is(#cuWrap,#cuSheet) .cu-dlabel{padding:14px 0 14px 16px;position:sticky;top:0;align-self:start}
+:is(#cuWrap,#cuSheet) .cu-dlabel strong{display:block;font-size:22px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+:is(#cuWrap,#cuSheet) .cu-dlabel small{display:block;margin-top:4px;font-size:11.5px;color:var(--cu-muted)}
+:is(#cuWrap,#cuSheet) .cu-day.today .cu-dlabel strong{color:var(--cu-content)}
+:is(#cuWrap,#cuSheet) .cu-badge{display:inline-block;margin-top:6px;padding:1px 8px;border-radius:999px;background:var(--cu-content);color:#00121a;font-size:10.5px;font-weight:700}
+:is(#cuWrap,#cuSheet) .cu-drows{padding:8px 12px 8px 0;display:flex;flex-direction:column;gap:6px}
+:is(#cuWrap,#cuSheet) .cu-row{display:grid;grid-template-columns:56px 4px 1fr auto;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--cu-bg2);transition:background .15s;cursor:pointer}
+:is(#cuWrap,#cuSheet) .cu-row:hover{background:var(--cu-bg3)}
+:is(#cuWrap,#cuSheet) .cu-row time{font-size:12.5px;color:var(--cu-text2);font-variant-numeric:tabular-nums}
+:is(#cuWrap,#cuSheet) .cu-row .bar{align-self:stretch;border-radius:4px;background:var(--c)}
+:is(#cuWrap,#cuSheet) .cu-row.shoot .bar{background:repeating-linear-gradient(180deg,var(--c) 0 4px,transparent 4px 7px)}
+:is(#cuWrap,#cuSheet) .cu-row-title{font-size:14px;font-weight:500;overflow-wrap:anywhere}
+:is(#cuWrap,#cuSheet) .cu-row-sub{margin-top:2px;font-size:12px;color:var(--cu-text2);display:flex;flex-wrap:wrap;gap:4px 10px}
+:is(#cuWrap,#cuSheet) .cu-tag{display:inline-flex;align-items:center;gap:5px}
+:is(#cuWrap,#cuSheet) .cu-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
+:is(#cuWrap,#cuSheet) .cu-acts{display:flex;gap:6px}
+:root:not(#_) body :is(#cuWrap,#cuSheet) .cu-acts button{min-height:30px!important;padding:0 12px!important;border:1px solid var(--cu-line2)!important;border-radius:999px!important;background:transparent!important;color:var(--cu-text2)!important;font-size:12px!important;width:auto!important;box-shadow:none!important}
+:root:not(#_) body :is(#cuWrap,#cuSheet) .cu-acts button:hover{color:var(--cu-text)!important;border-color:var(--cu-text2)!important}
+:root:not(#_) body :is(#cuWrap,#cuSheet) .cu-acts button.ok{border-color:color-mix(in srgb,var(--cu-done) 50%,transparent)!important;color:var(--cu-done)!important}
+:is(#cuWrap,#cuSheet) .cu-empty{padding:48px 20px;text-align:center;color:var(--cu-muted);font-size:13.5px}
+:is(#cuWrap,#cuSheet) .cu-empty strong{display:block;margin-bottom:4px;color:var(--cu-text2);font-size:15px;font-weight:500}
+/* ---- แผงรายละเอียดวัน ---- */
+#cuSheet{position:fixed;inset:0;z-index:40;display:flex;justify-content:flex-end;background:rgba(0,0,0,.55);backdrop-filter:blur(2px)}
+#cuSheet[hidden]{display:none}
+#cuSheet .cu-panel{width:min(420px,100%);height:100%;overflow:auto;padding:22px 20px 28px;background:var(--m-surface,#101313);border-left:1px solid var(--m-line-2,#343b3c);color:var(--m-text,#f1f8fa);box-shadow:-20px 0 60px rgba(0,0,0,.5);animation:cuIn .18s ease-out}
+@keyframes cuIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+#cuSheet h3{margin:0;font-size:20px;font-weight:600}
+#cuSheet .cu-sub{margin:4px 0 16px;color:var(--m-muted,#6a797c);font-size:12.5px}
+#cuSheet .cu-sheet-list{display:flex;flex-direction:column;gap:8px}
+:root:not(#_) body #cuSheet .cu-x{position:absolute;top:16px;right:16px;width:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;border:0!important;border-radius:10px!important;background:var(--m-surface-2,#171b1c)!important;color:var(--m-text-2,#b9c6c9)!important;font-size:16px!important}
+#cuSheet .cu-panel{position:relative}
+:root:not(#_) body #cuSheet .cu-newtask{margin-top:14px;width:100%!important;min-height:40px!important;border:1px dashed var(--m-line-2,#343b3c)!important;border-radius:12px!important;background:transparent!important;color:var(--m-text-2,#b9c6c9)!important;font-size:13px!important}
+@media (max-width:720px){
+  :is(#cuWrap,#cuSheet) .cu-cell{min-height:64px;padding:4px 2px 6px}
+  :is(#cuWrap,#cuSheet) .cu-cell .cu-ev,:is(#cuWrap,#cuSheet) .cu-cell .cu-more{display:none!important}
+  :is(#cuWrap,#cuSheet) .cu-dots{display:flex}
+  :is(#cuWrap,#cuSheet) .cu-num{justify-content:center;padding:2px 0 4px}
+  :is(#cuWrap,#cuSheet) .cu-num em{display:none}
+  :is(#cuWrap,#cuSheet) .cu-week{grid-template-columns:1fr}
+  :is(#cuWrap,#cuSheet) .cu-wcol{min-height:0;border-right:0;border-bottom:1px solid var(--cu-line)}
+  :is(#cuWrap,#cuSheet) .cu-add{display:none}
+  :is(#cuWrap,#cuSheet) .cu-day{grid-template-columns:64px 1fr}
+  :is(#cuWrap,#cuSheet) .cu-dlabel{padding-left:12px}
+  :is(#cuWrap,#cuSheet) .cu-row{grid-template-columns:44px 3px 1fr;gap:10px}
+  :is(#cuWrap,#cuSheet) .cu-acts{grid-column:3;justify-content:flex-start}
+}
+</style>
+<script id="athit-cu-script">
+(function(){
+  'use strict';
+  var TH_D=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'],TH_DL=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  var TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  var TH_MF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  var KIND={content:{c:'var(--cu-content)',label:'โพสต์คอนเทนต์'},shoot:{c:'var(--cu-shoot)',label:'วันทำคอนเทนต์'},task:{c:'var(--cu-task)',label:'คิวงาน'}};
+  var view='month',filter='all',weekStart=null,selKey='',evs=[];
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function key(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function parse(k){var p=String(k||'').split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+  function pad(t){var m=/^(\d{1,2}):(\d{2})/.exec(String(t||'').trim());return m?('0'+m[1]).slice(-2)+':'+m[2]:'';}
+  function cursor(){var c=window.calCursor instanceof Date?window.calCursor:new Date();return new Date(c.getFullYear(),c.getMonth(),1);}
+  function sunday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-x.getDay());return x;}
+  function workDate(x){var d='';String(x.notes||'').split(/\r?\n/).forEach(function(l){var m=/^วันที่ทำคอนเทนต์: (\d{4}-\d{2}-\d{2})/.exec(l.trim());if(m)d=m[1];});return d;}
+  function published(x){return !!(x&&(x.checked||x.published))||/เผยแพร่|posted/i.test(String(x&&x.status||''));}
+
+  /* ---------- รวมข้อมูลคอนเทนต์ + คิวงานในช่วงวันที่ ---------- */
+  function collect(from,to){
+    var out=[],linked={},tasks=Array.isArray(window.calTasks)?window.calTasks:[],rows=Array.isArray(window.rows)?window.rows:[];
+    tasks.forEach(function(t){if(t.contentRecordMonth&&t.contentRecordRow)linked[t.contentRecordMonth+'|'+t.contentRecordRow]=1;});
+    rows.forEach(function(x){
+      var d=String(x.date||'');
+      if(d&&d>=from&&d<=to&&!linked[x.month+'|'+x.row])out.push({k:'content',date:d,time:pad(x.time),title:x.title||'ไม่มีชื่อ',sub:[x.platform,x.status].filter(Boolean),done:published(x),ref:x});
+      var w=workDate(x);
+      if(w&&w>=from&&w<=to)out.push({k:'shoot',date:w,time:'',title:x.title||'ไม่มีชื่อ',sub:['วันทำคอนเทนต์'].concat(x.platform?[x.platform]:[]),ref:x});
+    });
+    tasks.forEach(function(t){
+      var s=String(t.date||''),e=String(t.endDate||t.date||'');if(!s)return;
+      var a=s<from?from:s,b=e>to?to:e;if(a>b)return;
+      for(var d=parse(a);key(d)<=b;d.setDate(d.getDate()+1)){
+        var k=key(d),multi=s!==e;
+        out.push({k:'task',date:k,time:k===s?pad(t.time):'',title:t.title||'ไม่มีชื่อ',sub:[t.taskType,t.status,t.priority&&t.priority!=='ปกติ'?'ความสำคัญ '+t.priority:'',multi?(k===s?'เริ่มงาน':k===e?'วันสุดท้าย':'ต่อเนื่อง'):'',t.contentRecordRow?'เชื่อมแผนคอนเทนต์':''].filter(Boolean),done:t.status==='เสร็จแล้ว',cancel:t.status==='ยกเลิก',ref:t});
+      }
+    });
+    out.sort(function(a,b){return a.date.localeCompare(b.date)||((a.time||'99')+a.k).localeCompare((b.time||'99')+b.k);});
+    return out;
+  }
+  function visible(list){return list.filter(function(e){return filter==='all'||(filter==='content'?e.k!=='task':e.k==='task');});}
+  function byDay(list){var m={};list.forEach(function(e){(m[e.date]=m[e.date]||[]).push(e);});return m;}
+  function holidays(){var h=(window.calHighlights&&window.calHighlights.holidays)||[],m={};h.forEach(function(x){if(x&&x.date)m[x.date]=x.name||x.title||'วันหยุด';});return m;}
+  function reg(e){evs.push(e);return evs.length-1;}
+
+  function chip(e,cls){var i=reg(e);return '<button type="button" class="'+cls+' '+e.k+(e.done?' done':'')+(e.cancel?' cancel':'')+'" style="--c:'+KIND[e.k].c+'" data-ev="'+i+'" title="'+esc(KIND[e.k].label+' · '+e.title)+'">'+(cls==='cu-ev'?(e.time?'<time>'+e.time+'</time>':'')+'<span>'+esc(e.title)+'</span>':(e.time?'<time>'+e.time+' น.</time>':'')+'<b>'+esc(e.title)+'</b><small>'+esc(KIND[e.k].label+(e.sub.length?' · '+e.sub.join(' · '):''))+'</small>')+'</button>';}
+  function row(e){
+    var i=reg(e),acts='';
+    if(e.k==='task')acts='<button type="button" data-act="edit" data-ev="'+i+'">แก้ไข</button>'+(!e.done&&!e.cancel?'<button type="button" class="ok" data-act="done" data-ev="'+i+'">เสร็จ</button>':'');
+    else acts='<button type="button" data-act="open" data-ev="'+i+'">รายละเอียด</button>';
+    return '<div class="cu-row '+e.k+(e.done?' done':'')+(e.cancel?' cancel':'')+'" style="--c:'+KIND[e.k].c+'" data-ev="'+i+'"><time>'+(e.time||'—')+'</time><span class="bar"></span><div><div class="cu-row-title">'+esc(e.title)+(e.done?' <span style="color:var(--cu-done)">✓</span>':'')+'</div><div class="cu-row-sub"><span class="cu-tag" style="--c:'+KIND[e.k].c+'">'+KIND[e.k].label+'</span>'+e.sub.map(function(s){return '<span>'+esc(s)+'</span>';}).join('')+'</div></div><div class="cu-acts">'+acts+'</div></div>';
+  }
+  function empty(t,s){return '<div class="cu-empty"><strong>'+t+'</strong>'+s+'</div>';}
+
+  /* ---------- มุมมอง ---------- */
+  function renderMonth(){
+    var c=cursor(),y=c.getFullYear(),m=c.getMonth(),start=sunday(c),end=new Date(start);end.setDate(start.getDate()+41);
+    var all=collect(key(start),key(end)),list=visible(all),map=byDay(list),hol=holidays(),today=key(new Date());
+    counts(all.filter(function(e){return e.date.slice(0,7)===key(c).slice(0,7);}));
+    var h=TH_D.map(function(d,i){return '<div class="cu-wd'+(i===0||i===6?' we':'')+'">'+d+'</div>';}).join('');
+    for(var i=0;i<42;i++){
+      var d=new Date(start);d.setDate(start.getDate()+i);var k=key(d),items=map[k]||[];
+      h+='<div class="cu-cell'+(d.getMonth()!==m?' out':'')+(k===today?' today':'')+(k===selKey?' sel':'')+'" data-day="'+k+'" role="button" tabindex="0" aria-label="'+d.getDate()+' '+TH_MF[d.getMonth()]+' · '+items.length+' รายการ"><div class="cu-num"><span>'+d.getDate()+'</span>'+(hol[k]?'<em title="'+esc(hol[k])+'">'+esc(hol[k])+'</em>':'')+'</div>'+
+        items.slice(0,3).map(function(e){return chip(e,'cu-ev');}).join('')+(items.length>3?'<div class="cu-more">+'+(items.length-3)+' รายการ</div>':'')+
+        '<div class="cu-dots">'+items.slice(0,6).map(function(e){return '<i style="--c:'+KIND[e.k].c+'"></i>';}).join('')+'</div></div>';
+    }
+    return '<div class="cu-month">'+h+'</div>';
+  }
+  function renderWeek(){
+    if(!weekStart)weekStart=sunday(new Date());
+    var c=cursor();if(weekStart.getMonth()!==c.getMonth()&&new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+6).getMonth()!==c.getMonth())weekStart=sunday(c.getMonth()===new Date().getMonth()&&c.getFullYear()===new Date().getFullYear()?new Date():c);
+    var end=new Date(weekStart);end.setDate(weekStart.getDate()+6);
+    var all=collect(key(weekStart),key(end)),list=visible(all),map=byDay(list),today=key(new Date());
+    counts(all);
+    var t=document.getElementById('calMonthTitle');if(t)t.textContent=weekStart.getDate()+' '+TH_M[weekStart.getMonth()]+' – '+end.getDate()+' '+TH_M[end.getMonth()]+' '+(end.getFullYear()+543);
+    var h='';
+    for(var i=0;i<7;i++){var d=new Date(weekStart);d.setDate(weekStart.getDate()+i);var k=key(d),items=map[k]||[];
+      h+='<div class="cu-wcol'+(k===today?' today':'')+'"><div class="cu-whead"><strong>'+d.getDate()+'</strong><small>'+TH_D[d.getDay()]+' '+TH_M[d.getMonth()]+'</small></div><div class="cu-wbody">'+items.map(function(e){return chip(e,'cu-card');}).join('')+'<button type="button" class="cu-add" data-new="'+k+'">＋ คิวงาน</button></div></div>';}
+    return '<div class="cu-week">'+h+'</div>';
+  }
+  function renderList(){
+    var c=cursor(),from=key(c),to=key(new Date(c.getFullYear(),c.getMonth()+1,0));
+    var all=collect(from,to),list=visible(all),map=byDay(list),today=key(new Date()),days=Object.keys(map).sort();
+    counts(all);
+    if(!days.length)return empty('เดือนนี้ยังไม่มีรายการ','เพิ่มแผนคอนเทนต์ หรือเพิ่มคิวงานจากฟอร์มด้านบน');
+    return '<div class="cu-list">'+days.map(function(k){var d=parse(k);return '<section class="cu-day'+(k===today?' today':'')+'"><div class="cu-dlabel"><strong>'+d.getDate()+'</strong><small>'+TH_DL[d.getDay()]+'</small>'+(k===today?'<span class="cu-badge">วันนี้</span>':'')+'</div><div class="cu-drows">'+map[k].map(row).join('')+'</div></section>';}).join('')+'</div>';
+  }
+  function counts(all){
+    var n={all:all.length,content:0,task:0};all.forEach(function(e){if(e.k==='task')n.task++;else n.content++;});
+    Array.prototype.forEach.call(document.querySelectorAll('#cuWrap .cu-chip'),function(b){var v=b.querySelector('b');if(v)v.textContent=n[b.dataset.f];b.setAttribute('aria-pressed',String(b.dataset.f===filter));});
+  }
+  function render(){
+    var body=document.getElementById('cuBody');if(!body)return;
+    evs=[];
+    Array.prototype.forEach.call(document.querySelectorAll('#cuWrap .cu-seg button'),function(b){b.setAttribute('aria-selected',String(b.dataset.v===view));});
+    body.innerHTML=view==='week'?renderWeek():view==='list'?renderList():renderMonth();
+    if(view!=='week'){var t=document.getElementById('calMonthTitle'),c=cursor();if(t)t.textContent=TH_MF[c.getMonth()]+' '+(c.getFullYear()+543);}
+    if(!document.getElementById('cuSheet').hidden)openDay(selKey);
+  }
+
+  /* ---------- แผงรายละเอียดวัน ---------- */
+  function openDay(k){
+    if(!k)return;selKey=k;
+    var sheet=document.getElementById('cuSheet'),d=parse(k),list=visible(collect(k,k)),hol=holidays()[k];
+    sheet.querySelector('h3').textContent=TH_DL[d.getDay()]+' '+d.getDate()+' '+TH_MF[d.getMonth()]+' '+(d.getFullYear()+543);
+    sheet.querySelector('.cu-sub').textContent=(hol?hol+' · ':'')+(list.length?list.length+' รายการ':'ยังไม่มีรายการในวันนี้');
+    sheet.querySelector('.cu-sheet-list').innerHTML=list.map(row).join('')||'';
+    sheet.querySelector('.cu-newtask').dataset.new=k;
+    sheet.hidden=false;
+    Array.prototype.forEach.call(document.querySelectorAll('#cuWrap .cu-cell'),function(c){c.classList.toggle('sel',c.dataset.day===k);});
+  }
+  function closeDay(){document.getElementById('cuSheet').hidden=true;selKey='';Array.prototype.forEach.call(document.querySelectorAll('#cuWrap .cu-cell.sel'),function(c){c.classList.remove('sel');});}
+
+  /* ---------- การกระทำ ---------- */
+  function calBtn(cls,id){var b=document.createElement('button');b.className=cls;b.dataset.id=id;if(typeof window.calAction==='function')window.calAction({target:b});}
+  function act(e,a){
+    if(!e)return;
+    if(e.k==='task'){closeDay();calBtn(a==='done'?'cal-complete':'cal-edit',e.ref.id);return;}
+    closeDay();if(typeof window.showContentDetails==='function')window.showContentDetails(e.ref);
+  }
+  function newTask(k){
+    closeDay();var f=document.getElementById('calTaskForm');if(!f)return;
+    var d=f.elements.namedItem('date'),ed=f.elements.namedItem('endDate'),id=f.elements.namedItem('id');
+    if(id&&id.value){var c=document.getElementById('calCancelEdit');if(c&&!c.hidden)c.click();}
+    if(d){d.value=k;d.dispatchEvent(new Event('change',{bubbles:true}));}if(ed){ed.value=k;}
+    f.scrollIntoView({behavior:'smooth',block:'start'});var t=f.elements.namedItem('title');if(t)setTimeout(function(){t.focus();},350);
+  }
+  function onClick(ev){
+    var t=ev.target,b=t.closest('[data-act]');
+    if(b){ev.stopPropagation();act(evs[+b.dataset.ev],b.dataset.act);return;}
+    var n=t.closest('[data-new]');if(n){ev.stopPropagation();newTask(n.dataset.new);return;}
+    var e=t.closest('[data-ev]');
+    if(e&&!t.closest('.cu-cell')){ev.stopPropagation();var x=evs[+e.dataset.ev];act(x,x&&x.k==='task'?'edit':'open');return;}
+    if(e){ev.stopPropagation();var y=evs[+e.dataset.ev];act(y,y&&y.k==='task'?'edit':'open');return;}
+    var c=t.closest('.cu-cell');if(c)openDay(c.dataset.day);
+  }
+
+  function install(){
+    var grid=document.getElementById('calGrid');
+    if(!grid)return false;
+    if(document.getElementById('cuWrap'))return true;
+    view=store('athitCuView')||(window.innerWidth<720?'list':'month');filter=store('athitCuFilter')||'all';
+    var wrap=document.createElement('section');wrap.id='cuWrap';wrap.setAttribute('aria-label','ปฏิทินรวม คอนเทนต์และคิวงาน');
+    wrap.innerHTML='<div class="cu-bar"><div class="cu-seg" role="tablist" aria-label="มุมมอง"><button type="button" role="tab" data-v="month">เดือน</button><button type="button" role="tab" data-v="week">สัปดาห์</button><button type="button" role="tab" data-v="list">รายการ</button></div>'+
+      '<div class="cu-filters" role="group" aria-label="กรองรายการ"><button type="button" class="cu-chip" data-f="all">ทั้งหมด <b>0</b></button><button type="button" class="cu-chip" data-f="content" style="--c:var(--cu-content)"><i></i>คอนเทนต์ <b>0</b></button><button type="button" class="cu-chip" data-f="task" style="--c:var(--cu-task)"><i></i>คิวงาน <b>0</b></button></div></div>'+
+      '<div class="cu-board" id="cuBody"></div>';
+    grid.parentNode.insertBefore(wrap,grid);
+    var sheet=document.createElement('div');sheet.id='cuSheet';sheet.hidden=true;sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');
+    sheet.innerHTML='<div class="cu-panel"><button type="button" class="cu-x" aria-label="ปิด">✕</button><h3></h3><p class="cu-sub"></p><div class="cu-sheet-list"></div><button type="button" class="cu-newtask" data-new="">＋ เพิ่มคิวงานวันนี้</button></div>';
+    document.body.appendChild(sheet);
+    // สีของแผงด้านข้างใช้ตัวแปรชุดเดียวกับปฏิทิน
+    sheet.style.cssText='--cu-content:#00c4ff;--cu-shoot:#a78bfa;--cu-task:#ffb547;--cu-done:#3ddc97;--cu-bg2:var(--m-surface-2,#171b1c);--cu-bg3:var(--m-surface-3,#1f2425);--cu-line2:var(--m-line-2,#343b3c);--cu-text:var(--m-text,#f1f8fa);--cu-text2:var(--m-text-2,#b9c6c9);--cu-muted:var(--m-muted,#6a797c)';
+    sheet.id='cuSheet';sheet.classList.add('cu-sheet-root');
+    wrap.addEventListener('click',function(ev){
+      var v=ev.target.closest('.cu-seg button');if(v){view=v.dataset.v;store('athitCuView',view);if(view==='week')weekStart=null;render();return;}
+      var f=ev.target.closest('.cu-chip');if(f){filter=f.dataset.f;store('athitCuFilter',filter);render();return;}
+      onClick(ev);
+    });
+    wrap.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList.contains('cu-cell')){ev.preventDefault();openDay(ev.target.dataset.day);}});
+    sheet.addEventListener('click',function(ev){if(ev.target===sheet||ev.target.closest('.cu-x')){closeDay();return;}onClick(ev);});
+    document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!sheet.hidden){closeDay();}});
+    // ปุ่ม ‹ วันนี้ › : ในมุมมองสัปดาห์ให้เลื่อนทีละสัปดาห์
+    [['calPrev',-7],['calNext',7],['calToday',0]].forEach(function(p){
+      var b=document.getElementById(p[0]);if(!b)return;
+      b.addEventListener('click',function(ev){
+        if(view!=='week')return;
+        ev.stopImmediatePropagation();ev.preventDefault();
+        weekStart=p[1]?new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+p[1]):sunday(new Date());
+        var mid=new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+3),c=cursor();
+        if(mid.getMonth()!==c.getMonth()||mid.getFullYear()!==c.getFullYear()){window.calCursor=new Date(mid.getFullYear(),mid.getMonth(),1);if(typeof window.calRender==='function')window.calRender();if(typeof window.calLoadHighlights==='function')window.calLoadHighlights();}
+        else render();
+      },true);
+    });
+    // วาดใหม่ทุกครั้งที่ปฏิทินหรือแผนคอนเทนต์อัปเดต
+    var baseCal=window.calRender;
+    if(typeof baseCal==='function')window.calRender=function(){var r=baseCal.apply(this,arguments);try{render();}catch(e){console.error(e);}return r;};
+    var baseDraw=window.draw;
+    if(typeof baseDraw==='function')window.draw=function(){var r=baseDraw.apply(this,arguments);try{var p=document.getElementById('calendarPage');if(p&&!p.hidden)render();}catch(e){console.error(e);}return r;};
+    var baseHl=window.calRenderHighlights;
+    if(typeof baseHl==='function')window.calRenderHighlights=function(){var r=baseHl.apply(this,arguments);try{if(view==='month')render();}catch(e){}return r;};
+    render();
+    return true;
+  }
+  function start(){if(install())return;var n=0,t=setInterval(function(){if(install()||++n>80)clearInterval(t);},250);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(start,0);});else setTimeout(start,0);
 })();
 </script>
