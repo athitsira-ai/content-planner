@@ -3648,6 +3648,237 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
   var b=0;(function w2(){if(installTable())return;if(++b<60)setTimeout(w2,500);})();
 })();
 </script>
+
+<!-- ATHIT monthly editor: สร้าง / แก้ไขทุกช่อง / ลบ คอนเทนต์จากตารางรายเดือน (ใช้ฟังก์ชันเดิม saveRecord, deleteContentRecord, restoreContentRecord) -->
+<style id="athit-mpe-style">
+#weeklyPlannerDialog button.mpe-plus{position:fixed;z-index:6;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:0;background:#00c4ff;color:#00121a;font-size:16px;font-weight:700;line-height:22px;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#weeklyPlannerDialog button.mpe-plus[hidden]{display:none}
+#weeklyPlannerDialog .mpe-panel{position:fixed;z-index:12;right:16px;top:16px;bottom:16px;width:min(440px,calc(100vw - 32px));display:flex;flex-direction:column;background:var(--m-surface,#101313);color:var(--m-text,#f1f8fa);border:1px solid var(--m-line-2,#343b3c);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#weeklyPlannerDialog .mpe-panel[hidden]{display:none}
+#weeklyPlannerDialog .mpe-head{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--m-line,#232829)}
+#weeklyPlannerDialog .mpe-head h3{margin:0;font-size:16px;flex:1 1 auto}
+#weeklyPlannerDialog .mpe-body{flex:1 1 auto;overflow:auto;padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 10px;align-content:start}
+#weeklyPlannerDialog .mpe-body label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--m-text-2,#b9c6c9);min-width:0}
+#weeklyPlannerDialog .mpe-body label.full{grid-column:1/-1}
+#weeklyPlannerDialog .mpe-body input,#weeklyPlannerDialog .mpe-body select,#weeklyPlannerDialog .mpe-body textarea{width:100%;box-sizing:border-box;min-width:0;font-size:13px}
+#weeklyPlannerDialog .mpe-body textarea{resize:vertical;min-height:60px}
+#weeklyPlannerDialog .mpe-body .mpe-sec{grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--m-accent,#00c4ff);margin-top:6px}
+#weeklyPlannerDialog .mpe-err{color:#ff7a7a;font-size:13px;padding:0 16px;min-height:0}
+#weeklyPlannerDialog .mpe-err:empty{display:none}
+#weeklyPlannerDialog .mpe-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-top:1px solid var(--m-line,#232829)}
+#weeklyPlannerDialog .mpe-foot .sp{flex:1 1 auto}
+#weeklyPlannerDialog .mpe-panel button.mpe-b{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--m-line-2,#343b3c);background:transparent;color:var(--m-text,#f1f8fa);font-size:13px;cursor:pointer}
+#weeklyPlannerDialog .mpe-panel button.mpe-b:hover{border-color:var(--m-accent,#00c4ff)}
+#weeklyPlannerDialog .mpe-panel button.mpe-b.pri{background:var(--m-accent,#00c4ff)!important;border-color:var(--m-accent,#00c4ff)!important;color:#00121a!important;font-weight:700}
+#weeklyPlannerDialog .mpe-panel button.mpe-b.del{color:#ff8a8a;border-color:rgba(255,122,122,.5)}
+#weeklyPlannerDialog .mpe-panel button.mpe-b.del:hover{background:rgba(255,122,122,.12)}
+#weeklyPlannerDialog .mpe-panel button.mpe-b:disabled{opacity:.45;cursor:default}
+#weeklyPlannerDialog #mpxEd .mpe-ed-acts{display:flex;gap:6px;margin-top:8px}
+#weeklyPlannerDialog #mpxEd .mpe-ed-acts button{flex:1 1 0}
+#weeklyPlannerDialog .mpe-live{font-size:11px;color:var(--m-text-2,#b9c6c9);margin-left:8px;white-space:nowrap}
+@media (max-width:520px){#weeklyPlannerDialog .mpe-panel{left:8px;right:8px;top:8px;bottom:8px;width:auto}#weeklyPlannerDialog .mpe-body{grid-template-columns:1fr}}
+</style>
+<script id="athit-mpe-script">
+(function(){
+  'use strict';
+  var POLL=30,TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  var OV=/^\[ปรับจากเว็บ\] วันโพสต์ /;
+  var META=/^วันที่ทำคอนเทนต์: (\d{4}-\d{2}-\d{2})(?: \| สถานะ Planner: (posted|progress|event|site|shoot))?$/;
+  var STONLY=/^สถานะ Planner: (posted|progress|event|site|shoot)$/;
+  var HIDDEN=[/^\[ช่วงวันจากเว็บ\]/,/^\[เวลาทำคอนเทนต์\]/,/^\[ภาพเพิ่มเติม\]/];
+  var FIELDS=['title','platform','format','pillar','goal','status','tagsGroup','hook','caption','cta','tags','image'];
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function pad(t){var m=/^(\d{1,2}):(\d{2})/.exec(String(t||'').trim());return m?('0'+m[1]).slice(-2)+':'+m[2]:'';}
+  function lines(s){return String(s||'').split(/\r?\n/);}
+  function fmt(k){if(!k)return 'ยังไม่ระบุวัน';var p=k.split('-');return Number(p[2])+' '+TH_M[Number(p[1])-1]+' '+(Number(p[0])+543);}
+  function call(fn){var a=[].slice.call(arguments,1);return new Promise(function(res,rej){var r=google.script.run.withSuccessHandler(res).withFailureHandler(function(e){rej(e instanceof Error?e:new Error(e&&e.message||String(e)));});r[fn].apply(r,a);});}
+  function fresh(){return new Promise(function(res,rej){window.athitReadRpc().withSuccessHandler(function(a){res(a||[]);}).withFailureHandler(rej).getRecords();});}
+  function key(x){return x.month+':'+x.row;}
+  function sig(x){return x?[x.title,x.date,x.time,x.status,x.platform,x.format,x.pillar,x.image,x.notes].join('\u0001'):'';}
+  /* แยกหมายเหตุ: ส่วนที่ผู้ใช้แก้ได้ / บรรทัดข้อมูลระบบที่ต้องเก็บไว้ */
+  function split(notes){
+    var o={text:[],keep:[],work:'',st:''};
+    lines(String(notes||'').replace(/^Platform:\s*[^\n]*\n?/,'')).forEach(function(l){
+      var t=l.trim(),m=META.exec(t),s=STONLY.exec(t);
+      if(OV.test(t))return;
+      if(m){o.work=m[1];o.st=m[2]||'';return;}
+      if(s){o.st=s[1];return;}
+      if(HIDDEN.some(function(r){return r.test(t);})){o.keep.push(l);return;}
+      o.text.push(l);
+    });
+    while(o.text.length&&!o.text[o.text.length-1].trim())o.text.pop();
+    return o;
+  }
+  function join(work,st,text,keep){
+    var meta=work?'วันที่ทำคอนเทนต์: '+work+(st?' | สถานะ Planner: '+st:''):(st?'สถานะ Planner: '+st:''),parts=[];
+    if(meta)parts.push(meta);
+    text=String(text||'').replace(/\s+$/,'');if(text.trim())parts.push(text);
+    return parts.concat(keep).join('\n');
+  }
+  function sel(name){return document.querySelector('#form [name="'+name+'"]');}
+  function optionsHtml(name,val){
+    var s=sel(name),list=[];
+    if(s&&s.tagName==='SELECT')list=[].map.call(s.options,function(o){return o.value;});
+    else{var dl=s&&s.list;if(dl)list=[].map.call(dl.options,function(o){return o.value;});}
+    list=list.filter(function(v,i,a){return a.indexOf(v)===i;});
+    if(val&&list.indexOf(val)<0)list.push(val);
+    if(list.indexOf('')<0)list.unshift('');
+    return list.map(function(v){return '<option value="'+esc(v)+'"'+(v===val?' selected':'')+'>'+esc(v||'— ไม่ระบุ —')+'</option>';}).join('');
+  }
+
+  function install(){
+    var dlg=document.getElementById('weeklyPlannerDialog'),pages=dlg&&dlg.querySelector('.mp-pages');
+    if(!pages||!window.athitMpx||!window.google||!google.script)return false;
+    if(dlg.dataset.mpe)return true;dlg.dataset.mpe='1';
+    var cur=null,busy=false;
+
+    function say(m,bad,action){
+      var t=dlg.querySelector('.mpx-toast');if(!t)return;t.innerHTML='';var d=document.createElement('div');if(bad)d.className='err';d.textContent=m;
+      if(action){var b=document.createElement('button');b.type='button';b.textContent=action[0];b.style.marginLeft='8px';b.onclick=action[1];d.appendChild(b);}
+      t.appendChild(d);clearTimeout(say.t);if(!bad)say.t=setTimeout(function(){if(t.firstChild===d)t.innerHTML='';},action?12000:6000);
+    }
+    function reload(){
+      return fresh().then(function(list){window.rows=list;if(typeof window.draw==='function')window.draw();lastSig=allSig(list);}).catch(function(){if(typeof window.load==='function')window.load();});
+    }
+
+    /* ---------- ปุ่ม + บนช่องวัน (ลอยอยู่นอกแผ่นงาน จึงไม่ติดไปในหน้าพิมพ์) ---------- */
+    var plus=document.createElement('button');plus.type='button';plus.className='mpe-plus';plus.textContent='+';plus.hidden=true;plus.setAttribute('aria-label','เพิ่มคอนเทนต์ในวันนี้');dlg.appendChild(plus);
+    var hovDay=null;
+    pages.addEventListener('mousemove',function(e){
+      if(dlg.classList.contains('mpr-resizing'))return;
+      var d=e.target.closest&&e.target.closest('.mp-day[data-day]');
+      if(!d||d.classList.contains('mp-out')){if(!plus.matches(':hover'))plus.hidden=true;hovDay=null;return;}
+      if(d===hovDay&&!plus.hidden)return;hovDay=d;
+      var r=d.getBoundingClientRect();plus.style.left=(r.right-26)+'px';plus.style.top=(r.top+3)+'px';plus.hidden=false;plus.title='เพิ่มคอนเทนต์วันที่ '+fmt(d.dataset.day);plus.dataset.day=d.dataset.day;
+    });
+    pages.addEventListener('mouseleave',function(e){if(e.relatedTarget!==plus)plus.hidden=true;});
+    dlg.addEventListener('scroll',function(){plus.hidden=true;},true);
+    plus.addEventListener('click',function(){plus.hidden=true;openPanel(null,plus.dataset.day);});
+    pages.addEventListener('dblclick',function(e){var d=e.target.closest('.mp-day[data-day]');if(!d||e.target.closest('.mp-card'))return;e.preventDefault();openPanel(null,d.dataset.day);});
+
+    /* ---------- แผงแก้ไขเต็ม / สร้างใหม่ ---------- */
+    var panel=document.createElement('div');panel.className='mpe-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','mpeTitle');dlg.appendChild(panel);
+    function $(id){return panel.querySelector('#'+id);}
+    function openPanel(x,day){
+      var ed=dlg.querySelector('#mpxEd');if(ed&&!ed.hidden){var cx=ed.querySelector('.mpx-x');if(cx)cx.click();}
+      var n=x?split(x.notes):{text:[],keep:[],work:'',st:''},o=x?window.athitMpx.orig(x):null;
+      var wt=x&&window.athitWorkTime?window.athitWorkTime.parse(x.notes):{start:'',end:'',endTime:''};
+      cur={x:x,snap:x?sig(x):'',keep:n.keep,st:n.st};
+      var v=function(k){return x?String(x[k]||''):'';};
+      panel.innerHTML='<div class="mpe-head"><h3 id="mpeTitle">'+(x?'แก้ไขคอนเทนต์':'เพิ่มคอนเทนต์')+'</h3><span class="mpe-live"></span><button type="button" class="mpe-b" data-a="x" aria-label="ปิด">✕</button></div>'+
+        '<form class="mpe-body" novalidate>'+
+        '<label class="full">หัวข้อคอนเทนต์ *<input id="mpeT" maxlength="300" required value="'+esc(v('title'))+'"></label>'+
+        '<label>วันโพสต์<input type="date" id="mpeD" value="'+esc(x?(x.date||''):day||'')+'"></label>'+
+        '<label>เวลาโพสต์<input type="time" id="mpeTm" value="'+esc(x?pad(x.time):'')+'"></label>'+
+        '<label>สถานะ<select id="mpeS">'+optionsHtml('status',v('status'))+'</select></label>'+
+        '<label>แพลตฟอร์ม<select id="mpeP">'+optionsHtml('platform',v('platform'))+'</select></label>'+
+        '<label>รูปแบบ<select id="mpeF">'+optionsHtml('format',v('format'))+'</select></label>'+
+        '<label>เสาหลักคอนเทนต์<select id="mpePl">'+optionsHtml('pillar',v('pillar'))+'</select></label>'+
+        '<label class="full">เป้าหมาย<select id="mpeG">'+optionsHtml('goal',v('goal'))+'</select></label>'+
+        '<div class="mpe-sec">วันทำคอนเทนต์</div>'+
+        '<label>วันที่ทำ<input type="date" id="mpeW" value="'+esc(n.work)+'"></label>'+
+        '<label>เวลาเริ่มทำ<input type="time" id="mpeWs" value="'+esc(wt.start)+'"></label>'+
+        '<label>ทำเสร็จวันที่<input type="date" id="mpeWe" value="'+esc(wt.end)+'"></label>'+
+        '<label>เวลาเสร็จ<input type="time" id="mpeWet" value="'+esc(wt.endTime)+'"></label>'+
+        '<div class="mpe-sec">เนื้อหา</div>'+
+        '<label class="full">Hook<input id="mpeH" value="'+esc(v('hook'))+'"></label>'+
+        '<label class="full">แคปชัน / โครงเรื่อง<textarea id="mpeC" rows="3">'+esc(v('caption'))+'</textarea></label>'+
+        '<label>CTA<input id="mpeCta" value="'+esc(v('cta'))+'"></label>'+
+        '<label>ชุดแฮชแท็ก<input id="mpeTg" value="'+esc(v('tagsGroup'))+'"></label>'+
+        '<label class="full">แฮชแท็ก<input id="mpeTags" value="'+esc(v('tags'))+'"></label>'+
+        '<label class="full">ลิงก์ภาพ<input type="url" id="mpeI" value="'+esc(v('image'))+'"></label>'+
+        '<label class="full">หมายเหตุ<textarea id="mpeN" rows="3">'+esc(n.text.join('\n'))+'</textarea></label>'+
+        (x&&o&&o.date!==String(x.date||'')?'<label class="full" style="color:#f0b45b">วันโพสต์ที่ปรับจากเว็บ ('+esc(fmt(x.date))+') จะถูกบันทึกลงชีทจริงเมื่อกดบันทึก</label>':'')+
+        '</form><p class="mpe-err" role="alert"></p>'+
+        '<div class="mpe-foot">'+(x?'<button type="button" class="mpe-b del" data-a="del">🗑 ลบ</button><button type="button" class="mpe-b" data-a="full">ฟอร์มเต็ม</button>':'')+'<span class="sp"></span><button type="button" class="mpe-b" data-a="x">ยกเลิก</button><button type="button" class="mpe-b pri" data-a="save">'+(x?'บันทึก':'เพิ่มคอนเทนต์')+'</button></div>';
+      panel.hidden=false;$('mpeWe').addEventListener('change',function(){if(this.value&&!$('mpeW').value)$('mpeW').value=this.value;});
+      setTimeout(function(){$('mpeT').focus();if(!x)$('mpeT').select();},0);
+    }
+    function closePanel(){panel.hidden=true;panel.innerHTML='';cur=null;}
+    function err(m){var e=panel.querySelector('.mpe-err');if(e)e.textContent=m||'';}
+    function collect(){
+      var x=cur.x,d=$('mpeD').value,t=$('mpeTm').value,w=$('mpeW').value;
+      var wt={start:pad($('mpeWs').value),end:$('mpeWe').value,endTime:pad($('mpeWet').value)};
+      if(!$('mpeT').value.trim())throw new Error('กรุณากรอกหัวข้อคอนเทนต์');
+      if(!d&&t)throw new Error('ใส่เวลาโพสต์ได้เมื่อเลือกวันโพสต์แล้ว');
+      if(!w&&(wt.start||wt.end||wt.endTime))throw new Error('เลือกวันที่ทำคอนเทนต์ก่อนใส่เวลาทำ');
+      if(wt.end&&wt.end<w)throw new Error('วันที่ทำเสร็จต้องไม่ก่อนวันที่ทำ');
+      if((!wt.end||wt.end===w)&&wt.start&&wt.endTime&&wt.endTime<wt.start)throw new Error('เวลาเสร็จต้องไม่ก่อนเวลาเริ่ม');
+      var notes=join(w,cur.st,$('mpeN').value,cur.keep);
+      if(window.athitWorkTime)notes=window.athitWorkTime.withLine(notes,w?wt:{});
+      var p={title:$('mpeT').value.trim(),platform:$('mpeP').value,format:$('mpeF').value,pillar:$('mpePl').value,goal:$('mpeG').value,status:$('mpeS').value,
+        tagsGroup:$('mpeTg').value,hook:$('mpeH').value,caption:$('mpeC').value,cta:$('mpeCta').value,tags:$('mpeTags').value,image:$('mpeI').value,notes:notes,date:d,time:d?t:''};
+      if(!d){p.noSchedule='1';var base=x?(x.planYear&&x.planMonth?x.planYear+'-'+('0'+x.planMonth).slice(-2):''):'';
+        if(!base){var a=dlg.querySelector('#weeklyAnchor');base=a&&a.value||new Date().toISOString().slice(0,7);}p.storagePeriod=base;}
+      if(x){p.recordMonth=x.month;p.recordRow=x.row;}
+      return p;
+    }
+    function save(){
+      if(busy||!cur)return;var p;try{p=collect();}catch(e){err(e.message);return;}
+      var x=cur.x,btn=panel.querySelector('[data-a=save]');busy=true;btn.disabled=true;err('');btn.textContent='กำลังบันทึก…';
+      var check=x?fresh().then(function(list){var now=list.find(function(r){return key(r)===key(x);});if(!now||sig(now)!==cur.snap){var e=new Error('รายการนี้ถูกแก้จากเครื่องอื่นระหว่างที่เปิดอยู่ · ปิดแล้วเปิดใหม่เพื่อดูข้อมูลล่าสุด');e.conflict=list;throw e;}}):Promise.resolve();
+      check.then(function(){return call('saveRecord',p);}).then(function(r){
+        busy=false;var title=p.title;closePanel();
+        say((x?'บันทึก “':'เพิ่ม “')+title+'” แล้ว · '+(p.date?fmt(p.date)+(p.time?' '+p.time+' น.':''):'ยังไม่ระบุวันโพสต์'));
+        reload();
+      }).catch(function(e){busy=false;btn.disabled=false;btn.textContent=x?'บันทึก':'เพิ่มคอนเทนต์';err(e.message||String(e));if(e.conflict){window.rows=e.conflict;}});
+    }
+    function del(x){
+      if(busy||!x)return;
+      if(!confirm('ลบ “'+(x.title||'')+'” ออกจากตาราง?\nกู้คืนได้ด้วยปุ่ม "เลิกทำ" หรือในถังขยะภายใน 7 วัน'))return;
+      busy=true;closePanel();var ed=dlg.querySelector('#mpxEd');if(ed&&!ed.hidden){var cx=ed.querySelector('.mpx-x');if(cx)cx.click();}
+      say('กำลังลบ…');
+      call('deleteContentRecord',x.month,x.row,String(x.title||'').trim()).then(function(r){
+        busy=false;
+        window.rows=(window.rows||[]).filter(function(o){return key(o)!==key(x);});if(typeof window.draw==='function')window.draw();
+        say('ลบ “'+(x.title||'')+'” แล้ว',false,['เลิกทำ',function(){undo(r&&r.undoToken,x.title);}]);
+        reload();
+      }).catch(function(e){busy=false;say('ลบไม่สำเร็จ: '+(e.message||e),true);});
+    }
+    function undo(token,title){
+      if(!token||busy)return;busy=true;say('กำลังกู้คืน…');
+      call('restoreContentRecord',token).then(function(){busy=false;say('กู้คืน “'+(title||'')+'” แล้ว');reload();}).catch(function(e){busy=false;say('กู้คืนไม่สำเร็จ: '+(e.message||e),true);});
+    }
+    panel.addEventListener('click',function(e){
+      var b=e.target.closest('[data-a]');if(!b||!cur)return;var a=b.dataset.a;
+      if(a==='x')closePanel();else if(a==='save')save();else if(a==='del')del(cur.x);
+      else if(a==='full'){var x=cur.x;closePanel();dlg.close();if(typeof window.athitEditContentRecord==='function')window.athitEditContentRecord(x);}
+    });
+    panel.addEventListener('submit',function(e){e.preventDefault();save();});
+    panel.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePanel();}if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();save();}});
+    dlg.addEventListener('close',function(){closePanel();plus.hidden=true;});
+    dlg.addEventListener('cancel',function(e){if(!panel.hidden){e.preventDefault();closePanel();}},true);
+
+    /* ---------- ปุ่มในช่องแก้ไขด่วน (mpx) ---------- */
+    new MutationObserver(function(){
+      var ed=dlg.querySelector('#mpxEd');if(!ed||ed.hidden||ed.querySelector('.mpe-ed-acts'))return;
+      var act=ed.querySelector('.mpx-act');if(!act)return;
+      var d=document.createElement('div');d.className='mpe-ed-acts mpx-act';
+      d.innerHTML='<button type="button" data-mpeact="all">✎ แก้ไขทั้งหมด</button><button type="button" data-mpeact="del" class="ghost" style="color:#ff8a8a">🗑 ลบ</button>';
+      act.parentNode.insertBefore(d,act.nextSibling);
+    }).observe(dlg,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+    dlg.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-mpeact]');if(!b)return;var ed=dlg.querySelector('#mpxEd'),x=ed&&ed._x;if(!x)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      if(b.dataset.mpeact==='all')openPanel(x);else del(x);
+    },true);
+
+    /* ---------- ซิงค์อัตโนมัติขณะเปิดตาราง ---------- */
+    function allSig(list){return (list||[]).map(function(x){return key(x)+'\u0002'+sig(x)+'\u0002'+x.checked+x.published;}).join('\u0003');}
+    var lastSig=allSig(window.rows),left=POLL,polling=false;
+    setInterval(function(){
+      if(!dlg.open||document.visibilityState!=='visible'||busy||polling)return;
+      var ed=dlg.querySelector('#mpxEd'),editing=!panel.hidden||(ed&&!ed.hidden)||dlg.classList.contains('mpr-resizing');
+      if(--left>0)return;left=POLL;if(editing)return;
+      polling=true;fresh().then(function(list){polling=false;var s=allSig(list);if(s!==allSig(window.rows)){window.rows=list;if(typeof window.draw==='function')window.draw();say('อัปเดตตารางจากเครื่องอื่นแล้ว');}lastSig=s;}).catch(function(){polling=false;});
+    },1000);
+
+    (function hint(){var h=dlg.querySelector('.mpx-hint');if(!h){setTimeout(hint,700);return;}if(h.querySelector('.mpe-hint'))return;var s=document.createElement('span');s.className='mpe-hint';s.innerHTML=' · <b>ปุ่ม + / ดับเบิลคลิกช่องวัน</b> เพื่อเพิ่มคอนเทนต์ · คลิกการ์ด → <b>แก้ไขทั้งหมด</b> หรือ <b>ลบ</b>';h.appendChild(s);})();
+    return true;
+  }
+  var tries=0;(function wait(){if(install())return;if(++tries<60)setTimeout(wait,500);})();
+})();
+</script>
 <style id="content-links-style">
   #contentLinksPanel{grid-column:1/-1;min-width:0}
   #contentLinksPanel h2,#contentLinksDialog h2{margin:0}
