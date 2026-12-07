@@ -4005,6 +4005,147 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
   var tries=0;(function wait(){if(install())return;if(++tries<60)setTimeout(wait,500);})();
 })();
 </script>
+
+<!-- ATHIT home picker: ช่อง "บ้านลูกค้า" ในฟอร์มเพิ่มคอนเทนต์ แสดงรายชื่อบ้านให้เลือกได้ทันที + ลิงก์ไปหน้าบ้านลูกค้า (ใช้ฟังก์ชันเดิม getCustomerHomes / saveRecord) -->
+<style id="athit-hpk-style">
+.hpk-wrap{position:relative}
+.hpk-wrap #customerHomeInput{padding-right:40px}
+.hpk-caret{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0!important;background:transparent!important;color:#cfc6b0!important;font-size:14px;cursor:pointer;padding:0!important;min-height:0!important}
+.hpk-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60000;max-height:320px;overflow:auto;background:#15171a;border:1px solid #4e5358;border-radius:10px;box-shadow:0 14px 40px #000c;padding:4px}
+.hpk-menu[hidden]{display:none}
+.hpk-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border:0!important;border-radius:7px;background:transparent!important;color:#eee9dc!important;cursor:pointer;font:inherit;min-height:0!important}
+.hpk-item:hover,.hpk-item.on{background:#262b30!important}
+.hpk-item b{font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hpk-item small{color:#9fa7ad;font-size:11px;white-space:nowrap}
+.hpk-item .hpk-pct{color:#f1b46a;font-variant-numeric:tabular-nums}
+.hpk-item.hpk-new b{color:#7fd6ff}
+.hpk-item.hpk-none b{color:#9fa7ad}
+.hpk-empty{padding:10px;color:#9fa7ad;font-size:12px}
+.hpk-info{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:#b8b3a6;min-height:18px}
+.hpk-info .hpk-ok{color:#9fd49a}.hpk-info .hpk-newtxt{color:#7fd6ff}
+.hpk-open{border:1px solid #5b6268!important;background:#1f2327!important;color:#e9d3a6!important;border-radius:999px;padding:3px 10px!important;font-size:12px;cursor:pointer;min-height:0!important}
+.hpk-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200001;display:flex;gap:12px;align-items:center;background:#22272b;border:1px solid #7a8a96;border-radius:12px;padding:12px 16px;color:#fff;box-shadow:0 12px 40px #000a;max-width:92vw}
+.hpk-toast[hidden]{display:none}
+</style>
+<script id="athit-hpk-script">
+(function(){'use strict';
+  function boot(){
+    var input=document.getElementById('customerHomeInput');
+    if(!input){return setTimeout(boot,500);}
+    if(input.dataset.hpk)return;input.dataset.hpk='1';
+    var field=input.closest('.home-field')||input.parentNode;
+    var dl=document.getElementById('customerHomeOptions');
+    input.removeAttribute('list');
+    input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');input.setAttribute('aria-controls','hpkMenu');
+    var wrap=document.createElement('div');wrap.className='hpk-wrap';input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+    var caret=document.createElement('button');caret.type='button';caret.className='hpk-caret';caret.setAttribute('aria-label','แสดงรายชื่อบ้านลูกค้า');caret.tabIndex=-1;caret.textContent='▾';wrap.appendChild(caret);
+    var menu=document.createElement('div');menu.className='hpk-menu';menu.id='hpkMenu';menu.setAttribute('role','listbox');menu.hidden=true;wrap.appendChild(menu);
+    var info=document.createElement('div');info.className='hpk-info';info.setAttribute('aria-live','polite');wrap.insertAdjacentElement('afterend',info);
+    var toast=document.createElement('div');toast.className='hpk-toast';toast.hidden=true;toast.setAttribute('role','status');document.body.appendChild(toast);
+    var picking=false,own=[],items=[],active=-1,fetching=false,tries=0,toastTimer;
+
+    function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+    function norm(s){return String(s||'').trim().replace(/\s+/g,' ').toLowerCase();}
+    function homes(){
+      var a=(window.athitHomeStageHomes&&window.athitHomeStageHomes.length)?window.athitHomeStageHomes:own;
+      var out=a.slice(),seen={};out.forEach(function(h){seen[norm(h.name)]=1;});
+      if(dl)Array.prototype.forEach.call(dl.options,function(o){var n=o.value;if(n&&!seen[norm(n)]){seen[norm(n)]=1;out.push({id:'',name:n});}});
+      (window.rows||[]).forEach(function(x){var n=x.customerHome;if(n&&!seen[norm(n)]){seen[norm(n)]=1;out.push({id:x.customerHomeId||'',name:n});}});
+      return out;
+    }
+    function find(name){var k=norm(name);if(!k)return null;return homes().find(function(h){return norm(h.name)===k;})||null;}
+    function area(h){return [h.subdistrict,h.district,h.province].filter(Boolean).join(' · ');}
+    function pct(h){return (h.progress===0||h.progress)&&String(h.progress)!==''?Math.round(Number(h.progress))+'%':'';}
+
+    function load(){
+      if(fetching||typeof google==='undefined'||!google.script||!google.script.run)return;
+      fetching=true;tries++;
+      google.script.run.withSuccessHandler(function(a){fetching=false;own=a||[];if(input.disabled)input.disabled=false;if(dl&&!dl.options.length)dl.innerHTML=own.map(function(h){return '<option value="'+esc(h.name)+'"></option>';}).join('');if(!menu.hidden)render();updateInfo();})
+        .withFailureHandler(function(){fetching=false;if(input.disabled&&tries<4)setTimeout(load,4000*tries);})
+        .getCustomerHomes();
+    }
+
+    function render(){
+      var q=norm(input.value),list=homes(),exact=find(input.value);
+      var shown=q&&!exact?list.filter(function(h){return norm(h.name).indexOf(q)>=0;}):list;
+      shown=shown.slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name),'th');});
+      items=[];var html='';
+      if(input.value.trim()){items.push({none:1});html+='<button type="button" class="hpk-item hpk-none" role="option"><b>— ไม่ระบุบ้านลูกค้า —</b></button>';}
+      if(q&&!exact){items.push({create:input.value.trim()});html+='<button type="button" class="hpk-item hpk-new" role="option"><b>+ เพิ่มบ้านใหม่ “'+esc(input.value.trim())+'”</b><small>สร้างเมื่อบันทึก</small></button>';}
+      shown.forEach(function(h){items.push({home:h});html+='<button type="button" class="hpk-item'+(exact&&exact===h?' on':'')+'" role="option"><b>'+esc(h.name)+'</b><small>'+esc(area(h))+'</small><small class="hpk-pct">'+esc(pct(h))+'</small></button>';});
+      if(!list.length)html+='<div class="hpk-empty">'+(fetching?'กำลังโหลดรายชื่อบ้าน…':'ยังไม่มีรายชื่อบ้าน · พิมพ์ชื่อบ้านใหม่ได้เลย')+'</div>';
+      else if(!shown.length&&!q)html+='<div class="hpk-empty">ไม่พบบ้าน</div>';
+      menu.innerHTML=html;active=-1;
+    }
+    function open(){if(input.disabled&&!homes().length){load();}render();menu.hidden=false;input.setAttribute('aria-expanded','true');}
+    function close(){menu.hidden=true;input.setAttribute('aria-expanded','false');}
+    function pick(i){var it=items[i];if(!it)return;if(it.none)input.value='';else if(it.home)input.value=it.home.name;else if(it.create)input.value=it.create;if(input.disabled)input.disabled=false;close();picking=true;try{input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}finally{picking=false;}updateInfo();}
+    function hi(i){var b=menu.querySelectorAll('.hpk-item');b.forEach(function(x,k){x.classList.toggle('on',k===i);});active=i;if(b[i])b[i].scrollIntoView({block:'nearest'});}
+
+    function updateInfo(){
+      var v=input.value.trim(),h=find(v);
+      if(!v){info.innerHTML=homes().length?'<span>เลือกจาก '+homes().length+' บ้าน หรือพิมพ์ชื่อบ้านใหม่</span>':'';return;}
+      if(h){info.innerHTML='<span class="hpk-ok">✓ ผูกกับบ้านนี้</span>'+(area(h)?'<span>'+esc(area(h))+'</span>':'')+(pct(h)?'<span>ความคืบหน้า '+esc(pct(h))+'</span>':'')+(h.id?'<button type="button" class="hpk-open" data-hpk-open="'+esc(h.id)+'">เปิดหน้าบ้านลูกค้า →</button>':'');}
+      else info.innerHTML='<span class="hpk-newtxt">+ จะเพิ่ม “'+esc(v)+'” เป็นบ้านใหม่เมื่อบันทึก</span>';
+    }
+
+    function openHome(id){
+      var panel=document.getElementById('customerHomesRow');if(!panel||!id)return false;
+      var acc=document.getElementById('plannerCustomerHomesAccordion');if(acc)acc.open=true;
+      var b=document.createElement('button');b.type='button';b.hidden=true;b.setAttribute('data-home-id',id);
+      (document.getElementById('plannerCustomerHomesAccordionBody')||panel).appendChild(b);
+      try{b.click();}finally{b.remove();}
+      return true;
+    }
+    window.athitOpenCustomerHome=openHome;
+
+    input.addEventListener('focus',open);
+    input.addEventListener('click',function(){if(menu.hidden)open();});
+    input.addEventListener('input',function(){if(picking)return;if(menu.hidden)open();else render();updateInfo();});
+    input.addEventListener('keydown',function(e){
+      if(e.key==='ArrowDown'){e.preventDefault();if(menu.hidden)open();hi(Math.min(active+1,items.length-1));}
+      else if(e.key==='ArrowUp'){e.preventDefault();hi(Math.max(active-1,0));}
+      else if(e.key==='Enter'&&!menu.hidden&&active>=0){e.preventDefault();pick(active);}
+      else if(e.key==='Escape'&&!menu.hidden){e.preventDefault();e.stopPropagation();close();}
+    });
+    caret.addEventListener('mousedown',function(e){e.preventDefault();});
+    caret.addEventListener('click',function(){if(menu.hidden){input.focus();open();}else close();});
+    menu.addEventListener('mousedown',function(e){e.preventDefault();});
+    menu.addEventListener('click',function(e){var b=e.target.closest('.hpk-item');if(!b)return;pick(Array.prototype.indexOf.call(menu.querySelectorAll('.hpk-item'),b));});
+    document.addEventListener('mousedown',function(e){if(!wrap.contains(e.target))close();});
+    input.addEventListener('blur',function(){setTimeout(close,120);updateInfo();});
+    info.addEventListener('click',function(e){var b=e.target.closest('[data-hpk-open]');if(b)openHome(b.getAttribute('data-hpk-open'));});
+
+    // หลังบันทึกคอนเทนต์ที่ผูกบ้าน: แจ้งพร้อมปุ่มเปิดหน้าบ้าน และอัปเดตไทม์ไลน์บ้าน
+    var form=document.getElementById('form'),pending=null;
+    if(form){
+      form.addEventListener('submit',function(){var v=input.disabled?'':input.value.trim();pending=v?{name:v,at:Date.now()}:null;},true);
+      form.addEventListener('reset',function(){
+        var p=pending;pending=null;setTimeout(updateInfo,0);
+        if(!p||Date.now()-p.at>90000||!form.classList)return;
+        var waited=0;(function wait(){
+          var h=find(p.name);
+          if((!h||!h.id)&&waited<20000){waited+=1500;if(waited===1500)load();return setTimeout(wait,1500);}
+          showToast(p.name,h&&h.id);
+          var sync=document.querySelector('.hml-sync');if(sync)sync.click();
+        })();
+      });
+    }
+    function showToast(name,id){
+      toast.innerHTML='<span>บันทึกคอนเทนต์ไปที่ <b>'+esc(name)+'</b> แล้ว</span>'+(id?'<button type="button" class="hpk-open" data-hpk-open="'+esc(id)+'">ดูหน้าบ้าน →</button>':'')+'<button type="button" class="hpk-open" data-hpk-x>✕</button>';
+      toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.hidden=true;},9000);
+    }
+    toast.addEventListener('click',function(e){var o=e.target.closest('[data-hpk-open]');if(o){openHome(o.getAttribute('data-hpk-open'));toast.hidden=true;}if(e.target.closest('[data-hpk-x]'))toast.hidden=true;});
+
+    var prevEdit=window.athitCategoryEdit;window.athitCategoryEdit=function(){var r=prevEdit?prevEdit.apply(this,arguments):undefined;setTimeout(updateInfo,0);return r;};
+    var prevLoaded=window.athitPlannerDataLoaded;window.athitPlannerDataLoaded=function(){if(prevLoaded)prevLoaded.apply(this,arguments);updateInfo();};
+
+    setTimeout(function(){if(!homes().length||input.disabled)load();updateInfo();},3500);
+    updateInfo();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
 <style id="content-links-style">
   #contentLinksPanel{grid-column:1/-1;min-width:0}
   #contentLinksPanel h2,#contentLinksDialog h2{margin:0}
