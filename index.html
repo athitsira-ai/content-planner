@@ -3779,13 +3779,16 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
 <style id="athit-mpe-style">
 #weeklyPlannerDialog button.mpe-plus{position:fixed;z-index:6;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:0;background:#00c4ff;color:#00121a;font-size:16px;font-weight:700;line-height:22px;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #weeklyPlannerDialog button.mpe-plus[hidden]{display:none}
-#weeklyPlannerDialog .mpe-panel{position:fixed;z-index:12;right:16px;top:16px;bottom:16px;width:min(440px,calc(100vw - 32px));display:flex;flex-direction:column;background:var(--m-surface,#101313);color:var(--m-text,#f1f8fa);border:1px solid var(--m-line-2,#343b3c);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
-#weeklyPlannerDialog .mpe-panel[hidden]{display:none}
+#weeklyPlannerDialog .mpe-panel{position:fixed;inset:0;margin:auto;padding:0;width:min(880px,calc(100vw - 32px));height:fit-content;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);display:flex;flex-direction:column;overflow:hidden;background:var(--m-surface,#101313);color:var(--m-text,#f1f8fa);border:1px solid var(--m-line-2,#343b3c);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#weeklyPlannerDialog .mpe-panel[hidden],#weeklyPlannerDialog .mpe-panel:not([open]){display:none}
+#weeklyPlannerDialog .mpe-panel::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
+#weeklyPlannerDialog .mpe-panel .mpe-x{margin-left:auto}
 #weeklyPlannerDialog .mpe-head{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--m-line,#232829)}
 #weeklyPlannerDialog .mpe-head h3{margin:0;font-size:16px;flex:1 1 auto}
-#weeklyPlannerDialog .mpe-body{flex:1 1 auto;overflow:auto;padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 10px;align-content:start}
+#weeklyPlannerDialog .mpe-body{flex:1 1 auto;min-height:0;overflow:auto;padding:14px 20px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px;align-content:start}
 #weeklyPlannerDialog .mpe-body label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--m-text-2,#b9c6c9);min-width:0}
 #weeklyPlannerDialog .mpe-body label.full{grid-column:1/-1}
+#weeklyPlannerDialog .mpe-body label.half{grid-column:span 2}
 #weeklyPlannerDialog .mpe-body input,#weeklyPlannerDialog .mpe-body select,#weeklyPlannerDialog .mpe-body textarea{width:100%;box-sizing:border-box;min-width:0;font-size:13px}
 #weeklyPlannerDialog .mpe-body textarea{resize:vertical;min-height:60px}
 #weeklyPlannerDialog .mpe-body .mpe-sec{grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--m-accent,#00c4ff);margin-top:6px}
@@ -3802,7 +3805,8 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
 #weeklyPlannerDialog #mpxEd .mpe-ed-acts{display:flex;gap:6px;margin-top:8px}
 #weeklyPlannerDialog #mpxEd .mpe-ed-acts button{flex:1 1 0}
 #weeklyPlannerDialog .mpe-live{font-size:11px;color:var(--m-text-2,#b9c6c9);margin-left:8px;white-space:nowrap}
-@media (max-width:520px){#weeklyPlannerDialog .mpe-panel{left:8px;right:8px;top:8px;bottom:8px;width:auto}#weeklyPlannerDialog .mpe-body{grid-template-columns:1fr}}
+@media (max-width:720px){#weeklyPlannerDialog .mpe-body{grid-template-columns:1fr 1fr}#weeklyPlannerDialog .mpe-body label.half{grid-column:span 1}}
+@media (max-width:520px){#weeklyPlannerDialog .mpe-panel{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}#weeklyPlannerDialog .mpe-body{grid-template-columns:1fr}#weeklyPlannerDialog .mpe-body label.half{grid-column:1/-1}}
 </style>
 <script id="athit-mpe-script">
 (function(){
@@ -3883,7 +3887,7 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
     pages.addEventListener('dblclick',function(e){var d=e.target.closest('.mp-day[data-day]');if(!d||e.target.closest('.mp-card'))return;e.preventDefault();openPanel(null,d.dataset.day);});
 
     /* ---------- แผงแก้ไขเต็ม / สร้างใหม่ ---------- */
-    var panel=document.createElement('div');panel.className='mpe-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','mpeTitle');dlg.appendChild(panel);
+    var panel=document.createElement('dialog');panel.className='mpe-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','mpeTitle');dlg.appendChild(panel);
     function $(id){return panel.querySelector('#'+id);}
     function openPanel(x,day){
       var ed=dlg.querySelector('#mpxEd');if(ed&&!ed.hidden){var cx=ed.querySelector('.mpx-x');if(cx)cx.click();}
@@ -3909,18 +3913,18 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
         '<div class="mpe-sec">เนื้อหา</div>'+
         '<label class="full">Hook<input id="mpeH" value="'+esc(v('hook'))+'"></label>'+
         '<label class="full">แคปชัน / โครงเรื่อง<textarea id="mpeC" rows="3">'+esc(v('caption'))+'</textarea></label>'+
-        '<label>CTA<input id="mpeCta" value="'+esc(v('cta'))+'"></label>'+
-        '<label>ชุดแฮชแท็ก<input id="mpeTg" value="'+esc(v('tagsGroup'))+'"></label>'+
+        '<label class="half">CTA<input id="mpeCta" value="'+esc(v('cta'))+'"></label>'+
+        '<label class="half">ชุดแฮชแท็ก<input id="mpeTg" value="'+esc(v('tagsGroup'))+'"></label>'+
         '<label class="full">แฮชแท็ก<input id="mpeTags" value="'+esc(v('tags'))+'"></label>'+
         '<label class="full">ลิงก์ภาพ<input type="url" id="mpeI" value="'+esc(v('image'))+'"></label>'+
         '<label class="full">หมายเหตุ<textarea id="mpeN" rows="3">'+esc(n.text.join('\n'))+'</textarea></label>'+
         (x&&o&&o.date!==String(x.date||'')?'<label class="full" style="color:#f0b45b">วันโพสต์ที่ปรับจากเว็บ ('+esc(fmt(x.date))+') จะถูกบันทึกลงชีทจริงเมื่อกดบันทึก</label>':'')+
         '</form><p class="mpe-err" role="alert"></p>'+
         '<div class="mpe-foot">'+(x?'<button type="button" class="mpe-b del" data-a="del">🗑 ลบ</button><button type="button" class="mpe-b" data-a="full">ฟอร์มเต็ม</button>':'')+'<span class="sp"></span><button type="button" class="mpe-b" data-a="x">ยกเลิก</button><button type="button" class="mpe-b pri" data-a="save">'+(x?'บันทึก':'เพิ่มคอนเทนต์')+'</button></div>';
-      panel.hidden=false;$('mpeWe').addEventListener('change',function(){if(this.value&&!$('mpeW').value)$('mpeW').value=this.value;});
+      panel.hidden=false;if(!panel.open){try{panel.showModal();}catch(_){panel.setAttribute('open','');}}$('mpeWe').addEventListener('change',function(){if(this.value&&!$('mpeW').value)$('mpeW').value=this.value;});
       setTimeout(function(){$('mpeT').focus();if(!x)$('mpeT').select();},0);
     }
-    function closePanel(){panel.hidden=true;panel.innerHTML='';cur=null;}
+    function closePanel(){panel.hidden=true;if(panel.open)panel.close();panel.innerHTML='';cur=null;}
     function err(m){var e=panel.querySelector('.mpe-err');if(e)e.textContent=m||'';}
     function collect(){
       var x=cur.x,d=$('mpeD').value,t=$('mpeTm').value,w=$('mpeW').value;
