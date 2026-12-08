@@ -3793,6 +3793,16 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
 #weeklyPlannerDialog .mpe-body input,#weeklyPlannerDialog .mpe-body select,#weeklyPlannerDialog .mpe-body textarea{width:100%;box-sizing:border-box;min-width:0;font-size:13px}
 #weeklyPlannerDialog .mpe-body textarea{resize:vertical;min-height:60px}
 #weeklyPlannerDialog .mpe-body .mpe-sec{grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--m-accent,#00c4ff);margin-top:6px}
+#weeklyPlannerDialog .mpe-body .mpe-hm-new{margin-top:6px}
+#weeklyPlannerDialog .mpe-body .mpe-hm-new[hidden]{display:none}
+#weeklyPlannerDialog .mpe-body .mpe-hm-info{font-size:11px;color:var(--m-muted,#6a797c)}
+#weeklyPlannerDialog .mpe-body .mpe-cats{grid-column:1/-1;margin:0;padding:0;border:0;min-width:0}
+#weeklyPlannerDialog .mpe-body .mpe-cats legend{padding:0;margin:0 0 6px;font-size:12px;color:var(--m-text-2,#b9c6c9)}
+#weeklyPlannerDialog .mpe-body .mpe-cats legend small{color:var(--m-muted,#6a797c);font-size:11px;margin-left:6px}
+#weeklyPlannerDialog .mpe-body .mpe-cat-list{display:flex;flex-wrap:wrap;gap:8px}
+#weeklyPlannerDialog .mpe-body label.mpe-cat{flex-direction:row;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--m-line-2,#343b3c);border-radius:999px;cursor:pointer;font-size:12px;color:var(--m-text,#f1f8fa);user-select:none}
+#weeklyPlannerDialog .mpe-body label.mpe-cat input{width:auto;margin:0;accent-color:#00c4ff}
+#weeklyPlannerDialog .mpe-body label.mpe-cat:has(input:checked){border-color:#00c4ff;background:rgba(0,196,255,.12)}
 #weeklyPlannerDialog .mpe-err{color:#ff7a7a;font-size:13px;padding:0 16px;min-height:0}
 #weeklyPlannerDialog .mpe-err:empty{display:none}
 #weeklyPlannerDialog .mpe-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-top:1px solid var(--m-line,#232829)}
@@ -3906,6 +3916,9 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
         '<label>รูปแบบ<select id="mpeF">'+optionsHtml('format',v('format'))+'</select></label>'+
         '<label>เสาหลักคอนเทนต์<select id="mpePl">'+optionsHtml('pillar',v('pillar'))+'</select></label>'+
         '<label class="full">เป้าหมาย<select id="mpeG">'+optionsHtml('goal',v('goal'))+'</select></label>'+
+        '<div class="mpe-sec">บ้านลูกค้าและประเภทงาน</div>'+
+        '<label class="full">บ้านลูกค้า<select id="mpeHm">'+homeOpts(v('customerHome'))+'</select><input id="mpeHmNew" class="mpe-hm-new" maxlength="100" placeholder="พิมพ์ชื่อบ้านใหม่" hidden><span class="mpe-hm-info"></span></label>'+
+        '<fieldset class="mpe-cats"><legend>ประเภทงานคอนเทนต์<small>เลือกได้มากกว่า 1 หมวด</small></legend><div class="mpe-cat-list">'+CATS.map(function(c){return '<label class="mpe-cat"><input type="checkbox" data-cat="'+c[0]+'"'+(x&&x[c[0]]?' checked':'')+'>'+esc(c[1])+'</label>';}).join('')+'</div></fieldset>'+
         '<div class="mpe-sec">วันทำคอนเทนต์</div>'+
         '<label>วันที่ทำ<input type="date" id="mpeW" value="'+esc(n.work)+'"></label>'+
         '<label>เวลาเริ่มทำ<input type="time" id="mpeWs" value="'+esc(wt.start)+'"></label>'+
@@ -3923,7 +3936,32 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
         '</form><p class="mpe-err" role="alert"></p>'+
         '<div class="mpe-foot">'+(x?'<button type="button" class="mpe-b del" data-a="del">🗑 ลบ</button><button type="button" class="mpe-b" data-a="full">ฟอร์มเต็ม</button>':'')+'<span class="sp"></span><button type="button" class="mpe-b" data-a="x">ยกเลิก</button><button type="button" class="mpe-b pri" data-a="save">'+(x?'บันทึก':'เพิ่มคอนเทนต์')+'</button></div>';
       panel.hidden=false;if(!panel.open){try{panel.showModal();}catch(_){panel.setAttribute('open','');}}$('mpeWe').addEventListener('change',function(){if(this.value&&!$('mpeW').value)$('mpeW').value=this.value;});
+      wireHome();
       setTimeout(function(){$('mpeT').focus();if(!x)$('mpeT').select();},0);
+    }
+    var CATS=[['siteUpdate','อัปเดทไซต์งาน'],['pillarCeremony','เสาเอกเสาโท'],['event','EVENT'],['politics','การเมือง'],['internalWork','งานภายใน'],['artwork','ARTWORK'],['standardHousePlan','แบบบ้านมาตรฐาน'],['otherContent','อื่นๆ']];
+    var NEWHM='\u0001new';
+    function homeNames(){
+      var out=[],add=function(n){n=String(n||'').trim();if(n&&out.indexOf(n)<0)out.push(n);};
+      (window.athitHomeStageHomes||[]).forEach(function(h){add(h&&h.name);});
+      var dl=document.getElementById('customerHomeOptions');if(dl)[].forEach.call(dl.options,function(o){add(o.value);});
+      (window.rows||[]).forEach(function(r){add(r.customerHome);});
+      return out.sort(function(a,b){return a.localeCompare(b,'th');});
+    }
+    function homeOpts(val){
+      var list=homeNames();if(val&&list.indexOf(val)<0)list.unshift(val);
+      return '<option value="">— ไม่ระบุบ้านลูกค้า —</option>'+list.map(function(n){return '<option value="'+esc(n)+'"'+(n===val?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'<option value="'+NEWHM+'">+ เพิ่มบ้านใหม่…</option>';
+    }
+    function wireHome(){
+      var s=$('mpeHm'),n=$('mpeHmNew'),info=panel.querySelector('.mpe-hm-info');if(!s)return;
+      function sync(){var isNew=s.value===NEWHM;n.hidden=!isNew;if(isNew)setTimeout(function(){n.focus();},0);info.textContent=s.options.length<=2?'ยังไม่มีรายชื่อบ้าน · กำลังโหลด…':'';}
+      s.addEventListener('change',sync);sync();
+      if(s.options.length<=2)call('getCustomerHomes').then(function(list){
+        if(!Array.isArray(list)||!panel.contains(s))return;window.athitHomeStageHomes=window.athitHomeStageHomes&&window.athitHomeStageHomes.length?window.athitHomeStageHomes:list;
+        var keep=s.value,names=list.map(function(h){return h&&h.name;}).filter(Boolean),cur0=homeNames();names.forEach(function(nm){if(cur0.indexOf(nm)<0)cur0.push(nm);});
+        s.innerHTML='<option value="">— ไม่ระบุบ้านลูกค้า —</option>'+cur0.map(function(nm){return '<option value="'+esc(nm)+'">'+esc(nm)+'</option>';}).join('')+'<option value="'+NEWHM+'">+ เพิ่มบ้านใหม่…</option>';s.value=keep;if(s.value!==keep)s.value='';sync();
+        if(s.options.length<=2)info.textContent='ยังไม่มีบ้านลูกค้า · เลือก “+ เพิ่มบ้านใหม่…” เพื่อสร้าง';
+      }).catch(function(){info.textContent='โหลดรายชื่อบ้านไม่สำเร็จ · เลือก “+ เพิ่มบ้านใหม่…” เพื่อพิมพ์ชื่อเองได้';});
     }
     function closePanel(){panel.hidden=true;if(panel.open)panel.close();panel.innerHTML='';cur=null;}
     function err(m){var e=panel.querySelector('.mpe-err');if(e)e.textContent=m||'';}
@@ -3941,6 +3979,11 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
         tagsGroup:$('mpeTg').value,hook:$('mpeH').value,caption:$('mpeC').value,cta:$('mpeCta').value,tags:$('mpeTags').value,image:$('mpeI').value,notes:notes,date:d,time:d?t:''};
       if(!d){p.noSchedule='1';var base=x?(x.planYear&&x.planMonth?x.planYear+'-'+('0'+x.planMonth).slice(-2):''):'';
         if(!base){var a=dlg.querySelector('#weeklyAnchor');base=a&&a.value||new Date().toISOString().slice(0,7);}p.storagePeriod=base;}
+      var hs=$('mpeHm');if(hs){var hv=hs.value===NEWHM?$('mpeHmNew').value.replace(/\s+/g,' ').trim():hs.value;
+        if(hs.value===NEWHM&&!hv)throw new Error('กรุณาพิมพ์ชื่อบ้านใหม่ หรือเลือก “ไม่ระบุบ้านลูกค้า”');
+        if(hv.length>100)throw new Error('ชื่อบ้านยาวได้ไม่เกิน 100 ตัวอักษร');p.customerHome=hv;}
+      if(panel.querySelector('.mpe-cats')){p.categoryFlagsSubmitted='1';CATS.forEach(function(c){var b=panel.querySelector('input[data-cat="'+c[0]+'"]');p[c[0]]=b&&b.checked?'1':'';});
+        p.categoryRanges=JSON.stringify(x&&x.categoryRanges||{});}
       if(x){p.recordMonth=x.month;p.recordRow=x.row;}
       return p;
     }
