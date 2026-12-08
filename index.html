@@ -2454,8 +2454,9 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
 #weeklyPlannerDialog .mp-day.mpx-hov{box-shadow:inset 0 0 0 2px #00c4ff!important;background:#e9f9ff!important}
 #weeklyPlannerDialog.mpx-dragging,#weeklyPlannerDialog.mpx-dragging *{cursor:grabbing!important;user-select:none}
 .mpx-ghost{position:fixed;z-index:10;pointer-events:none;transform-origin:0 0;opacity:.92;box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
-#mpxEd{position:fixed;z-index:11;width:min(340px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px;border:1px solid var(--m-line-2,#343b3c);border-radius:14px;background:var(--m-surface,#101313);color:var(--m-text,#f1f8fa);box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:13px}
-#mpxEd[hidden]{display:none}
+#mpxEd{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;z-index:11;width:min(380px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px;border:1px solid var(--m-line-2,#343b3c);border-radius:14px;background:var(--m-surface,#101313);color:var(--m-text,#f1f8fa);box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:13px}
+#mpxEd[hidden],#mpxEd:not([open]){display:none}
+#mpxEd::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(2px)}
 #mpxEd h3{margin:0 28px 2px 0;font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 #mpxEd .mpx-sub{margin:0 0 12px;color:var(--m-muted,#6a797c);font-size:12px}
 #mpxEd .mpx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -2604,7 +2605,7 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
     hint.innerHTML='<span><b>ลากการ์ด</b> ไปวันอื่นเพื่อย้ายวัน</span><span><b>คลิกการ์ด</b> เพื่อแก้หัวข้อ วันและเวลา</span><span>หัวข้อบันทึกลงชีททันที · การปรับวันบันทึกในหมายเหตุ ไม่แก้วันในชีท</span>';
     var toast=document.createElement('div');toast.className='mpx-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
     report.before(hint,toast);
-    var ed=document.createElement('div');ed.id='mpxEd';ed.hidden=true;ed.setAttribute('role','dialog');ed.setAttribute('aria-label','แก้หัวข้อ วันและเวลา');
+    var ed=document.createElement('dialog');ed.id='mpxEd';ed.hidden=true;ed.setAttribute('role','dialog');ed.setAttribute('aria-label','แก้หัวข้อ วันและเวลา');
     dlg.appendChild(ed);
 
     var undo=null,busy=false;
@@ -2659,15 +2660,15 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
       ed.querySelector('#mpxWork').value=w;
       ed.querySelector('.mpx-orig').innerHTML=x._adj?'ปรับจากเว็บแล้ว · <b>ค่าในชีท: </b>':'ค่าในชีท: ';
       ed.querySelector('.mpx-orig').appendChild(document.createTextNode(fmt(o.date,o.time)));
-      ed.hidden=false;
-      var r=card.getBoundingClientRect(),W=ed.offsetWidth,H=ed.offsetHeight;
-      var left=Math.min(Math.max(12,r.left),window.innerWidth-W-12),top=r.bottom+8;
-      if(top+H>window.innerHeight-12)top=Math.max(12,r.top-H-8);
-      ed.style.left=left+'px';ed.style.top=top+'px';
+      ed.hidden=false;ed.style.left='';ed.style.top='';
+      if(!ed.open){try{ed.showModal();}catch(_){ed.setAttribute('open','');}}
+      ed.scrollTop=0;
       ed._x=x;
       ed.querySelector('#mpxDate').focus();
     }
-    function closeEd(){ed.hidden=true;ed._x=null;}
+    function closeEd(){ed.hidden=true;if(ed.open){try{ed.close();}catch(_){ed.removeAttribute('open');}}ed._x=null;}
+    ed.addEventListener('cancel',function(e){e.preventDefault();closeEd();});
+    ed.addEventListener('click',function(e){if(e.target===ed){var r=ed.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeEd();}});
     ed.addEventListener('input',function(){ed.querySelector('.mpx-err').textContent='';});
     ed.addEventListener('click',function(e){
       var b=e.target.closest('button');if(!b)return;var x=ed._x;
