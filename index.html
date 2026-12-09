@@ -6279,6 +6279,598 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
   setTimeout(addButtons, 1500);
 })();
 </script>
+
+<!-- ATHIT page insights: วิเคราะห์เพจ Facebook รายเดือน · ช่วงเวลา/วันที่ที่เข้าถึงสูง · คอนเทนต์ที่คนสนใจ · เตือนเวลาโพสต์พรุ่งนี้ · AI (Claude/Gemini) + Google AI Studio -->
+<style id="fbins-style">
+#fbIns{--i-s1:#101313;--i-s2:#171b1c;--i-s3:#1f2425;--i-line:#232829;--i-line2:#343b3c;--i-t1:#f1f8fa;--i-t2:#b9c6c9;--i-mut:#6a797c;--i-a:#00c4ff;--i-b:#8d9a9d;--i-up:#3ccf7a;--i-down:#ff7a6b;--i-warn:#f5b13d;
+  width:min(1240px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:0;border:1px solid var(--i-line2);border-radius:16px;background:#0b0d0e;color:var(--i-t1);overflow:auto}
+#fbIns::backdrop{background:rgba(0,0,0,.75)}
+#fbIns .fi-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:14px 20px;border-bottom:1px solid var(--i-line);background:#0b0d0e}
+#fbIns .fi-head h2{margin:0;font-size:20px;flex:1 1 260px}#fbIns .fi-head h2 small{display:block;color:var(--i-mut);font-size:12px;font-weight:400;margin-top:2px}
+#fbIns .fi-ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#fbIns .fi-ctl label{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--i-t2)}
+:root:not(#_) body #fbIns select{min-height:34px!important;padding:4px 8px!important;border-radius:8px!important;background:var(--i-s2)!important;color:var(--i-t1)!important;border:1px solid var(--i-line2)!important;font-size:13px!important;width:auto!important;max-width:200px}
+:root:not(#_) body #fbIns .fi-x{min-height:34px!important;width:34px!important;padding:0!important;border-radius:999px!important;background:transparent!important;border:1px solid var(--i-line2)!important;color:var(--i-t2)!important}
+:root:not(#_) body #fbIns .fi-seg{display:inline-flex!important;gap:2px!important;padding:3px!important;border:1px solid var(--i-line2)!important;border-radius:999px!important;background:var(--i-s2)!important}
+:root:not(#_) body #fbIns .fi-seg button{border:0!important;padding:4px 12px!important;min-height:28px!important;background:transparent!important;color:var(--i-t2)!important;border-radius:999px!important;font-size:12px!important;width:auto!important}
+:root:not(#_) body #fbIns .fi-seg button[aria-pressed=true]{background:var(--i-t1)!important;color:#000!important;font-weight:600!important}
+:root:not(#_) body #fbIns .fi-btn{min-height:38px!important;padding:0 16px!important;border-radius:999px!important;border:1px solid var(--i-line2)!important;background:var(--i-s2)!important;color:var(--i-t1)!important;font-size:13px!important;width:auto!important;cursor:pointer}
+:root:not(#_) body #fbIns .fi-btn.pri{background:var(--i-a)!important;border-color:var(--i-a)!important;color:#00121a!important;font-weight:600!important}
+:root:not(#_) body #fbIns .fi-btn:disabled{opacity:.55!important;cursor:default}
+#fbIns .fi-body{padding:16px 20px 32px}
+#fbIns .fi-box{background:var(--i-s1);border:1px solid var(--i-line);border-radius:14px;padding:16px;margin-top:14px;min-width:0}
+#fbIns .fi-box h3{font-size:16px;margin:0 0 10px}#fbIns .fi-box h3 span{font-weight:400;font-size:12px;color:var(--i-mut);margin-left:6px}
+#fbIns .fi-g2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}#fbIns .fi-g2>.fi-box{margin-top:14px}
+#fbIns .fi-g2e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#fbIns .fi-g2e>.fi-box{margin-top:14px}
+#fbIns .fi-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;border-color:rgba(0,196,255,.4);background:linear-gradient(135deg,rgba(0,196,255,.12),transparent 55%),var(--i-s1)}
+#fbIns .fi-hero .k{font-size:12px;color:var(--i-a);font-weight:600;letter-spacing:.03em}
+#fbIns .fi-hero .big{font-size:28px;font-weight:700;margin:4px 0 6px;line-height:1.2}
+#fbIns .fi-hero .why{font-size:13px;color:var(--i-t2);line-height:1.55}
+#fbIns .fi-hero ol{margin:6px 0 0;padding-left:18px;font-size:13px}#fbIns .fi-hero li{margin:4px 0}
+#fbIns .fi-warnrow{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(245,177,61,.1);color:#ffd591;font-size:12px;line-height:1.5}
+#fbIns .fi-okrow{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(60,207,122,.1);color:#a7f0c4;font-size:12px;line-height:1.5}
+#fbIns .fi-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+#fbIns .fi-kpi{background:var(--i-s2);border:1px solid var(--i-line);border-radius:12px;padding:12px;min-width:0}
+#fbIns .fi-kpi .l{font-size:12px;color:var(--i-t2)}#fbIns .fi-kpi .v{font-size:22px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}#fbIns .fi-kpi .c{font-size:12px;color:var(--i-mut)}
+#fbIns .up{color:var(--i-up);font-weight:600}#fbIns .down{color:var(--i-down);font-weight:600}#fbIns .flat{color:var(--i-mut)}
+#fbIns .fi-scroll{overflow-x:auto}
+#fbIns table{width:100%;border-collapse:collapse;font-size:13px}
+#fbIns th,#fbIns td{padding:7px 8px;border-bottom:1px solid var(--i-line);text-align:right;font-variant-numeric:tabular-nums;background:transparent;white-space:nowrap}
+#fbIns th:first-child,#fbIns td:first-child{text-align:left}#fbIns th{color:var(--i-t2);font-weight:500;font-size:12px}
+#fbIns tr.sel td{background:rgba(0,196,255,.08)}
+#fbIns tr.click{cursor:pointer}#fbIns tr.click:hover td{background:rgba(255,255,255,.03)}
+#fbIns .fi-heat td{text-align:center;border:2px solid var(--i-s1);border-radius:6px;font-size:12px;padding:6px 4px;line-height:1.25}
+#fbIns .fi-heat th{text-align:center}#fbIns .fi-heat td.best{outline:2px solid var(--i-warn);outline-offset:-2px}
+#fbIns .fi-list{margin:0;padding-left:18px;font-size:13px}#fbIns .fi-list li{margin:6px 0;line-height:1.5}
+#fbIns .fi-top li{padding:6px 0;border-bottom:1px solid var(--i-line);list-style-position:outside}
+#fbIns .fi-top .r{display:flex;justify-content:space-between;gap:10px}
+#fbIns .fi-top .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fbIns .fi-top a{color:var(--i-t1);text-decoration:none}#fbIns .fi-top a:hover{text-decoration:underline}
+#fbIns .fi-tag{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--i-s3);color:var(--i-t2);white-space:nowrap}
+#fbIns .fi-tag.clip{background:rgba(0,196,255,.15);color:#7fe0ff}
+#fbIns .fi-small{font-size:12px;color:var(--i-t2);margin:8px 0 0;line-height:1.5}#fbIns .fi-mut{color:var(--i-mut)}
+#fbIns .fi-bar{height:8px;border-radius:99px;background:var(--i-s3);overflow:hidden;min-width:60px}#fbIns .fi-bar>i{display:block;height:100%;background:var(--i-a)}
+#fbIns svg text{fill:var(--i-t2);font-size:10px}
+#fbIns .fi-ai{border-color:rgba(0,196,255,.35);background:linear-gradient(180deg,rgba(0,196,255,.06),transparent 40%),var(--i-s1)}
+#fbIns .fi-ai .h{font-size:17px;font-weight:600;margin:8px 0}
+#fbIns .fi-ai h4{font-size:13px;color:var(--i-a);margin:14px 0 4px}
+#fbIns .fi-ai ul{margin:0;padding-left:18px}#fbIns .fi-ai li{margin:5px 0;line-height:1.55;font-size:13px}
+#fbIns .fi-prio{font-size:11px;padding:1px 7px;border-radius:99px;margin-right:6px}
+#fbIns .p-h{background:rgba(255,122,107,.15);color:var(--i-down)}#fbIns .p-m{background:rgba(245,177,61,.15);color:var(--i-warn)}#fbIns .p-l{background:var(--i-s3);color:var(--i-t2)}
+#fbIns textarea{width:100%;box-sizing:border-box;min-height:160px;background:#000;color:var(--i-t2);border:1px solid var(--i-line2);border-radius:10px;padding:10px;font:12px/1.5 ui-monospace,Menlo,monospace}
+#fbIns details summary{cursor:pointer;color:var(--i-t2);font-size:13px;margin-top:10px}
+#fbIns .fi-err{color:var(--i-down)}
+#fbIns .fi-loading{padding:60px 20px;text-align:center;color:var(--i-t2)}
+@media(max-width:900px){#fbIns .fi-head{position:static;padding:12px 14px}#fbIns .fi-body{padding:12px 14px 24px}#fbIns .fi-g2,#fbIns .fi-g2e,#fbIns .fi-hero{grid-template-columns:1fr}#fbIns .fi-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#fbIns .fi-hero .big{font-size:22px}}
+/* การ์ดในหน้าต่าง Facebook CSV */
+#fbInsCard{margin:4px 0 14px;padding:14px 16px;border:1px solid rgba(0,196,255,.45);border-radius:14px;background:linear-gradient(135deg,rgba(0,196,255,.14),transparent 60%),#11181b}
+#fbInsCard .k{font-size:12px;color:#00c4ff;font-weight:600}
+#fbInsCard .big{font-size:20px;font-weight:700;margin:4px 0}
+#fbInsCard .why{font-size:12px;color:#b9c6c9;line-height:1.5}
+#fbInsCard .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+:root:not(#_) body #fbInsCard button{min-height:36px!important;padding:0 14px!important;border-radius:999px!important;font-size:13px!important;width:auto!important}
+:root:not(#_) body #fbInsCard button.pri{background:#00c4ff!important;border-color:#00c4ff!important;color:#00121a!important;font-weight:600!important}
+#facebookCsvDialog details.fbins-import{margin:6px 0 4px;border:1px solid #2c3439;border-radius:12px;padding:10px 12px}
+#facebookCsvDialog details.fbins-import>summary{cursor:pointer;font-weight:600}
+#facebookCsvDialog details.fbins-import[open]>summary{margin-bottom:10px}
+/* เตือนเวลาโพสต์ (ครั้งละวัน) */
+#fbInsToast{position:fixed;left:16px;bottom:16px;z-index:9999;max-width:min(380px,calc(100vw - 32px));padding:12px 14px;border:1px solid rgba(0,196,255,.5);border-radius:14px;background:#0f1517;color:#f1f8fa;box-shadow:0 14px 40px rgba(0,0,0,.5);font-size:13px;line-height:1.45}
+#fbInsToast b{color:#00c4ff}#fbInsToast .row{display:flex;gap:8px;margin-top:8px;justify-content:flex-end}
+:root:not(#_) body #fbInsToast button{min-height:30px!important;padding:0 12px!important;border-radius:999px!important;font-size:12px!important;width:auto!important}
+:root:not(#_) body #fbInsToast button.pri{background:#00c4ff!important;border-color:#00c4ff!important;color:#00121a!important;font-weight:600!important}
+</style>
+<dialog id="fbIns" aria-labelledby="fbInsTitle">
+  <div class="fi-head">
+    <h2 id="fbInsTitle">วิเคราะห์เพจ Facebook รายเดือน<small id="fbInsSub">กำลังโหลด…</small></h2>
+    <div class="fi-ctl">
+      <label>เดือน <select id="fbInsMonth"></select></label>
+      <label>เทียบกับ <select id="fbInsCmp"></select></label>
+      <label>วัดจาก <select id="fbInsMetric"><option value="reach">ผู้ชม (การเข้าถึง)</option><option value="views">ยอดดู</option><option value="eng">การโต้ตอบ</option><option value="er">อัตราโต้ตอบ %</option></select></label>
+      <div class="fi-seg" role="group" aria-label="ประเภทโพสต์"><button type="button" data-t="all" aria-pressed="true">ทั้งหมด</button><button type="button" data-t="clip" aria-pressed="false">คลิป</button><button type="button" data-t="photo" aria-pressed="false">รูปภาพ</button></div>
+      <button type="button" class="fi-x" id="fbInsClose" aria-label="ปิด">✕</button>
+    </div>
+  </div>
+  <div class="fi-body" id="fbInsBody"><div class="fi-loading">กำลังโหลดข้อมูลโพสต์จากไฟล์ CSV ที่นำเข้า…</div></div>
+</dialog>
+<script id="fbins-script">
+(function () {
+  'use strict';
+  if (window.athitFbIns) return;
+  var dlg = document.getElementById('fbIns'); if (!dlg) return;
+  var R = function () { return window.plannerRun || (window.google && google.script && google.script.run); };
+  var TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  var TH_MF = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  var DOW = ['จ.','อ.','พ.','พฤ.','ศ.','ส.','อา.'], DOWF = ['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์','อาทิตย์'];
+  var SLOTS = [['00–06',0,6],['06–09',6,9],['09–12',9,12],['12–15',12,15],['15–18',15,18],['18–21',18,21],['21–24',21,24]];
+  var MLABEL = { reach: 'ผู้ชม', views: 'ยอดดู', eng: 'การโต้ตอบ', er: 'อัตราโต้ตอบ' };
+  var CAT_LABEL = { siteUpdate:'อัปเดทไซต์งาน', pillarCeremony:'เสาเอกเสาโท', event:'EVENT', politics:'การเมือง', internalWork:'งานภายใน', artwork:'ARTWORK', standardHousePlan:'แบบบ้านมาตรฐาน', otherContent:'อื่นๆ' };
+  var S = { posts: null, loading: null, month: '', cmp: '', metric: 'reach', type: 'all', files: 0, matched: 0, aiOut: null };
+
+  /* ---------- utils ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n, d) { if (n == null || !isFinite(n)) return '–'; return new Intl.NumberFormat('th-TH', { maximumFractionDigits: d == null ? 0 : d }).format(n); }
+  function short(n) { if (n == null || !isFinite(n)) return '–'; if (Math.abs(n) >= 1e6) return fmt(n / 1e6, 1) + 'M'; if (Math.abs(n) >= 1e4) return fmt(n / 1e3, 1) + 'K'; return fmt(n, n < 10 ? 1 : 0); }
+  function median(a) { a = a.filter(function (x) { return x != null && isFinite(x); }).sort(function (x, y) { return x - y; }); if (!a.length) return null; var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+  function sum(a) { return a.reduce(function (s, x) { return s + (x || 0); }, 0); }
+  function pct(a, b) { if (a == null || b == null || !b) return null; return (a - b) / b * 100; }
+  function delta(a, b, unit) { var p = pct(a, b); if (p == null) return '<span class="flat">ไม่มีข้อมูลเทียบ</span>'; var c = p > 3 ? 'up' : p < -3 ? 'down' : 'flat'; return '<span class="' + c + '">' + (p > 0 ? '▲ +' : p < 0 ? '▼ ' : '') + fmt(p, 0) + '%</span>' + (unit ? ' ' + unit : ''); }
+  function pad2(n) { return ('0' + n).slice(-2); }
+  function mkey(y, m) { return y + '-' + pad2(m + 1); }
+  function mlabel(k, full) { var p = k.split('-'); return (full ? TH_MF : TH_M)[+p[1] - 1] + ' ' + (+p[0] + 543); }
+  function bkkNow() { var d = new Date(Date.now() + 7 * 3600e3); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), h: d.getUTCHours(), dow: (d.getUTCDay() + 6) % 7, ms: d.getTime() }; }
+  function bkkDay(offset) { var d = new Date(Date.now() + 7 * 3600e3 + (offset || 0) * 864e5); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), dow: (d.getUTCDay() + 6) % 7, key: d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) }; }
+  function dayLabel(x) { return 'วัน' + DOWF[x.dow] + 'ที่ ' + x.d + ' ' + TH_M[x.m]; }
+  function hh(h) { return pad2(((h % 24) + 24) % 24) + ':00'; }
+  function num(v) { if (v == null) return null; if (typeof v === 'number') return isFinite(v) ? v : null; var s = String(v).replace(/[,\s]/g, ''); if (!s || /^[-–—]+$/.test(s)) return null; var n = Number(s); return isFinite(n) ? n : null; }
+
+  /* เวลาใน CSV ของ Meta = เวลาแปซิฟิกสหรัฐ → แปลงเป็นเวลาไทย (เหมือน fbPacificToBangkok_ ฝั่งเซิร์ฟเวอร์) */
+  function toBkk(value) {
+    var s = String(value || '').trim(), m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s), utc;
+    if (m) {
+      var y = +m[3];
+      var nthSunday = function (month, n) { var d = new Date(Date.UTC(y, month, 1)); d.setUTCDate(1 + (7 - d.getUTCDay()) % 7 + (n - 1) * 7); return d.getTime(); };
+      var local = Date.UTC(y, +m[1] - 1, +m[2], +m[4] || 0, +m[5] || 0);
+      var dst = local >= nthSunday(2, 2) + 2 * 3600e3 && local < nthSunday(10, 1) + 2 * 3600e3;
+      utc = local + (dst ? 7 : 8) * 3600e3;
+    } else { utc = Date.parse(s); if (!isFinite(utc)) return null; }
+    var b = new Date(utc + 7 * 3600e3);
+    return { y: b.getUTCFullYear(), m: b.getUTCMonth(), d: b.getUTCDate(), h: b.getUTCHours(), mi: b.getUTCMinutes(), dow: (b.getUTCDay() + 6) % 7, ms: utc };
+  }
+  function topicOf(t) {
+    if (/SITE UPDATE|Site Update|หน้างาน|อัปเดตงานก่อสร้าง|งานโครงสร้าง|NEW PROJECT|โปรเจกต์|ความคืบหน้า|มาตรฐานที่มองเห็น|เข้มงวด/i.test(t)) return 'อัปเดตหน้างาน';
+    if (/CRYSTAL|SPHERE|HEXAGON|Prism|แบบบ้าน|ห้องนอน|พื้นที่ใช้สอย/i.test(t)) return 'แบบบ้าน';
+    if (/Q&A|ดอกเบี้ย|กู้|สินเชื่อ|ต้นทุน|เงินเดือน|ใบเสนอราคา|ควรเริ่ม|สำรวจพื้นที่|ราคาปีนี้|ปวดหัว|\?|วิธี|เคล็ดลับ/.test(t)) return 'ความรู้ / สินเชื่อ';
+    if (/BIG DEAL|โปร|ส่วนลด/.test(t)) return 'โปรโมชัน';
+    if (/ฤกษ์|เสาเอก|เสาโท/.test(t)) return 'ฤกษ์ / พิธี';
+    if (/Site Seeing|SEEING|Expo|OPEN HOUSE|HOMENU|HBEX|HOME BUILDER EXPERT|Q-CON|ทุนการศึกษา|กิจกรรม|บูธ|FES/i.test(t)) return 'กิจกรรม / อีเวนต์';
+    if (/วันหยุด|พระ|วันแม่|วันพ่อ|ปีใหม่|รัฐธรรมนูญ|สงกรานต์/.test(t)) return 'วันสำคัญ / ประกาศ';
+    if (/รีวิว|ส่งมอบ|ลูกค้า/.test(t)) return 'รีวิว / ลูกค้า';
+    return 'อื่นๆ';
+  }
+  function typeOf(raw) {
+    var s = String(raw || '').toLowerCase();
+    if (/วิดีโอ|วีดีโอ|video|reel|รีล|live|ถ่ายทอดสด/.test(s)) return 'clip';
+    if (/รูป|ภาพ|photo|image|album|อัลบั้ม/.test(s)) return 'photo';
+    if (/ลิงก์|link/.test(s)) return 'link';
+    if (/ข้อความ|text|status/.test(s)) return 'text';
+    return s ? 'other' : 'unknown';
+  }
+  var TYPE_LABEL = { clip: 'คลิป', photo: 'รูปภาพ', link: 'ลิงก์', text: 'ข้อความ', other: 'อื่นๆ', unknown: 'ไม่ระบุ' };
+
+  /* ---------- โหลดข้อมูล: ทุกไฟล์โพสต์ที่นำเข้า (ข้อมูลดิบครบทุกคอลัมน์) ---------- */
+  function call(fn) { var a = [].slice.call(arguments, 1); return new Promise(function (res, rej) { var r = R(); if (!r) { rej(new Error('ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้')); return; } r = r.withSuccessHandler(res).withFailureHandler(function (e) { rej(e instanceof Error ? e : new Error(e && e.message || String(e))); }); r[fn].apply(r, a); }); }
+  function findIdx(H, res) { for (var i = 0; i < res.length; i++) for (var j = 0; j < H.length; j++) if (res[i].test(String(H[j]).trim())) return j; return -1; }
+  function parseBatch(data) {
+    var H = data.headers || [], out = [];
+    var ix = {
+      time: findIdx(H, [/^เวลาที่เผยแพร่$/, /^publish time$/i, /^วันที่เผยแพร่$/]),
+      type: findIdx(H, [/^ประเภทโพสต์$/, /^post type$/i, /^ประเภท$/]),
+      title: findIdx(H, [/^ชื่อ$/, /^title$/i, /^คำอธิบาย$/, /^description$/i]),
+      reach: findIdx(H, [/^ผู้ชม$/, /^reach$/i, /^การเข้าถึง$/]),
+      views: findIdx(H, [/^ยอดดู$/, /^views$/i]),
+      impr: findIdx(H, [/^อิมเพรสชั่น$/, /^อิมเพรสชัน$/, /^impressions$/i]),
+      eng: findIdx(H, [/^การโต้ตอบ$/, /^interactions$/i, /^reactions, comments and shares$/i]),
+      react: findIdx(H, [/^ความรู้สึก$/, /^reactions$/i]),
+      comm: findIdx(H, [/^ความคิดเห็น$/, /^comments$/i]),
+      share: findIdx(H, [/^การแชร์$/, /^shares$/i]),
+      save: findIdx(H, [/^รายการที่บันทึก$/, /^saves$/i]),
+      dur: findIdx(H, [/^ระยะเวลา \(วินาที\)$/, /^duration \(sec\)$/i, /^duration$/i]),
+      watch: findIdx(H, [/^จำนวนวินาทีที่รับชมโดยเฉลี่ย$/, /^average seconds viewed$/i]),
+      link: findIdx(H, [/^ลิงก์ถาวร$/, /^permalink$/i]),
+      follow: findIdx(H, [/^จำนวนผู้ติดตามสุทธิ$/, /^net follows$/i])
+    };
+    (data.rows || []).forEach(function (r) {
+      var raw = r.raw || [], g = function (k) { return ix[k] >= 0 ? raw[ix[k]] : null; }, m = r.m || [];
+      var t = toBkk(g('time') || r.start); if (!t) return;
+      var title = String(g('title') || r.name || '').replace(/\s+/g, ' ').trim();
+      var react = num(g('react')), comm = num(g('comm')), share = num(g('share'));
+      var eng = num(g('eng')); if (eng == null) eng = m[3] != null ? m[3] : (react != null || comm != null || share != null ? (react || 0) + (comm || 0) + (share || 0) : null);
+      var reach = num(g('reach')); if (reach == null) reach = m[2];
+      var views = num(g('views')); if (views == null) views = m[0];
+      out.push({ id: r.id, t: t, key: mkey(t.y, t.m), title: title || '(ไม่มีข้อความ)', rawType: String(g('type') || ''), type: typeOf(g('type')), topic: topicOf(title),
+        reach: reach, views: views, impr: num(g('impr')) != null ? num(g('impr')) : m[1], eng: eng, react: react, comm: comm, share: share, save: num(g('save')),
+        dur: num(g('dur')), watch: num(g('watch')), follow: num(g('follow')), link: String(g('link') || ''), at: data.at || '' });
+    });
+    return out;
+  }
+  function merge(list) {
+    var map = {};
+    list.forEach(function (p) {
+      var o = map[p.id];
+      if (!o) { map[p.id] = p; return; }
+      ['reach', 'views', 'impr', 'eng', 'react', 'comm', 'share', 'save', 'watch', 'follow'].forEach(function (k) { if (p[k] != null && (o[k] == null || p[k] > o[k])) o[k] = p[k]; });
+      if (!o.link && p.link) o.link = p.link; if (o.type === 'unknown' && p.type !== 'unknown') { o.type = p.type; o.rawType = p.rawType; }
+    });
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return a.t.ms - b.t.ms; });
+  }
+  /* จับคู่กับตารางคอนเทนต์ (วันเดียวกัน เวลาห่างไม่เกิน 90 นาที) เพื่อใช้หมวดงานที่ทีมกำหนดเอง */
+  function matchPlanner(posts) {
+    var rows = window.rows || [], n = 0; if (!rows.length) return 0;
+    var byDate = {};
+    rows.forEach(function (r) { if (r && r.date) (byDate[r.date] = byDate[r.date] || []).push(r); });
+    posts.forEach(function (p) {
+      var k = p.t.y + '-' + pad2(p.t.m + 1) + '-' + pad2(p.t.d), list = byDate[k]; if (!list) return;
+      var best = null, bd = 91;
+      list.forEach(function (r) { var mm = /^(\d{1,2}):(\d{2})/.exec(String(r.time || '')); if (!mm) return; var d = Math.abs((+mm[1] * 60 + +mm[2]) - (p.t.h * 60 + p.t.mi)); if (d < bd) { bd = d; best = r; } });
+      if (!best) return;
+      var cats = Object.keys(CAT_LABEL).filter(function (c) { return best[c]; }).map(function (c) { return CAT_LABEL[c]; });
+      p.plan = { title: String(best.title || ''), format: String(best.format || ''), cats: cats, home: best.customerHome || '' };
+      if (cats.length) p.topic = cats[0];
+      n++;
+    });
+    return n;
+  }
+  function load(force) {
+    if (S.posts && !force) return Promise.resolve(S.posts);
+    if (S.loading && !force) return S.loading;
+    S.loading = call('facebookCsvBatches', 'posts').then(function (res) {
+      var bs = (res && res.batches) || []; S.files = bs.length;
+      if (!bs.length) return [];
+      return Promise.all(bs.map(function (b) { return call('facebookCsvBatchRows', 'posts', b.key).then(parseBatch).catch(function () { return []; }); }))
+        .then(function (parts) { return merge([].concat.apply([], parts)); });
+    }).then(function (posts) {
+      S.posts = posts; S.matched = matchPlanner(posts); S.loading = null;
+      var withReach = posts.filter(function (p) { return p.reach != null; }).length;
+      if (withReach < posts.length * 0.5 && S.metric === 'reach') S.metric = 'views';
+      return posts;
+    }).catch(function (e) { S.loading = null; throw e; });
+    return S.loading;
+  }
+
+  /* ---------- คำนวณ ---------- */
+  function val(p, metric) { metric = metric || S.metric; if (metric === 'er') { var b = p.reach || p.views; return b ? (p.eng || 0) / b * 100 : null; } return p[metric]; }
+  function ofType(list, t) { t = t || S.type; return t === 'all' ? list : list.filter(function (p) { return p.type === t; }); }
+  function months(posts) { var g = {}; posts.forEach(function (p) { (g[p.key] = g[p.key] || []).push(p); }); return g; }
+  function agg(list, metric) {
+    metric = metric || S.metric;
+    var reach = sum(list.map(function (p) { return p.reach; })), eng = sum(list.map(function (p) { return p.eng; })), views = sum(list.map(function (p) { return p.views; }));
+    return { n: list.length, clips: list.filter(function (p) { return p.type === 'clip'; }).length, reach: reach, views: views, eng: eng, er: reach ? eng / reach * 100 : (views ? eng / views * 100 : null),
+      med: median(list.map(function (p) { return val(p, metric); })), shares: sum(list.map(function (p) { return p.share; })), follow: sum(list.map(function (p) { return p.follow; })) };
+  }
+  function slotOf(h) { for (var i = 0; i < SLOTS.length; i++) if (h >= SLOTS[i][1] && h < SLOTS[i][2]) return i; return 0; }
+  function bestBy(list, keyFn, minN, metric) {
+    var g = {}; list.forEach(function (p) { var k = keyFn(p); (g[k] = g[k] || []).push(p); });
+    var arr = Object.keys(g).map(function (k) { return { k: k, n: g[k].length, med: median(g[k].map(function (p) { return val(p, metric); })), list: g[k] }; }).filter(function (x) { return x.med != null; });
+    var strong = arr.filter(function (x) { return x.n >= (minN || 1); }); if (strong.length) arr = strong;
+    return arr.sort(function (a, b) { return b.med - a.med; });
+  }
+  function byDate(list, metric) {
+    var g = {}; list.forEach(function (p) { var v = val(p, metric); if (v == null) return; (g[p.t.d] = g[p.t.d] || { d: p.t.d, sum: 0, n: 0, best: null }); g[p.t.d].sum += metric === 'er' ? 0 : v; g[p.t.d].n++; if (!g[p.t.d].best || v > val(g[p.t.d].best, metric)) g[p.t.d].best = p; });
+    if (metric === 'er') Object.keys(g).forEach(function (k) { g[k].sum = median(list.filter(function (p) { return p.t.d === +k; }).map(function (p) { return val(p, 'er'); })); });
+    return g;
+  }
+  /* แนะนำช่วงเวลาโพสต์ของวันเป้าหมาย: ใช้คลิปย้อนหลัง 180 วัน (ถ้ามีน้อยใช้ทุกโพสต์) · ผสมค่ากลางของ "วันเดียวกันในสัปดาห์" กับ "ทุกวัน" */
+  function recommend(target, opt) {
+    opt = opt || {};
+    var all = S.posts || []; if (!all.length) return null;
+    var last = all[all.length - 1].t.ms, metric = opt.metric || (S.metric === 'er' ? 'reach' : S.metric);
+    var pool = all.filter(function (p) { return last - p.t.ms <= 180 * 864e5 && val(p, metric) != null; });
+    var clips = pool.filter(function (p) { return p.type === 'clip'; }), basis = 'คลิป';
+    if (clips.length >= 8) pool = clips; else basis = 'ทุกโพสต์';
+    if (pool.length < 4) return { few: true, basis: basis, n: pool.length };
+    var pageMed = median(pool.map(function (p) { return val(p, metric); })), K = 2, cand = [];
+    for (var h = 0; h < 24; h++) {
+      if (opt.after != null && h <= opt.after) continue;
+      var win = pool.filter(function (p) { var d = Math.abs(p.t.h - h); return Math.min(d, 24 - d) <= 1; });
+      if (win.length < 2) continue;
+      var same = win.filter(function (p) { return p.t.dow === target.dow; });
+      var mAll = median(win.map(function (p) { return val(p, metric); })), mSame = same.length ? median(same.map(function (p) { return val(p, metric); })) : mAll;
+      var score = (same.length * mSame + K * mAll) / (same.length + K);
+      var top = win.slice().sort(function (a, b) { return val(b, metric) - val(a, metric); })[0];
+      cand.push({ h: h, score: score, n: win.length, same: same.length, lift: pageMed ? score / pageMed - 1 : 0, top: top });
+    }
+    cand.sort(function (a, b) { return b.score - a.score; });
+    var pick = [];
+    cand.forEach(function (c) { if (pick.length < 3 && !pick.some(function (x) { var d = Math.abs(x.h - c.h); return Math.min(d, 24 - d) <= 1; })) pick.push(c); });
+    var dayPool = pool.filter(function (p) { return p.t.dow === target.dow; });
+    var topics = bestBy(dayPool.length >= 4 ? dayPool : pool, function (p) { return p.topic; }, 2, metric);
+    var total = pick.length ? pick[0].n : 0;
+    return { basis: basis, metric: metric, pageMed: pageMed, slots: pick, topic: topics[0] || null, n: pool.length, dayN: dayPool.length, conf: total >= 8 ? 'สูง' : total >= 4 ? 'กลาง' : 'ต่ำ (ข้อมูลยังน้อย)' };
+  }
+  function plannerOn(dayKey) { return (window.rows || []).filter(function (r) { return r && r.date === dayKey; }); }
+  function plannerAdvice(dayKey, rec) {
+    var items = plannerOn(dayKey); if (!rec || !rec.slots || !rec.slots.length) return { items: items, html: '' };
+    var good = rec.slots.slice(0, 2).map(function (s) { return s.h; });
+    if (!items.length) return { items: items, html: '<div class="fi-warnrow">ยังไม่มีคอนเทนต์ในตารางสำหรับวันนั้น · แนะนำให้ลงคลิปช่วง ' + hh(rec.slots[0].h) + '–' + hh(rec.slots[0].h + 1) + ' น.</div>' };
+    var lines = items.map(function (r) {
+      var mm = /^(\d{1,2}):(\d{2})/.exec(String(r.time || '')), h = mm ? +mm[1] : null;
+      var ok = h != null && good.some(function (g) { var d = Math.abs(g - h); return Math.min(d, 24 - d) <= 1; });
+      return { ok: ok, text: '“' + esc(String(r.title || '').slice(0, 60)) + '” ' + (h == null ? 'ยังไม่ใส่เวลา → แนะนำ ' + hh(rec.slots[0].h) : (mm[0] + ' น.' + (ok ? ' ✓ อยู่ในช่วงที่ดี' : ' → ลองเลื่อนเป็น ' + hh(rec.slots[0].h) + ' น.'))) };
+    });
+    var allOk = lines.every(function (l) { return l.ok; });
+    return { items: items, html: '<div class="' + (allOk ? 'fi-okrow' : 'fi-warnrow') + '"><b>ในตารางคอนเทนต์:</b><br>' + lines.map(function (l) { return (l.ok ? '✓ ' : '⚠ ') + l.text; }).join('<br>') + '</div>' };
+  }
+  function recText(rec) {
+    if (!rec) return 'ยังไม่มีข้อมูลโพสต์';
+    if (rec.few || !rec.slots.length) return 'ข้อมูลยังน้อยเกินไป (' + (rec.n || 0) + ' โพสต์) · นำเข้า CSV เพิ่มเพื่อให้แนะนำเวลาได้';
+    var s = rec.slots[0];
+    return 'ลง' + (rec.basis === 'คลิป' ? 'คลิป' : 'โพสต์') + ' ' + hh(s.h) + '–' + hh(s.h + 1) + ' น.';
+  }
+  function recWhy(rec) {
+    if (!rec || rec.few || !rec.slots.length) return '';
+    var s = rec.slots[0];
+    return 'ค่ากลาง' + MLABEL[rec.metric] + 'ช่วงนี้ ~' + short(s.score) + ' (' + (s.lift >= 0 ? 'สูงกว่า' : 'ต่ำกว่า') + 'ค่ากลางเพจ ' + fmt(Math.abs(s.lift * 100)) + '%) · จาก' + rec.basis + ' ' + s.n + ' โพสต์ในช่วงเวลานี้' + (s.same ? ' (วันเดียวกัน ' + s.same + ')' : '') + ' · ความมั่นใจ' + rec.conf +
+      (rec.topic ? '<br>หัวข้อที่คนสนใจสำหรับวันนี้: <b>' + esc(rec.topic.k) + '</b> (ค่ากลาง ' + short(rec.topic.med) + ')' : '');
+  }
+
+  /* ---------- กราฟ ---------- */
+  function dateChart(a, b, mk, ck, metric) {
+    var p = mk.split('-'), days = new Date(Date.UTC(+p[0], +p[1], 0)).getUTCDate();
+    var W = 720, H = 220, L = 40, B = 34, T = 10, bw = (W - L - 8) / 31;
+    var max = 0; for (var d = 1; d <= 31; d++) { max = Math.max(max, a[d] ? a[d].sum : 0, b[d] ? b[d].sum : 0); }
+    if (!max) return '<p class="fi-small">ไม่มีโพสต์ในเดือนนี้</p>';
+    var top = Object.keys(a).map(function (k) { return a[k]; }).sort(function (x, y) { return y.sum - x.sum; }).slice(0, 3).map(function (x) { return x.d; });
+    var y = function (v) { return T + (H - T - B) * (1 - v / max); }, svg = '';
+    [0, .5, 1].forEach(function (f) { var yy = y(max * f); svg += '<line x1="' + L + '" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="#232829"/><text x="' + (L - 6) + '" y="' + (yy + 3) + '" text-anchor="end">' + short(max * f) + '</text>'; });
+    for (d = 1; d <= days; d++) {
+      var x = L + (d - 1) * bw, dw = new Date(Date.UTC(+p[0], +p[1] - 1, d)).getUTCDay(), we = dw === 0 || dw === 6;
+      if (b[d]) svg += '<rect x="' + (x + bw * .52).toFixed(1) + '" y="' + y(b[d].sum).toFixed(1) + '" width="' + (bw * .36).toFixed(1) + '" height="' + (H - B - y(b[d].sum)).toFixed(1) + '" fill="#4a5457" rx="2"><title>' + mlabel(ck) + ' วันที่ ' + d + ': ' + fmt(b[d].sum) + ' (' + b[d].n + ' โพสต์)</title></rect>';
+      if (a[d]) svg += '<rect x="' + (x + bw * .1).toFixed(1) + '" y="' + y(a[d].sum).toFixed(1) + '" width="' + (bw * .42).toFixed(1) + '" height="' + (H - B - y(a[d].sum)).toFixed(1) + '" fill="' + (top.indexOf(d) >= 0 ? '#f5b13d' : '#00c4ff') + '" rx="2"><title>' + mlabel(mk) + ' วันที่ ' + d + ': ' + fmt(a[d].sum) + ' (' + a[d].n + ' โพสต์) · เด่น: ' + esc(a[d].best.title.slice(0, 60)) + '</title></rect>';
+      svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - B + 13) + '" text-anchor="middle"' + (we ? ' style="fill:#7fe0ff"' : '') + '>' + d + '</text>';
+      if (d === 1 || dw === 1) svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - B + 26) + '" text-anchor="middle" style="fill:#6a797c">' + DOW[(dw + 6) % 7] + '</text>';
+    }
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + MLABEL[metric] + 'รายวันที่">' + svg + '</svg>' +
+      '<p class="fi-small"><span style="color:#00c4ff">■</span> ' + mlabel(mk) + ' &nbsp; <span style="color:#f5b13d">■</span> 3 วันสูงสุด &nbsp; <span style="color:#4a5457">■</span> ' + mlabel(ck) + ' · ' + (metric === 'er' ? 'ค่ากลางอัตราโต้ตอบของโพสต์วันนั้น' : 'รวม' + MLABEL[metric] + 'ของโพสต์ที่ลงวันนั้น') + ' · วันที่สีฟ้า = เสาร์–อาทิตย์</p>';
+  }
+  function heat(list, metric) {
+    var cell = {}, all = [];
+    list.forEach(function (p) { var v = val(p, metric); if (v == null) return; var k = p.t.dow + '-' + slotOf(p.t.h); (cell[k] = cell[k] || []).push(v); all.push(v); });
+    if (!all.length) return '<p class="fi-small">ไม่มีข้อมูล</p>';
+    var meds = {}, best = null, bestV = -1, maxV = 0;
+    Object.keys(cell).forEach(function (k) { meds[k] = median(cell[k]); maxV = Math.max(maxV, meds[k]); if (cell[k].length >= 2 && meds[k] > bestV) { bestV = meds[k]; best = k; } });
+    if (best == null) Object.keys(meds).forEach(function (k) { if (meds[k] > bestV) { bestV = meds[k]; best = k; } });
+    var h = '<table class="fi-heat"><tr><th></th>' + SLOTS.map(function (s) { return '<th>' + s[0] + '</th>'; }).join('') + '</tr>';
+    DOW.forEach(function (dn, di) {
+      h += '<tr><th>' + dn + '</th>' + SLOTS.map(function (s, si) {
+        var k = di + '-' + si, v = cell[k]; if (!v) return '<td style="background:#121617" class="fi-mut">–</td>';
+        var a = Math.max(.08, Math.sqrt(meds[k] / (maxV || 1)));
+        return '<td class="' + (k === best ? 'best' : '') + '" style="background:rgba(0,196,255,' + (a * .7).toFixed(2) + ')" title="' + DOWF[di] + ' ' + s[0] + ' น. · ' + v.length + ' โพสต์ · ค่ากลาง ' + fmt(meds[k], metric === 'er' ? 1 : 0) + '">' + short(meds[k]) + '<br><span style="opacity:.6">' + v.length + '</span></td>';
+      }).join('') + '</tr>';
+    });
+    var bp = best.split('-');
+    return h + '</table><p class="fi-small">ค่ากลาง' + MLABEL[metric] + 'ต่อโพสต์ · ตัวเลขเล็ก = จำนวนโพสต์ · กรอบเหลือง = ช่วงที่ดีที่สุด: <b>' + DOWF[+bp[0]] + ' ' + SLOTS[+bp[1]][0] + ' น.</b></p>';
+  }
+
+  /* ---------- แสดงผล ---------- */
+  function render() {
+    var body = $('fbInsBody'), posts = S.posts || [];
+    if (!posts.length) { body.innerHTML = '<div class="fi-loading">ยังไม่มีข้อมูลโพสต์ · นำเข้า CSV โพสต์จาก Meta Business Suite ในหน้าต่าง “Facebook CSV และสรุปผล” ก่อน</div>'; $('fbInsSub').textContent = 'ยังไม่มีข้อมูล'; return; }
+    var G = months(posts), keys = Object.keys(G).sort();
+    if (!S.month || !G[S.month]) S.month = keys[keys.length - 1];
+    var mi = keys.indexOf(S.month); if (S.cmpNone) S.cmp = ''; else if (!S.cmp || S.cmp === S.month || !G[S.cmp]) S.cmp = keys[mi - 1] || '';
+    $('fbInsMonth').innerHTML = keys.slice().reverse().map(function (k) { return '<option value="' + k + '"' + (k === S.month ? ' selected' : '') + '>' + mlabel(k, true) + ' (' + G[k].length + ')</option>'; }).join('');
+    $('fbInsCmp').innerHTML = '<option value="">— ไม่เทียบ —</option>' + keys.slice().reverse().filter(function (k) { return k !== S.month; }).map(function (k) { return '<option value="' + k + '"' + (k === S.cmp ? ' selected' : '') + '>' + mlabel(k, true) + '</option>'; }).join('');
+    $('fbInsMetric').value = S.metric;
+    [].forEach.call(dlg.querySelectorAll('.fi-seg button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === S.type)); });
+    var f = posts[0].t, l = posts[posts.length - 1].t;
+    $('fbInsSub').textContent = posts.length + ' โพสต์ · ' + f.d + ' ' + TH_M[f.m] + ' ' + (f.y + 543) + ' – ' + l.d + ' ' + TH_M[l.m] + ' ' + (l.y + 543) + ' · จาก ' + S.files + ' ไฟล์ CSV · เวลาไทย' + (S.matched ? ' · จับคู่ตารางคอนเทนต์ได้ ' + S.matched + ' โพสต์' : '');
+
+    var M = ofType(G[S.month] || []), C = ofType(G[S.cmp] || []), metric = S.metric, a = agg(M), c = agg(C);
+    var tmr = bkkDay(1), today = bkkDay(0), now = bkkNow();
+    var rec = recommend(tmr), recToday = recommend(today, { after: now.h });
+    var adv = plannerAdvice(tmr.key, rec);
+    var h = '';
+    // 1) เตือนพรุ่งนี้
+    h += '<div class="fi-box fi-hero"><div><div class="k">⏰ พรุ่งนี้ · ' + dayLabel(tmr) + '</div><div class="big">' + recText(rec) + '</div><div class="why">' + recWhy(rec) + '</div>' + adv.html + '</div>' +
+      '<div><div class="k">ตัวเลือกอื่นของพรุ่งนี้</div><ol>' + (rec && rec.slots && rec.slots.length > 1 ? rec.slots.slice(1).map(function (s) { return '<li><b>' + hh(s.h) + '–' + hh(s.h + 1) + ' น.</b> · ค่ากลาง ~' + short(s.score) + ' · ' + s.n + ' โพสต์</li>'; }).join('') : '<li class="fi-mut">–</li>') + '</ol>' +
+      '<div class="k" style="margin-top:12px">วันนี้ · ' + dayLabel(today) + '</div><div class="why">' + (recToday && recToday.slots && recToday.slots.length ? 'ช่วงที่ยังทัน: <b>' + hh(recToday.slots[0].h) + '–' + hh(recToday.slots[0].h + 1) + ' น.</b> (ค่ากลาง ~' + short(recToday.slots[0].score) + ')' : 'วันนี้เลยช่วงที่ดีไปแล้ว · เตรียมคลิปสำหรับพรุ่งนี้') + '</div>' +
+      (rec && rec.slots && rec.slots[0] && rec.slots[0].top ? '<div class="why" style="margin-top:8px">ตัวอย่างที่ได้ผลในช่วงนี้: “' + esc(rec.slots[0].top.title.slice(0, 70)) + '” (' + short(val(rec.slots[0].top, rec.metric)) + ')</div>' : '') + '</div></div>';
+    // 2) KPI
+    var kpis = [['โพสต์', a.n, c.n, (a.clips ? 'คลิป ' + a.clips : 'ไม่มีคลิป')], ['ผู้ชมรวม', a.reach, c.reach, 'การเข้าถึงรวมรายโพสต์'], ['ยอดดูรวม', a.views, c.views, ''], ['ค่ากลาง' + MLABEL[metric] + '/โพสต์', a.med, c.med, 'ไม่ถูกโพสต์ไวรัลดึง'], ['การโต้ตอบรวม', a.eng, c.eng, 'แชร์ ' + short(a.shares)], ['อัตราโต้ตอบ', a.er, c.er, 'โต้ตอบ ÷ ผู้ชม']];
+    h += '<div class="fi-kpis">' + kpis.map(function (k, i) { return '<div class="fi-kpi"><div class="l">' + k[0] + '</div><div class="v">' + (i === 5 ? fmt(k[1], 2) + '%' : (i === 3 && metric === 'er' ? fmt(k[1], 2) + '%' : short(k[1]))) + '</div><div class="c">' + (S.cmp ? delta(k[1], k[2], 'จาก ' + mlabel(S.cmp)) : esc(k[3])) + '</div></div>'; }).join('') + '</div>';
+    // 3) วันที่ + ข้อสังเกต
+    var dA = byDate(M, metric), dC = byDate(C, metric);
+    h += '<div class="fi-g2"><div class="fi-box"><h3>วันที่ไหนการเข้าถึงสูง<span>' + mlabel(S.month, true) + (S.cmp ? ' เทียบ ' + mlabel(S.cmp, true) : '') + '</span></h3>' + dateChart(dA, dC, S.month, S.cmp || S.month, metric) + '</div>' +
+      '<div class="fi-box"><h3>ข้อสังเกตอัตโนมัติ<span>คำนวณจากข้อมูลจริง</span></h3><ul class="fi-list">' + notes(M, C, dA, metric).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div></div>';
+    // 4) heat + content
+    var scopeList = ofType(S.heatScope === 'all' ? posts : S.heatScope === '3m' ? posts.filter(function (p) { return keys.indexOf(p.key) > mi - 3 && keys.indexOf(p.key) <= mi; }) : (G[S.month] || []));
+    h += '<div class="fi-g2e"><div class="fi-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">ช่วงเวลาไหนคนเห็นมากสุด</h3><div class="fi-seg" id="fbInsHeatSeg"><button type="button" data-s="m" aria-pressed="' + (!S.heatScope || S.heatScope === 'm') + '">เดือนนี้</button><button type="button" data-s="3m" aria-pressed="' + (S.heatScope === '3m') + '">3 เดือน</button><button type="button" data-s="all" aria-pressed="' + (S.heatScope === 'all') + '">ทั้งหมด</button></div></div><div class="fi-scroll" style="margin-top:10px">' + heat(scopeList, metric) + '</div></div>' +
+      '<div class="fi-box"><h3>คนสนใจคอนเทนต์แบบไหน<span>' + mlabel(S.month) + (S.cmp ? ' เทียบ ' + mlabel(S.cmp) : '') + (S.matched ? ' · ใช้หมวดจากตารางคอนเทนต์เมื่อจับคู่ได้' : '') + '</span></h3><div class="fi-scroll">' + contentTable(M, C, 'topic', metric) + '</div>' +
+      '<h3 style="margin-top:16px">รูปแบบโพสต์</h3><div class="fi-scroll">' + contentTable(G[S.month] || [], G[S.cmp] || [], 'type', metric) + '</div></div></div>';
+    // 5) รายเดือน
+    h += '<div class="fi-box"><h3>เทียบทุกเดือน<span>คลิกแถวเพื่อดูเดือนนั้น · ' + (S.type === 'all' ? 'ทุกโพสต์' : TYPE_LABEL[S.type]) + '</span></h3><div class="fi-scroll">' + monthTable(G, keys, metric) + '</div></div>';
+    // 6) top + clip length
+    var top = M.filter(function (p) { return val(p) != null; }).sort(function (x, y) { return val(y) - val(x); }).slice(0, 6), med0 = median(posts.map(function (p) { return val(p); }));
+    h += '<div class="fi-g2e"><div class="fi-box fi-top"><h3>โพสต์เด่นของเดือน<span>เรียงตาม' + MLABEL[metric] + '</span></h3><ol class="fi-list">' + (top.length ? top.map(function (p) {
+      var t = esc(p.title.slice(0, 110)), lk = /^https:\/\/(www\.)?facebook\.com\//.test(p.link) ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener noreferrer">' + t + '</a>' : t;
+      return '<li><div class="r"><span class="t" title="' + esc(p.title) + '">' + lk + '</span><b>' + (metric === 'er' ? fmt(val(p), 1) + '%' : short(val(p))) + '</b></div><div class="r fi-small" style="margin:2px 0 0"><span><span class="fi-tag' + (p.type === 'clip' ? ' clip' : '') + '">' + TYPE_LABEL[p.type] + '</span> <span class="fi-tag">' + esc(p.topic) + '</span> ' + DOW[p.t.dow] + ' ' + p.t.d + ' ' + TH_M[p.t.m] + ' ' + pad2(p.t.h) + ':' + pad2(p.t.mi) + '</span><span>' + (med0 && val(p) > med0 * 4 ? '<span class="fi-tag" style="color:#f5b13d">ไวรัล</span> ' : '') + 'โต้ตอบ ' + short(p.eng) + ' · แชร์ ' + short(p.share) + '</span></div></li>';
+    }).join('') : '<li class="fi-mut">ไม่มีโพสต์</li>') + '</ol></div>' +
+      '<div class="fi-box"><h3>ความยาวคลิปที่ได้ผล<span>คลิปทั้งหมด</span></h3><div class="fi-scroll">' + clipTable(posts) + '</div></div></div>';
+    // 7) AI
+    h += '<div class="fi-box fi-ai" id="fbInsAi"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">✦ วิเคราะห์เชิงลึกด้วย AI<span>ส่งเฉพาะตัวเลขสรุปของเดือนที่เลือก + รายการโพสต์ ไม่ส่งไฟล์ทั้งไฟล์</span></h3>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="fi-btn pri" id="fbInsAiRun">✦ วิเคราะห์ด้วย AI ในระบบ</button><button type="button" class="fi-btn" id="fbInsStudio">เปิดใน Google AI Studio ↗</button></div></div>' +
+      '<p class="fi-small" id="fbInsAiState">AI ในระบบใช้ Claude ถ้าตั้งค่า ANTHROPIC_API_KEY ไว้ ไม่มีจะใช้ Gemini (GEMINI_API_KEY จาก aistudio.google.com) · ปุ่ม AI Studio จะคัดลอกคำสั่ง + ข้อมูลให้ แล้ววาง (⌘V) ในแชตใหม่เพื่อถามต่อเชิงลึก</p>' +
+      '<div id="fbInsAiOut">' + (S.aiOut && S.aiOut.month === S.month ? aiHtml(S.aiOut.data) : '') + '</div>' +
+      '<details id="fbInsPromptBox"><summary>ดู / คัดลอกคำสั่งสำหรับ Google AI Studio</summary><textarea id="fbInsPrompt" readonly></textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="fi-btn" id="fbInsCopy">คัดลอกคำสั่ง</button><button type="button" class="fi-btn" id="fbInsCsv">ดาวน์โหลดข้อมูลโพสต์ (CSV)</button></div></details></div>';
+    body.innerHTML = h;
+    var hs = $('fbInsHeatSeg'); if (hs) hs.onclick = function (e) { var b = e.target.closest('button[data-s]'); if (!b) return; S.heatScope = b.dataset.s; render(); };
+    [].forEach.call(body.querySelectorAll('tr[data-m]'), function (tr) { tr.onclick = function () { S.month = tr.dataset.m; S.cmp = ''; S.cmpNone = false; render(); dlg.scrollTop = 0; }; });
+    $('fbInsAiRun').onclick = runAi; $('fbInsStudio').onclick = openStudio; $('fbInsCopy').onclick = function () { copyPrompt(true); }; $('fbInsCsv').onclick = downloadCsv;
+    $('fbInsPromptBox').addEventListener('toggle', function () { if (this.open) $('fbInsPrompt').value = studioPrompt(); });
+  }
+  function notes(M, C, dA, metric) {
+    var out = [], a = agg(M), c = agg(C), unit = MLABEL[metric];
+    if (!M.length) return ['ไม่มีโพสต์ในเดือนนี้ตามตัวกรองที่เลือก'];
+    if (C.length) { var p = pct(a.med, c.med); out.push('ค่ากลาง' + unit + 'ต่อโพสต์ <b>' + short(a.med) + '</b> ' + (p == null ? '' : (p >= 0 ? 'เพิ่มขึ้น ' : 'ลดลง ') + fmt(Math.abs(p)) + '% จาก ' + mlabel(S.cmp)) + ' · โพสต์ ' + a.n + ' vs ' + c.n + ' ชิ้น'); }
+    var dates = Object.keys(dA).map(function (k) { return dA[k]; }).sort(function (x, y) { return y.sum - x.sum; }).slice(0, 3);
+    if (dates.length) out.push('วันที่ที่ยอดสูงสุด: <b>' + dates.map(function (x) { return x.d; }).join(', ') + '</b> · เด่นสุด “' + esc(dates[0].best.title.slice(0, 50)) + '”');
+    var part = bestBy(M, function (p) { return p.t.d <= 10 ? 'ต้นเดือน (1–10)' : p.t.d <= 20 ? 'กลางเดือน (11–20)' : 'ปลายเดือน (21–สิ้นเดือน)'; }, 2, metric);
+    if (part.length > 1) out.push('ช่วงของเดือนที่ดีที่สุด: <b>' + part[0].k + '</b> ค่ากลาง ' + short(part[0].med) + ' (' + part[0].n + ' โพสต์) · แย่สุด ' + part[part.length - 1].k + ' ' + short(part[part.length - 1].med));
+    var ds = bestBy(M, function (p) { return p.t.dow; }, 2, metric); if (ds.length) out.push('วันในสัปดาห์ที่ดีที่สุด: <b>' + DOWF[+ds[0].k] + '</b> (ค่ากลาง ' + short(ds[0].med) + ', ' + ds[0].n + ' โพสต์)' + (ds.length > 1 ? ' · ต่ำสุด ' + DOWF[+ds[ds.length - 1].k] : ''));
+    var hs = bestBy(M, function (p) { return slotOf(p.t.h); }, 2, metric); if (hs.length) out.push('ช่วงเวลาที่ดีที่สุดของเดือน: <b>' + SLOTS[+hs[0].k][0] + ' น.</b> (ค่ากลาง ' + short(hs[0].med) + ', ' + hs[0].n + ' โพสต์)');
+    var ts = bestBy(M, function (p) { return p.topic; }, 2, metric); if (ts.length) out.push('คนสนใจ <b>' + esc(ts[0].k) + '</b> มากที่สุด (ค่ากลาง ' + short(ts[0].med) + ', ' + ts[0].n + ' โพสต์)' + (ts.length > 1 ? ' · รองลงมา ' + esc(ts[1].k) : ''));
+    var all = S.posts.filter(function (p) { return p.key === S.month; }), cl = all.filter(function (p) { return p.type === 'clip'; }), ph = all.filter(function (p) { return p.type === 'photo'; });
+    if (cl.length >= 2 && ph.length >= 2) { var r = median(cl.map(function (p) { return val(p); })) / (median(ph.map(function (p) { return val(p); })) || 1); out.push('คลิปได้' + unit + 'กลาง <b>' + fmt(r, 1) + ' เท่า</b> ของรูปภาพ (' + cl.length + ' คลิป / ' + ph.length + ' รูป)'); }
+    var viral = M.filter(function (p) { return a.med && val(p) > a.med * 4; }); if (viral.length) out.push('มีโพสต์ไวรัล ' + viral.length + ' ชิ้น ดึงยอดรวมขึ้น · ดูค่ากลางแทนยอดรวมเพื่อเทียบเดือนอย่างยุติธรรม');
+    return out;
+  }
+  function contentTable(M, C, by, metric) {
+    var key = function (p) { return by === 'type' ? TYPE_LABEL[p.type] : p.topic; };
+    var g = bestBy(M, key, 1, metric), cm = {}; bestBy(C, key, 1, metric).forEach(function (x) { cm[x.k] = x.med; });
+    if (!g.length) return '<p class="fi-small">ไม่มีโพสต์</p>';
+    var max = Math.max.apply(null, g.map(function (x) { return x.med; })) || 1;
+    return '<table><tr><th>' + (by === 'type' ? 'รูปแบบ' : 'หมวด / หัวข้อ') + '</th><th>โพสต์</th><th>ค่ากลาง' + MLABEL[metric] + '</th><th></th><th>อัตราโต้ตอบ</th>' + (S.cmp ? '<th>เทียบ</th>' : '') + '</tr>' + g.map(function (x) {
+      var ag = agg(x.list);
+      return '<tr><td>' + esc(x.k) + '</td><td>' + x.n + '</td><td>' + (metric === 'er' ? fmt(x.med, 1) + '%' : short(x.med)) + '</td><td style="width:90px"><div class="fi-bar"><i style="width:' + Math.round(x.med / max * 100) + '%"></i></div></td><td>' + fmt(ag.er, 1) + '%</td>' + (S.cmp ? '<td>' + (cm[x.k] != null ? delta(x.med, cm[x.k]) : '<span class="flat">ใหม่</span>') + '</td>' : '') + '</tr>';
+    }).join('') + '</table>';
+  }
+  function monthTable(G, keys, metric) {
+    var rows = keys.slice().reverse().map(function (k) {
+      var L = ofType(G[k]), a = agg(L); if (!L.length) return '';
+      var bd = byDate(L, metric), bdl = Object.keys(bd).map(function (x) { return bd[x]; }).sort(function (x, y) { return y.sum - x.sum; })[0];
+      var bs = bestBy(L, function (p) { return slotOf(p.t.h); }, 2, metric)[0], bw = bestBy(L, function (p) { return p.t.dow; }, 2, metric)[0], bt = bestBy(L, function (p) { return p.topic; }, 2, metric)[0];
+      return '<tr class="click' + (k === S.month ? ' sel' : '') + '" data-m="' + k + '"><td>' + mlabel(k, true) + '</td><td>' + a.n + '</td><td>' + a.clips + '</td><td>' + short(a.reach) + '</td><td>' + short(a.views) + '</td><td><b>' + (metric === 'er' ? fmt(a.med, 1) + '%' : short(a.med)) + '</b></td><td>' + fmt(a.er, 1) + '%</td><td>' + (bdl ? bdl.d : '–') + '</td><td>' + (bs ? SLOTS[+bs.k][0] : '–') + '</td><td>' + (bw ? DOWF[+bw.k] : '–') + '</td><td>' + (bt ? esc(bt.k) : '–') + '</td></tr>';
+    }).join('');
+    return '<table><tr><th>เดือน</th><th>โพสต์</th><th>คลิป</th><th>ผู้ชมรวม</th><th>ยอดดูรวม</th><th>ค่ากลาง' + MLABEL[metric] + '</th><th>อัตราโต้ตอบ</th><th>วันที่เด่น</th><th>ช่วงเวลาเด่น</th><th>วันเด่น</th><th>หัวข้อเด่น</th></tr>' + rows + '</table>';
+  }
+  function clipTable(posts) {
+    var cl = posts.filter(function (p) { return p.type === 'clip' && p.dur != null && p.dur > 0; });
+    if (cl.length < 2) return '<p class="fi-small">ไม่มีข้อมูลความยาวคลิปในไฟล์ CSV (ต้องมีคอลัมน์ “ระยะเวลา (วินาที)”)</p>';
+    var B = [['≤ 30 วิ', 0, 30], ['31–60 วิ', 31, 60], ['1–3 นาที', 61, 180], ['> 3 นาที', 181, 1e9]];
+    var rows = B.map(function (b) { var L = cl.filter(function (p) { return p.dur >= b[1] && p.dur <= b[2]; }); return { k: b[0], n: L.length, med: median(L.map(function (p) { return val(p); })), w: median(L.map(function (p) { return p.watch; })), pct: median(L.map(function (p) { return p.watch != null && p.dur ? p.watch / p.dur * 100 : null; })) }; }).filter(function (x) { return x.n; });
+    var best = rows.filter(function (x) { return x.n >= 2; }).sort(function (a, b) { return b.med - a.med; })[0];
+    return '<table><tr><th>ความยาว</th><th>คลิป</th><th>ค่ากลาง' + MLABEL[S.metric] + '</th><th>ดูเฉลี่ย (วิ)</th><th>ดูถึง %</th></tr>' + rows.map(function (x) { return '<tr' + (best && x.k === best.k ? ' class="sel"' : '') + '><td>' + x.k + '</td><td>' + x.n + '</td><td>' + short(x.med) + '</td><td>' + fmt(x.w, 1) + '</td><td>' + (x.pct != null ? fmt(x.pct, 0) + '%' : '–') + '</td></tr>'; }).join('') + '</table>' +
+      (best ? '<p class="fi-small">ความยาวที่ได้ผลดีสุด: <b>' + best.k + '</b> · “ดูถึง %” = วินาทีที่ดูเฉลี่ย ÷ ความยาวคลิป</p>' : '');
+  }
+
+  /* ---------- AI ---------- */
+  function compactPost(p) { return { วันที่: p.t.y + '-' + pad2(p.t.m + 1) + '-' + pad2(p.t.d), เวลา: pad2(p.t.h) + ':' + pad2(p.t.mi), วัน: DOWF[p.t.dow], รูปแบบ: TYPE_LABEL[p.type], หัวข้อ: p.topic, ยาววิ: p.dur, ผู้ชม: p.reach, ยอดดู: p.views, โต้ตอบ: p.eng, แชร์: p.share, คอมเมนต์: p.comm, ดูเฉลี่ยวิ: p.watch, ข้อความ: p.title.slice(0, 90) }; }
+  function monthStats(k, L) {
+    var a = agg(L), bd = byDate(L, S.metric);
+    return { เดือน: mlabel(k, true), โพสต์: a.n, คลิป: a.clips, ผู้ชมรวม: a.reach, ยอดดูรวม: a.views, ค่ากลางต่อโพสต์: a.med, การโต้ตอบรวม: a.eng, อัตราโต้ตอบ: a.er && +a.er.toFixed(2),
+      วันที่เด่น: Object.keys(bd).map(function (x) { return bd[x]; }).sort(function (x, y) { return y.sum - x.sum; }).slice(0, 5).map(function (x) { return { วันที่: x.d, รวม: Math.round(x.sum), โพสต์: x.n }; }),
+      ช่วงเวลา: bestBy(L, function (p) { return SLOTS[slotOf(p.t.h)][0]; }, 1).map(function (x) { return { ช่วง: x.k, โพสต์: x.n, ค่ากลาง: Math.round(x.med) }; }),
+      วันในสัปดาห์: bestBy(L, function (p) { return DOWF[p.t.dow]; }, 1).map(function (x) { return { วัน: x.k, โพสต์: x.n, ค่ากลาง: Math.round(x.med) }; }),
+      หัวข้อ: bestBy(L, function (p) { return p.topic; }, 1).map(function (x) { return { หัวข้อ: x.k, โพสต์: x.n, ค่ากลาง: Math.round(x.med) }; }),
+      รูปแบบ: bestBy(L, function (p) { return TYPE_LABEL[p.type]; }, 1).map(function (x) { return { รูปแบบ: x.k, โพสต์: x.n, ค่ากลาง: Math.round(x.med) }; }) };
+  }
+  function summary() {
+    var G = months(S.posts), keys = Object.keys(G).sort(), rec = recommend(bkkDay(1));
+    var cur = G[S.month] || [], prev = G[S.cmp] || [];
+    return {
+      คำสั่งเพิ่มเติม: 'นี่คือข้อมูลโพสต์เพจ Facebook (ไม่ใช่สไลด์โฆษณา) เน้นวิเคราะห์: 1) เทียบเดือนนี้กับเดือนก่อน 2) ช่วงเวลาและวันที่ที่การเข้าถึงสูง และเพราะอะไร 3) คอนเทนต์แบบไหนที่คนสนใจที่สุด (หัวข้อ/รูปแบบ/ความยาวคลิป) 4) แผนโพสต์พรุ่งนี้และสัปดาห์หน้าพร้อมเวลา ให้ใส่ใน next_month_focus 5) ads_performance ให้ใส่ "ไม่มีข้อมูลโฆษณาในชุดนี้"',
+      ตัวชี้วัดหลัก: MLABEL[S.metric], ตัวกรองรูปแบบ: S.type === 'all' ? 'ทุกโพสต์' : TYPE_LABEL[S.type],
+      current: monthStats(S.month, ofType(cur)), previous: S.cmp ? monthStats(S.cmp, ofType(prev)) : null,
+      ทุกเดือน: keys.map(function (k) { var a = agg(ofType(G[k])); return { เดือน: mlabel(k), โพสต์: a.n, คลิป: a.clips, ผู้ชมรวม: a.reach, ค่ากลางต่อโพสต์: a.med && Math.round(a.med), อัตราโต้ตอบ: a.er && +a.er.toFixed(2) }; }),
+      โพสต์เดือนนี้: ofType(cur).slice().sort(function (x, y) { return (val(y) || 0) - (val(x) || 0); }).slice(0, 40).map(compactPost),
+      โพสต์เดือนก่อน_10อันดับ: ofType(prev).slice().sort(function (x, y) { return (val(y) || 0) - (val(x) || 0); }).slice(0, 10).map(compactPost),
+      คำแนะนำเวลาพรุ่งนี้จากสถิติ: rec && rec.slots ? { วัน: dayLabel(bkkDay(1)), ฐาน: rec.basis, ช่วง: rec.slots.map(function (s) { return { เวลา: hh(s.h) + '–' + hh(s.h + 1), ค่ากลาง: Math.round(s.score), โพสต์: s.n }; }), หัวข้อแนะนำ: rec.topic && rec.topic.k } : null,
+      คอนเทนต์พรุ่งนี้ในตาราง: plannerOn(bkkDay(1).key).map(function (r) { return { ชื่อ: String(r.title || '').slice(0, 80), เวลา: r.time || '', รูปแบบ: r.format || '' }; })
+    };
+  }
+  var AI_SECTIONS = [['executive_summary', 'ภาพรวมเดือนนี้'], ['month_comparison', 'เทียบกับเดือนก่อน'], ['post_performance', 'ช่วงเวลา / วันที่ที่การเข้าถึงสูง'], ['top_content', 'คอนเทนต์ที่คนสนใจ'], ['content_production', 'การผลิตคอนเทนต์'], ['next_month_focus', 'แผนโพสต์พรุ่งนี้ / ถัดไป'], ['data_warnings', 'ข้อควรระวังของข้อมูล']];
+  function aiHtml(o) {
+    if (!o) return '';
+    var h = '<div class="h">' + esc(o.headline || '') + '</div>';
+    AI_SECTIONS.forEach(function (s) { var a = o[s[0]]; if (Array.isArray(a) && a.length) h += '<h4>' + s[1] + '</h4><ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; });
+    if (Array.isArray(o.recommendations) && o.recommendations.length) h += '<h4>สิ่งที่ควรทำ</h4><ul>' + o.recommendations.map(function (r) { var c = r.priority === 'สูง' ? 'p-h' : r.priority === 'กลาง' ? 'p-m' : 'p-l'; return '<li><span class="fi-prio ' + c + '">' + esc(r.priority || '') + '</span><b>' + esc(r.title || '') + '</b> — ' + esc(r.detail || '') + '</li>'; }).join('') + '</ul>';
+    return h + '<p class="fi-small">โดย ' + esc(o.model || 'AI') + (o.at ? ' · ' + esc(o.at) : '') + ' · ตรวจตัวเลขกับตารางด้านบนก่อนใช้งาน</p>';
+  }
+  function runAi() {
+    var btn = $('fbInsAiRun'), st = $('fbInsAiState'), month = S.month; btn.disabled = true; st.innerHTML = 'กำลังวิเคราะห์… (ประมาณ 20–60 วินาที)';
+    call('contentDeckAi', summary()).then(function (o) {
+      S.aiOut = { month: month, data: o }; btn.disabled = false;
+      if (S.month !== month) return;
+      st.textContent = 'วิเคราะห์เสร็จแล้ว'; $('fbInsAiOut').innerHTML = aiHtml(o);
+    }).catch(function (e) {
+      btn.disabled = false; st.innerHTML = '<span class="fi-err">' + esc(e.message || e) + '</span>' + (/API_KEY|ตั้งค่า/.test(String(e.message)) ? '<br>ไปที่ Apps Script → การตั้งค่าโปรเจ็กต์ → พร็อพเพอร์ตี้ของสคริปต์ แล้วเพิ่ม GEMINI_API_KEY (สร้างได้ฟรีที่ aistudio.google.com/apikey) หรือใช้ปุ่ม “เปิดใน Google AI Studio” แทน' : '');
+    });
+  }
+  function studioPrompt() {
+    var s = summary(), posts = ofType(S.posts || []).slice(-220);
+    var csv = ['วันที่,เวลา,วัน,รูปแบบ,หัวข้อ,ยาว(วิ),ผู้ชม,ยอดดู,โต้ตอบ,แชร์,คอมเมนต์,ดูเฉลี่ย(วิ),ข้อความ'].concat(posts.map(function (p) {
+      var c = compactPost(p); return [c.วันที่, c.เวลา, c.วัน, c.รูปแบบ, c.หัวข้อ, c.ยาววิ, c.ผู้ชม, c.ยอดดู, c.โต้ตอบ, c.แชร์, c.คอมเมนต์, c.ดูเฉลี่ยวิ, '"' + String(c.ข้อความ).replace(/"/g, '""') + '"'].map(function (v) { return v == null ? '' : v; }).join(',');
+    })).join('\n');
+    return 'คุณคือนักวิเคราะห์โซเชียลมีเดียอาวุโสของธุรกิจรับสร้างบ้าน CUBE ช่วยวิเคราะห์ข้อมูลโพสต์เพจ Facebook ด้านล่างอย่างละเอียด ใช้เฉพาะตัวเลขในข้อมูล ห้ามแต่งตัวเลข ถ้าข้อมูลไม่พอให้บอกตรง ๆ ใช้ค่ากลาง (median) ประกอบเสมอเพราะมีโพสต์ไวรัล ตอบเป็นภาษาไทย\n\n' +
+      'สิ่งที่ต้องการ:\n1. เทียบ ' + mlabel(S.month, true) + (S.cmp ? ' กับ ' + mlabel(S.cmp, true) : '') + ' และแนวโน้มทุกเดือน: อะไรดีขึ้น/แย่ลง เพราะอะไร\n2. ช่วงเวลา (ชั่วโมง) วันในสัปดาห์ และวันที่ของเดือนที่การเข้าถึงสูง พร้อมตารางสรุป\n3. คนสนใจคอนเทนต์แบบไหนที่สุด (หัวข้อ รูปแบบ ความยาวคลิป ลักษณะข้อความ/hook ของโพสต์ที่ได้ผล)\n4. พรุ่งนี้ (' + dayLabel(bkkDay(1)) + ') ควรโพสต์คลิปเวลาไหน หัวข้ออะไร และร่าง hook + แคปชัน 2 แบบ\n5. แผนโพสต์ 7 วันถัดไป (วัน เวลา หัวข้อ รูปแบบ) เป็นตาราง\n6. การทดลอง A/B 3 อย่างที่ควรทำเดือนหน้า\nเมื่อตอบเสร็จ ให้ถามว่าต้องการเจาะลึกส่วนไหนต่อ\n\n' +
+      'สรุปตัวเลขที่คำนวณแล้ว (JSON):\n' + JSON.stringify(s) + '\n\nข้อมูลรายโพสต์ (CSV, เวลาไทย, ' + posts.length + ' โพสต์):\n' + csv;
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+    return Promise.resolve(fallbackCopy(text));
+  }
+  function fallbackCopy(text) { var t = $('fbInsPrompt'); if (!t) return false; t.value = text; t.focus(); t.select(); try { return document.execCommand('copy'); } catch (e) { return false; } }
+  function copyPrompt(manual) {
+    var text = studioPrompt(), box = $('fbInsPromptBox'); $('fbInsPrompt').value = text;
+    return copyText(text).then(function (ok) {
+      $('fbInsAiState').innerHTML = ok ? '✓ คัดลอกคำสั่ง + ข้อมูล ' + fmt(text.length) + ' ตัวอักษรแล้ว · ' + (manual ? 'วางในแชต AI ที่ต้องการได้เลย' : 'ในแท็บ Google AI Studio ที่เปิดขึ้น ให้คลิกช่องพิมพ์แล้วกด ⌘V / Ctrl+V แล้วกดส่ง') : 'เบราว์เซอร์ไม่อนุญาตให้คัดลอกอัตโนมัติ · เปิดกล่องด้านล่างแล้วกด ⌘C / Ctrl+C';
+      if (!ok) { box.open = true; fallbackCopy(text); }
+      return ok;
+    });
+  }
+  function openStudio() { var w = window.open('https://aistudio.google.com/prompts/new_chat', '_blank', 'noopener'); copyPrompt(false); if (!w) $('fbInsAiState').innerHTML += '<br>ถ้าแท็บไม่เปิด: <a href="https://aistudio.google.com/prompts/new_chat" target="_blank" rel="noopener noreferrer" style="color:#7fe0ff">เปิด Google AI Studio</a>'; }
+  function downloadCsv() {
+    var posts = S.posts || [], head = ['วันที่', 'เวลา', 'วัน', 'รูปแบบ', 'ประเภทใน CSV', 'หัวข้อ', 'ความยาว(วิ)', 'ผู้ชม', 'ยอดดู', 'การโต้ตอบ', 'ความรู้สึก', 'คอมเมนต์', 'แชร์', 'บันทึก', 'ดูเฉลี่ย(วิ)', 'ลิงก์', 'ข้อความ'];
+    var q = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var lines = [head.join(',')].concat(posts.map(function (p) { return [p.t.y + '-' + pad2(p.t.m + 1) + '-' + pad2(p.t.d), pad2(p.t.h) + ':' + pad2(p.t.mi), DOWF[p.t.dow], TYPE_LABEL[p.type], p.rawType, p.topic, p.dur, p.reach, p.views, p.eng, p.react, p.comm, p.share, p.save, p.watch, p.link, p.title].map(q).join(','); }));
+    try { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'facebook-posts-insights.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+    catch (e) { $('fbInsAiState').textContent = 'ดาวน์โหลดไม่ได้ในหน้านี้: ' + (e.message || e); }
+  }
+
+  /* ---------- เปิด/ปิด + ตัวควบคุม ---------- */
+  function open(opts) {
+    if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
+    if (opts && opts.reload) S.posts = null;
+    if (!S.posts) $('fbInsBody').innerHTML = '<div class="fi-loading">กำลังโหลดข้อมูลโพสต์จากไฟล์ CSV ที่นำเข้า…</div>';
+    load().then(render).catch(function (e) { $('fbInsBody').innerHTML = '<div class="fi-loading fi-err">โหลดข้อมูลไม่สำเร็จ: ' + esc(e.message || e) + '</div>'; });
+  }
+  $('fbInsClose').onclick = function () { dlg.close(); };
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) { var r = dlg.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close(); } });
+  $('fbInsMonth').onchange = function () { S.month = this.value; S.cmp = ''; S.cmpNone = false; render(); };
+  $('fbInsCmp').onchange = function () { S.cmp = this.value; S.cmpNone = !this.value; render(); };
+  $('fbInsMetric').onchange = function () { S.metric = this.value; render(); };
+  dlg.querySelector('.fi-seg').onclick = function (e) { var b = e.target.closest('button[data-t]'); if (!b) return; S.type = b.dataset.t; render(); };
+
+  /* ---------- การ์ดในหน้าต่าง Facebook CSV + จัดฟอร์มนำเข้าเป็นแบบพับได้ ---------- */
+  function cardHtml(rec) {
+    var t = bkkDay(1);
+    return '<div class="k">⏰ พรุ่งนี้ · ' + dayLabel(t) + '</div><div class="big">' + recText(rec) + '</div><div class="why">' + recWhy(rec) + '</div>' +
+      '<div class="row"><button type="button" class="pri" data-fi="open">📊 วิเคราะห์เพจรายเดือน · เวลา · คอนเทนต์ (AI)</button></div>';
+  }
+  function setupCsvDialog() {
+    var csv = document.getElementById('facebookCsvDialog'); if (!csv || document.getElementById('fbInsCard')) return;
+    var card = document.createElement('section'); card.id = 'fbInsCard'; card.setAttribute('aria-label', 'คำแนะนำเวลาโพสต์');
+    card.innerHTML = '<div class="k">📊 วิเคราะห์เพจรายเดือน</div><div class="why">เทียบแต่ละเดือน · ช่วงเวลา/วันที่ที่การเข้าถึงสูง · คอนเทนต์ที่คนสนใจ · แนะนำเวลาโพสต์พรุ่งนี้</div><div class="row"><button type="button" class="pri" data-fi="open">เปิดวิเคราะห์</button></div>';
+    var desc = csv.querySelector('header + p'); (desc || csv.querySelector('header')).insertAdjacentElement('afterend', card);
+    card.addEventListener('click', function (e) { if (e.target.closest('[data-fi=open]')) { csv.close(); open(); } });
+    var form = document.getElementById('fbCsvForm');
+    if (form && !form.closest('details')) {
+      var d = document.createElement('details'); d.className = 'fbins-import'; d.innerHTML = '<summary>นำเข้าไฟล์ CSV ใหม่</summary>';
+      form.parentNode.insertBefore(d, form); d.appendChild(form);
+      form.addEventListener('submit', function () { S.posts = null; setTimeout(refreshCard, 6000); }, true);
+    }
+    new MutationObserver(function () { if (csv.open) refreshCard(); }).observe(csv, { attributes: true, attributeFilter: ['open'] });
+    if (csv.open) refreshCard();
+  }
+  function refreshCard() {
+    var card = document.getElementById('fbInsCard'); if (!card) return;
+    load().then(function () { card.innerHTML = cardHtml(recommend(bkkDay(1))); }).catch(function () {});
+  }
+
+  /* ---------- เตือนครั้งละวัน: พรุ่งนี้ควรโพสต์เวลาไหน ---------- */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function toast() {
+    var today = bkkDay(0).key; if (lsGet('athit:fbins:toast') === today || document.getElementById('fbInsToast')) return;
+    lsSet('athit:fbins:toast', today);
+    load().then(function () {
+      var rec = recommend(bkkDay(1)); if (!rec || rec.few || !rec.slots || !rec.slots.length) return;
+      var t = bkkDay(1), items = plannerOn(t.key), el = document.createElement('div'); el.id = 'fbInsToast'; el.setAttribute('role', 'status');
+      el.innerHTML = '⏰ <b>พรุ่งนี้ ' + dayLabel(t) + '</b><br>' + recText(rec) + ' · ค่ากลาง' + MLABEL[rec.metric] + ' ~' + short(rec.slots[0].score) + (rec.topic ? '<br>หัวข้อที่น่าลง: ' + esc(rec.topic.k) : '') + (items.length ? '<br><span style="color:#b9c6c9">มีในตารางแล้ว ' + items.length + ' รายการ</span>' : '<br><span style="color:#ffd591">ยังไม่มีคอนเทนต์ในตารางของพรุ่งนี้</span>') +
+        '<div class="row"><button type="button" data-a="x">ปิดวันนี้</button><button type="button" class="pri" data-a="o">ดูวิเคราะห์</button></div>';
+      el.onclick = function (e) { var b = e.target.closest('button[data-a]'); if (!b) return; lsSet('athit:fbins:toast', today); el.remove(); if (b.dataset.a === 'o') open(); };
+      document.body.appendChild(el);
+    }).catch(function () {});
+  }
+
+  window.athitFbIns = { open: open, recommend: function () { return load().then(function () { return recommend(bkkDay(1)); }); }, _state: S };
+  window.openFacebookInsights = open;
+  function boot() { setupCsvDialog(); setTimeout(toast, 6000); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  setTimeout(setupCsvDialog, 1500);
+})();
+</script>
 <!-- ThemeModern: ธีมใหม่ทุกหน้า (โหลดท้ายสุดใน plannerPage_ / iv_page_)
      โทนดำ-ฟ้า, ตัวอักษรบางขนาดใหญ่, กริดแบ่งสัดส่วนด้วยเส้นบาง
      1) CSS ชั้นบนสุด: โครงหน้า ตัวอักษร ปุ่ม ฟอร์ม การ์ด
