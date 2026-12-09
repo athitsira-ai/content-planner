@@ -6286,7 +6286,7 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
   width:min(1240px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:0;border:1px solid var(--i-line2);border-radius:16px;background:#0b0d0e;color:var(--i-t1);overflow:auto}
 #fbIns::backdrop{background:rgba(0,0,0,.75)}
 #fbIns .fi-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:14px 20px;border-bottom:1px solid var(--i-line);background:#0b0d0e}
-#fbIns .fi-head h2{margin:0;font-size:20px;flex:1 1 260px}#fbIns .fi-head h2 small{display:block;color:var(--i-mut);font-size:12px;font-weight:400;margin-top:2px}
+#fbIns .fi-head h2{margin:0;font-size:20px;flex:1 1 260px}#fbIns .fi-head h2 small#fbInsLive{margin-top:4px}#fbIns .fi-head h2 small{display:block;color:var(--i-mut);font-size:12px;font-weight:400;margin-top:2px}
 #fbIns .fi-ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 #fbIns .fi-ctl label{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--i-t2)}
 :root:not(#_) body #fbIns select{min-height:34px!important;padding:4px 8px!important;border-radius:8px!important;background:var(--i-s2)!important;color:var(--i-t1)!important;border:1px solid var(--i-line2)!important;font-size:13px!important;width:auto!important;max-width:200px}
@@ -6361,7 +6361,7 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
 </style>
 <dialog id="fbIns" aria-labelledby="fbInsTitle">
   <div class="fi-head">
-    <h2 id="fbInsTitle">วิเคราะห์เพจ Facebook รายเดือน<small id="fbInsSub">กำลังโหลด…</small></h2>
+    <h2 id="fbInsTitle">วิเคราะห์เพจ Facebook รายเดือน<small id="fbInsSub">กำลังโหลด…</small><small id="fbInsLive"></small></h2>
     <div class="fi-ctl">
       <label>เดือน <select id="fbInsMonth"></select></label>
       <label>เทียบกับ <select id="fbInsCmp"></select></label>
@@ -6384,6 +6384,7 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
   var SLOTS = [['00–06',0,6],['06–09',6,9],['09–12',9,12],['12–15',12,15],['15–18',15,18],['18–21',18,21],['21–24',21,24]];
   var MLABEL = { reach: 'ผู้ชม', views: 'ยอดดู', eng: 'การโต้ตอบ', er: 'อัตราโต้ตอบ' };
   var CAT_LABEL = { siteUpdate:'อัปเดทไซต์งาน', pillarCeremony:'เสาเอกเสาโท', event:'EVENT', politics:'การเมือง', internalWork:'งานภายใน', artwork:'ARTWORK', standardHousePlan:'แบบบ้านมาตรฐาน', otherContent:'อื่นๆ' };
+  var LIVE_KEY = 'META_GRAPH_API_LIVE_SYNC', STALE_MS = 15 * 60e3;
   var S = { posts: null, loading: null, month: '', cmp: '', metric: 'reach', type: 'all', files: 0, matched: 0, aiOut: null };
 
   /* ---------- utils ---------- */
@@ -6468,7 +6469,7 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
       var eng = num(g('eng')); if (eng == null) eng = m[3] != null ? m[3] : (react != null || comm != null || share != null ? (react || 0) + (comm || 0) + (share || 0) : null);
       var reach = num(g('reach')); if (reach == null) reach = m[2];
       var views = num(g('views')); if (views == null) views = m[0];
-      out.push({ id: r.id, t: t, key: mkey(t.y, t.m), title: title || '(ไม่มีข้อความ)', rawType: String(g('type') || ''), type: typeOf(g('type')), topic: topicOf(title),
+      out.push({ id: String(r.id || '').split('_').pop(), live: !!data.live, t: t, key: mkey(t.y, t.m), title: title || '(ไม่มีข้อความ)', rawType: String(g('type') || ''), type: typeOf(g('type')), topic: topicOf(title),
         reach: reach, views: views, impr: num(g('impr')) != null ? num(g('impr')) : m[1], eng: eng, react: react, comm: comm, share: share, save: num(g('save')),
         dur: num(g('dur')), watch: num(g('watch')), follow: num(g('follow')), link: String(g('link') || ''), at: data.at || '' });
     });
@@ -6481,6 +6482,7 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
       if (!o) { map[p.id] = p; return; }
       ['reach', 'views', 'impr', 'eng', 'react', 'comm', 'share', 'save', 'watch', 'follow'].forEach(function (k) { if (p[k] != null && (o[k] == null || p[k] > o[k])) o[k] = p[k]; });
       if (!o.link && p.link) o.link = p.link; if (o.type === 'unknown' && p.type !== 'unknown') { o.type = p.type; o.rawType = p.rawType; }
+      if (o.dur == null && p.dur != null) o.dur = p.dur; if (o.title === '(ไม่มีข้อความ)' && p.title !== '(ไม่มีข้อความ)') { o.title = p.title; o.topic = p.topic; } if (p.live) o.live = true;
     });
     return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return a.t.ms - b.t.ms; });
   }
@@ -6502,15 +6504,15 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
     return n;
   }
   function load(force) {
-    if (S.posts && !force) return Promise.resolve(S.posts);
+    if (S.posts && !force && Date.now() - (S.loadedAt || 0) < STALE_MS) return Promise.resolve(S.posts);
     if (S.loading && !force) return S.loading;
     S.loading = call('facebookCsvBatches', 'posts').then(function (res) {
-      var bs = (res && res.batches) || []; S.files = bs.length;
+      var bs = (res && res.batches) || []; S.live = bs.filter(function (b) { return b.key === LIVE_KEY; })[0] || null; S.files = bs.length - (S.live ? 1 : 0);
       if (!bs.length) return [];
-      return Promise.all(bs.map(function (b) { return call('facebookCsvBatchRows', 'posts', b.key).then(parseBatch).catch(function () { return []; }); }))
+      return Promise.all(bs.map(function (b) { return call('facebookCsvBatchRows', 'posts', b.key).then(function (d) { d.live = b.key === LIVE_KEY; return parseBatch(d); }).catch(function () { return []; }); }))
         .then(function (parts) { return merge([].concat.apply([], parts)); });
     }).then(function (posts) {
-      S.posts = posts; S.matched = matchPlanner(posts); S.loading = null;
+      S.posts = posts; S.loadedAt = Date.now(); S.matched = matchPlanner(posts); S.loading = null;
       var withReach = posts.filter(function (p) { return p.reach != null; }).length;
       if (withReach < posts.length * 0.5 && S.metric === 'reach') S.metric = 'views';
       return posts;
@@ -6594,6 +6596,15 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
       (rec.topic ? '<br>หัวข้อที่คนสนใจสำหรับวันนี้: <b>' + esc(rec.topic.k) + '</b> (ค่ากลาง ' + short(rec.topic.med) + ')' : '');
   }
 
+  /* สถานะการซิงก์อัตโนมัติจาก Meta Graph API (MetaGraphSync.gs · trigger รายชั่วโมง) */
+  function liveAgeMin() { if (!S.live || !S.live.at) return null; var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(S.live.at); if (!m) return null; return Math.round((Date.now() - (Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - 7 * 3600e3)) / 60e3); }
+  function liveBadge() {
+    if (!S.live) return '<span class="fi-mut">○ ยังไม่เชื่อมต่อ Meta API · ใช้ข้อมูลจากไฟล์ CSV ที่นำเข้า</span>';
+    var age = liveAgeMin(), t = String(S.live.at).slice(11, 16), d = String(S.live.at).slice(0, 10) === bkkDay(0).key ? '' : ' (' + String(S.live.at).slice(8, 10) + '/' + String(S.live.at).slice(5, 7) + ')';
+    if (age != null && age > 180) return '<span style="color:#f5b13d">● ข้อมูลจาก Meta ล่าสุด ' + t + d + ' น. · ไม่ได้อัปเดตเกิน 3 ชั่วโมง ตรวจ trigger / token (รัน metaSyncStatus)</span>';
+    return '<span style="color:#3ccf7a">● อัปเดตอัตโนมัติจาก Meta ทุกชั่วโมง · ล่าสุด ' + t + d + ' น. (' + S.live.count + ' โพสต์)</span>';
+  }
+
   /* ---------- กราฟ ---------- */
   function dateChart(a, b, mk, ck, metric) {
     var p = mk.split('-'), days = new Date(Date.UTC(+p[0], +p[1], 0)).getUTCDate();
@@ -6644,7 +6655,8 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
     $('fbInsMetric').value = S.metric;
     [].forEach.call(dlg.querySelectorAll('.fi-seg button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === S.type)); });
     var f = posts[0].t, l = posts[posts.length - 1].t;
-    $('fbInsSub').textContent = posts.length + ' โพสต์ · ' + f.d + ' ' + TH_M[f.m] + ' ' + (f.y + 543) + ' – ' + l.d + ' ' + TH_M[l.m] + ' ' + (l.y + 543) + ' · จาก ' + S.files + ' ไฟล์ CSV · เวลาไทย' + (S.matched ? ' · จับคู่ตารางคอนเทนต์ได้ ' + S.matched + ' โพสต์' : '');
+    $('fbInsSub').textContent = posts.length + ' โพสต์ · ' + f.d + ' ' + TH_M[f.m] + ' ' + (f.y + 543) + ' – ' + l.d + ' ' + TH_M[l.m] + ' ' + (l.y + 543) + ' · จาก ' + S.files + ' ไฟล์ CSV' + (S.live ? ' + Meta API' : '') + ' · เวลาไทย' + (S.matched ? ' · จับคู่ตารางคอนเทนต์ได้ ' + S.matched + ' โพสต์' : '');
+    $('fbInsLive').innerHTML = liveBadge();
 
     var M = ofType(G[S.month] || []), C = ofType(G[S.cmp] || []), metric = S.metric, a = agg(M), c = agg(C);
     var tmr = bkkDay(1), today = bkkDay(0), now = bkkNow();
@@ -6816,6 +6828,7 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
     load().then(render).catch(function (e) { $('fbInsBody').innerHTML = '<div class="fi-loading fi-err">โหลดข้อมูลไม่สำเร็จ: ' + esc(e.message || e) + '</div>'; });
   }
   $('fbInsClose').onclick = function () { dlg.close(); };
+  setInterval(function () { if (dlg.open && S.posts && !S.loading && Date.now() - (S.loadedAt || 0) >= STALE_MS) load(true).then(render).catch(function () {}); }, 60e3);
   dlg.addEventListener('click', function (e) { if (e.target === dlg) { var r = dlg.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close(); } });
   $('fbInsMonth').onchange = function () { S.month = this.value; S.cmp = ''; S.cmpNone = false; render(); };
   $('fbInsCmp').onchange = function () { S.cmp = this.value; S.cmpNone = !this.value; render(); };
