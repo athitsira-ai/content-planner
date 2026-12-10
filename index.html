@@ -829,71 +829,60 @@ function activityDate(value){var d=new Date(value);return Number.isFinite(d.getT
 function activityPostDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')))return 'ยังไม่ระบุวันโพสต์';return new Date(value+'T12:00:00+07:00').toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'long'});}
 function activityForHome(id){var items=(window.rows||[]).filter(function(x){return x.customerHomeId===id}),saved=items.filter(function(x){return x.customerHomeContentUpdatedAt&&Number.isFinite(Date.parse(x.customerHomeContentUpdatedAt))}).sort(function(a,b){return Date.parse(b.customerHomeContentUpdatedAt)-Date.parse(a.customerHomeContentUpdatedAt)||Number(b.row)-Number(a.row)}),scheduled=items.filter(function(x){return /^\d{4}-\d{2}-\d{2}$/.test(String(x.date||''))}).sort(function(a,b){return b.date.localeCompare(a.date)});return {items:items,saved:saved,scheduled:scheduled};}
 
-async function printHomeReport(){
-  var list=scopedHomes().slice().sort(compareHomeLocation);
-  if(!list.length){window.notice('ไม่มีบ้านในพื้นที่ที่เลือก');return;}
-  var printWindow=window.open('','_blank');
-  if(!printWindow){window.notice('เบราว์เซอร์บล็อกหน้าต่างพิมพ์');return;}
-  var doc=printWindow.document;
-  doc.documentElement.lang='th';
-  doc.title='ATHITStudio — รายงานอัปเดตบ้านลูกค้า';
-  var style=doc.createElement('style');
-  style.textContent='@page{size:A4;margin:14mm}body{margin:0;font:10pt system-ui,sans-serif;color:#202020}'+
-    'h1{font-size:19pt;margin:0 0 3mm}p{margin:0 0 2mm}table{width:100%;border-collapse:collapse;margin-top:5mm;table-layout:fixed}'+
-    'thead{display:table-header-group}tr{break-inside:avoid}th,td{padding:2.5mm;border:1px solid #888;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#efefef}th:first-child{width:27%}th:nth-child(2){width:31%}'+
-    '.report-home-photo img{display:block;max-width:100%;max-height:32mm;margin:0 0 2mm}.report-home-photo small{display:block;margin-bottom:2mm;color:#555}'+
-    '.print-action,.print-status{margin:0 0 4mm} @media print{.print-action,.print-status{display:none}}';
-  doc.head.appendChild(style);
-  var filterLabels=['Province','District','Subdistrict'].map(function(level){
-    var select=document.getElementById('homeFilter'+level);
-    return select.options[select.selectedIndex].textContent;
-  });
-  var rows=list.map(function(h){
-    var activity=activityForHome(h.id),latest=activity.saved[0],scheduled=activity.scheduled[0];
-    var content=latest?[latest.title,activityDate(latest.customerHomeContentUpdatedAt),'วันโพสต์ '+activityPostDate(latest.date),latest.format].filter(Boolean).join('\n'):
-      activity.items.length?['ยังไม่มีเวลาบันทึกคอนเทนต์',scheduled?'รายการตามวันโพสต์ล่าสุด · '+scheduled.title:'',scheduled?activityPostDate(scheduled.date):''].filter(Boolean).join('\n'):'ยังไม่มีคอนเทนต์';
-    return '<tr><td><div class="report-home-photo"></div><strong>'+e(h.name)+'</strong>\n'+e([h.province,h.district,h.subdistrict].filter(Boolean).join(' › ')||'ยังไม่ระบุพื้นที่')+'</td><td>'+e([progressText(h),updatedText(h),h.progressNote].filter(Boolean).join('\n'))+'</td><td>'+e(content)+'</td></tr>';
-  }).join('');
-  doc.body.innerHTML='<button type="button" class="print-action" disabled>บันทึกเป็น PDF / พิมพ์</button><p class="print-status" role="status">กำลังโหลดรูปบ้าน…</p><h1>'+e(doc.title)+'</h1><p>ออกรายงาน '+e(activityDate(Date.now()))+'</p><p>'+e(filterLabels.join(' · '))+' · '+list.length+' หลัง</p><p>ข้อมูลความคืบหน้าล่าสุดและคอนเทนต์จากทุกปีและเดือน</p><table><thead><tr><th scope="col">บ้านและพื้นที่</th><th scope="col">ความคืบหน้าและหมายเหตุ</th><th scope="col">คอนเทนต์ล่าสุด</th></tr></thead><tbody>'+rows+'</tbody></table>';
-  var button=doc.querySelector('.print-action'),status=doc.querySelector('.print-status');
-  var cells=doc.querySelectorAll('.report-home-photo'),failed=0;
-  button.onclick=function(){printWindow.print()};
-  for(var start=0;start<list.length&&!printWindow.closed;start+=6){
-    await Promise.all(list.slice(start,start+6).map(async function(home,offset){
-      var cell=cells[start+offset];
-      try{
-        if(home.photoVersion){
-          var src=await getHomePhoto(home.id,home.photoVersion);
-          if(!src)throw Error('รูปไม่พร้อมใช้งาน');
-          var image=doc.createElement('img');
-          image.alt='รูปบ้าน '+home.name;
-          image.src=src;
-          await image.decode();
-          cell.appendChild(image);
-          return;
-        }
-      }catch(error){
-        failed++;
-      }
-      var message=doc.createElement('small');
-      message.textContent=home.photoVersion?'โหลดรูปไม่สำเร็จ':'ยังไม่มีรูปบ้าน';
-      cell.appendChild(message);
-    }));
-  }
-  if(printWindow.closed)return;
-  button.disabled=false;
-  status.textContent=failed?'โหลดรูปไม่สำเร็จ '+failed+' หลัง คุณยังสามารถบันทึกรายงานได้':'';
-  if(!failed){
-    printWindow.focus();
-    printWindow.print();
-  }
+
+// ATHITStudio customer-home report: shared screen and print layout.
+var homeReportCss = '@import url("https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap");'+
+'#athitHomeReport.ahr{color-scheme:light;background:#e4ecf7!important;color:#182044!important;border:1px solid #d5e0f1!important;border-radius:22px;padding:24px;margin:20px 0;font:13px/1.55 "Prompt",sans-serif;box-sizing:border-box}#athitHomeReport.ahr *{box-sizing:border-box}#athitHomeReport.ahr h2,#athitHomeReport.ahr h3,#athitHomeReport.ahr strong,#athitHomeReport.ahr b{color:#182044!important}#athitHomeReport.ahr .ahr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}#athitHomeReport.ahr .ahr-brand{font-size:12px;font-weight:600;letter-spacing:.08em;color:#6653ac}#athitHomeReport.ahr h2{font-size:25px!important;line-height:1.4;margin:5px 0 8px!important}#athitHomeReport.ahr .ahr-accent{height:5px;width:200px;border-radius:8px;background:linear-gradient(90deg,#9254e9,#5599ee)}#athitHomeReport.ahr .ahr-date{max-width:38%;text-align:right;font-size:12px}#athitHomeReport.ahr .ahr-date span{display:block;color:#56617f}#athitHomeReport.ahr .ahr-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}#athitHomeReport.ahr .ahr-kpi{background:white!important;border:1px solid #dce5f5!important;border-radius:16px;padding:15px 18px}#athitHomeReport.ahr .ahr-kpi small{display:block;color:#596580!important}#athitHomeReport.ahr .ahr-kpi strong{font-size:27px;display:block;margin-top:3px}#athitHomeReport.ahr .ahr-table-wrap{overflow-x:auto;border-radius:16px;background:white!important;padding:8px 12px}#athitHomeReport.ahr table{width:100%;min-width:850px;border-collapse:collapse;table-layout:fixed;color:#182044!important;background:white!important}#athitHomeReport.ahr th{background:#e0d8fa!important;color:#342563!important;font-size:12px;font-weight:600;text-align:left;padding:12px 9px;border:0!important}#athitHomeReport.ahr th:first-child{width:30%;border-radius:10px 0 0 10px}#athitHomeReport.ahr th:nth-child(2){width:15%}#athitHomeReport.ahr th:nth-child(3){width:20%}#athitHomeReport.ahr th:nth-child(4){width:22%}#athitHomeReport.ahr th:last-child{width:13%;border-radius:0 10px 10px 0}#athitHomeReport.ahr td{padding:14px 9px!important;border:0!important;border-bottom:1px solid #e0e6f0!important;vertical-align:top;overflow-wrap:anywhere;background:white!important;color:#182044!important;font-size:12px;text-align:left!important}#athitHomeReport.ahr tr:last-child td{border-bottom:0!important}#athitHomeReport.ahr .ahr-house{display:flex;align-items:flex-start;gap:10px}#athitHomeReport.ahr .ahr-photo{width:86px;min-width:86px;aspect-ratio:4/3;background:#eef2f8;border-radius:9px;display:grid;place-items:center;overflow:hidden;color:#63718d;font-size:10px;text-align:center}#athitHomeReport.ahr .ahr-photo img{display:block;width:100%;height:100%;object-fit:cover}#athitHomeReport.ahr .ahr-home-name{border:0!important;padding:0!important;background:transparent!important;color:#182044!important;text-align:left;font:600 13px/1.6 "Prompt",sans-serif;cursor:pointer}#athitHomeReport.ahr small{display:block;color:#63708a!important;font-size:10px;line-height:1.6;margin-top:4px}#athitHomeReport.ahr .ahr-track{height:9px;border-radius:10px;background:#dbe6f8;margin:8px 0;overflow:hidden}#athitHomeReport.ahr .ahr-fill{height:100%;background:linear-gradient(90deg,#9451e9,#638ee9);border-radius:10px}#athitHomeReport.ahr .ahr-note{white-space:pre-wrap}#athitHomeReport.ahr .ahr-pill{display:inline-block;padding:4px 7px;border-radius:8px;background:#eee6fc;color:#6541a1;font-size:10px;margin-top:6px}#athitHomeReport.ahr .ahr-post{display:inline-block;background:#deebff;border-radius:8px;padding:5px 7px;font-size:11px}#athitHomeReport.ahr .ahr-foot{display:flex;justify-content:space-between;gap:15px;margin-top:14px;font-size:10px;color:#586583}#athitHomeReport.ahr .ahr-empty{padding:28px;text-align:center;color:#63708a}.ahr-print-controls{display:flex;gap:12px;align-items:center;padding:16px;font:13px "Prompt",sans-serif}.ahr-print-controls button{border:0;border-radius:10px;padding:12px 18px;background:#6850b2;color:white;cursor:pointer}.ahr-print-controls button:disabled{opacity:.55;cursor:wait}.ahr-print-controls [role=status]{color:#52607e}'+
+'@media(max-width:650px){#athitHomeReport.ahr{padding:15px}#athitHomeReport.ahr .ahr-head{display:block}#athitHomeReport.ahr .ahr-date{max-width:100%;text-align:left;margin-top:14px}#athitHomeReport.ahr h2{font-size:21px!important}#athitHomeReport.ahr .ahr-kpis{gap:6px}#athitHomeReport.ahr .ahr-kpi{padding:10px}#athitHomeReport.ahr .ahr-kpi strong{font-size:21px}#athitHomeReport.ahr .ahr-foot{display:block}}'+
+'@page{size:A4 landscape;margin:10mm}@media print{html,body{margin:0!important;padding:0!important;background:white!important;color:#182044!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ahr-print-controls{display:none!important}#athitHomeReport.ahr{margin:0;border:0!important;border-radius:0;padding:5mm;font-size:9pt;box-shadow:none!important}#athitHomeReport.ahr .ahr-head{display:flex;break-inside:avoid}#athitHomeReport.ahr .ahr-date{max-width:40%;text-align:right;margin:0}#athitHomeReport.ahr h2{font-size:20pt!important}#athitHomeReport.ahr .ahr-kpis{display:grid;grid-template-columns:repeat(3,1fr);break-inside:avoid}#athitHomeReport.ahr .ahr-kpi{padding:3mm 4mm}#athitHomeReport.ahr .ahr-kpi strong{font-size:21pt}#athitHomeReport.ahr .ahr-table-wrap{overflow:visible;padding:2mm;border-radius:0}#athitHomeReport.ahr table{min-width:0!important;width:100%}#athitHomeReport.ahr thead{display:table-header-group}#athitHomeReport.ahr tr{break-inside:avoid;page-break-inside:avoid}#athitHomeReport.ahr td{padding:3mm 2mm!important;font-size:8pt}#athitHomeReport.ahr th{font-size:8pt;padding:3mm 2mm}#athitHomeReport.ahr .ahr-photo{width:22mm;min-width:22mm;height:16.5mm}#athitHomeReport.ahr .ahr-home-name{font-size:9pt}#athitHomeReport.ahr small{font-size:7pt}#athitHomeReport.ahr .ahr-foot{display:flex;break-inside:avoid;font-size:7pt}}'+
+'@media screen{#homeReportPreview #athitHomeReport.ahr{color-scheme:dark;background:#101313!important;color:#f1f8fa!important;border-color:#232829!important}#homeReportPreview #athitHomeReport.ahr h2,#homeReportPreview #athitHomeReport.ahr h3,#homeReportPreview #athitHomeReport.ahr strong,#homeReportPreview #athitHomeReport.ahr b{color:#f1f8fa!important}#homeReportPreview #athitHomeReport.ahr .ahr-brand{color:#00c4ff}#homeReportPreview #athitHomeReport.ahr .ahr-accent{background:linear-gradient(90deg,#00c4ff,#5fdcff)}#homeReportPreview #athitHomeReport.ahr .ahr-date span{color:#b9c6c9}#homeReportPreview #athitHomeReport.ahr .ahr-kpi{background:#171b1c!important;border-color:#232829!important}#homeReportPreview #athitHomeReport.ahr .ahr-kpi small{color:#b9c6c9!important}#homeReportPreview #athitHomeReport.ahr .ahr-table-wrap,#homeReportPreview #athitHomeReport.ahr table{background:#171b1c!important;color:#f1f8fa!important}#homeReportPreview #athitHomeReport.ahr .ahr-table-wrap{border:1px solid #232829}#homeReportPreview #athitHomeReport.ahr th{background:rgba(0,196,255,.12)!important;color:#5fdcff!important}#homeReportPreview #athitHomeReport.ahr td{background:#171b1c!important;color:#f1f8fa!important;border-bottom-color:#232829!important}#homeReportPreview #athitHomeReport.ahr .ahr-photo{background:#1f2425;color:#6a797c}#homeReportPreview #athitHomeReport.ahr .ahr-home-name{color:#f1f8fa!important}#homeReportPreview #athitHomeReport.ahr .ahr-home-name:hover{color:#5fdcff!important}#homeReportPreview #athitHomeReport.ahr small{color:#8b9a9d!important}#homeReportPreview #athitHomeReport.ahr .ahr-track{background:#232829}#homeReportPreview #athitHomeReport.ahr .ahr-fill{background:linear-gradient(90deg,#00c4ff,#5fdcff)}#homeReportPreview #athitHomeReport.ahr .ahr-pill{background:rgba(0,196,255,.12);color:#5fdcff;border:1px solid rgba(0,196,255,.3)}#homeReportPreview #athitHomeReport.ahr .ahr-post{background:#1f2425;color:#f1f8fa;border:1px solid #343b3c}#homeReportPreview #athitHomeReport.ahr .ahr-foot,#homeReportPreview #athitHomeReport.ahr .ahr-empty{color:#8b9a9d}}';
+var homeReportStyle=document.createElement('style');homeReportStyle.id='athit-home-report-style';homeReportStyle.textContent=homeReportCss;document.head.appendChild(homeReportStyle);
+var homeReportPreview=document.createElement('section');homeReportPreview.id='homeReportPreview';homeReportPreview.setAttribute('aria-label','รายงานอัปเดตบ้านลูกค้า');panel.querySelector('#homeGrid').insertAdjacentElement('beforebegin',homeReportPreview);
+var homeReportSignature='';
+function homeReportFilters(){return ['Province','District','Subdistrict'].map(function(level){var s=document.getElementById('homeFilter'+level);return s&&s.options[s.selectedIndex]?s.options[s.selectedIndex].textContent:'';}).filter(Boolean).join(' · ');}
+function homeReportMarkup(list){
+ var valid=list.filter(hasProgress),ids=new Set(list.map(function(h){return h.id})),pending=(window.rows||[]).filter(function(x){return ids.has(x.customerHomeId)&&!x.published}).length;
+ var reportRows=list.map(function(h){
+  var info=activityForHome(h.id),latest=info.saved[0]||info.scheduled[0],progress=hasProgress(h)?Math.max(0,Math.min(100,Number(h.progress))):0;
+  return '<tr><td><div class="ahr-house"><div class="ahr-photo" data-report-home="'+e(h.id)+'" data-report-version="'+e(h.photoVersion||'')+'">'+(h.photoVersion?'กำลังโหลดรูป…':'ยังไม่มีรูปบ้าน')+'</div><div><button type="button" class="ahr-home-name" data-home-id="'+e(h.id)+'">'+e(h.name)+'</button><small>'+e([h.province,h.district,h.subdistrict].filter(Boolean).join(' › ')||'ยังไม่ระบุพื้นที่')+'</small></div></div></td><td><strong>'+e(progressText(h))+'</strong><div class="ahr-track"><div class="ahr-fill" style="width:'+progress+'%"></div></div><small>'+e(updatedText(h))+'</small></td><td><div class="ahr-note">'+e(h.progressNote||'ยังไม่มีหมายเหตุสถานะงาน / QC')+'</div></td><td>'+(latest?'<strong>'+e(latest.title||'ยังไม่มีชื่อคอนเทนต์')+'</strong>'+(latest.format?'<span class="ahr-pill">'+e(latest.format)+'</span>':'')+'<small>'+(info.saved[0]?'บันทึกล่าสุด '+e(activityDate(latest.customerHomeContentUpdatedAt)):'รายการเดิมยังไม่มีเวลาบันทึก')+'</small>':'<small>ยังไม่มีคอนเทนต์</small>')+'</td><td><span class="ahr-post">'+e(latest?activityPostDate(latest.date):'ยังไม่กำหนด')+'</span>'+(latest?'<small>'+e(latest.published?'เผยแพร่แล้ว':'ยังไม่เผยแพร่')+'</small>':'')+'</td></tr>';
+ }).join('');
+ return '<article id="athitHomeReport" class="ahr"><header class="ahr-head"><div><div class="ahr-brand">ATHITStudio · CONTENT & CONSTRUCTION</div><h2>รายงานอัปเดตบ้านลูกค้า</h2><div class="ahr-accent"></div></div><div class="ahr-date"><b>'+e(activityDate(Date.now()))+'</b><span>'+e(homeReportFilters())+'</span></div></header><div class="ahr-kpis"><div class="ahr-kpi"><small>บ้านทั้งหมดในพื้นที่ที่เลือก</small><strong>'+list.length+' หลัง</strong></div><div class="ahr-kpi"><small>บ้านที่กรอกความคืบหน้าแล้ว</small><strong>'+valid.length+' หลัง</strong></div><div class="ahr-kpi"><small>คอนเทนต์ที่ยังไม่เผยแพร่</small><strong>'+pending+' รายการ</strong></div></div>'+(list.length?'<div class="ahr-table-wrap"><table><thead><tr><th scope="col">บ้านและพื้นที่</th><th scope="col">ความคืบหน้า</th><th scope="col">สถานะงาน / QC</th><th scope="col">คอนเทนต์ล่าสุด</th><th scope="col">กำหนดโพสต์</th></tr></thead><tbody>'+reportRows+'</tbody></table></div>':'<div class="ahr-empty">ไม่มีบ้านในพื้นที่ที่เลือก</div>')+'<footer class="ahr-foot"><span>ความคืบหน้าล่าสุดและคอนเทนต์จากทุกปีและเดือน · ตามตัวกรองพื้นที่</span><span>ATHITStudio · รายงานอัปเดตบ้านลูกค้า</span></footer></article>';
 }
+async function hydrateHomeReport(root,doc){
+ var cells=Array.from(root.querySelectorAll('[data-report-home]')),failed=0;
+ for(var start=0;start<cells.length;start+=6){await Promise.all(cells.slice(start,start+6).map(async function(cell){
+  if(!cell.dataset.reportVersion)return;
+  try{var src=await getHomePhoto(cell.dataset.reportHome,cell.dataset.reportVersion);if(!src)throw Error('รูปไม่พร้อมใช้งาน');var image=doc.createElement('img');image.alt='รูปบ้าน';image.src=src;await image.decode();cell.replaceChildren(image);}catch(error){failed++;cell.textContent='โหลดรูปไม่สำเร็จ';}
+ }));}return failed;
+}
+function renderHomeReport(){
+ var list=scopedHomes().slice().sort(compareHomeLocation),signature=JSON.stringify([list,window.rows||[],homeReportFilters()]);
+ if(signature===homeReportSignature)return;homeReportSignature=signature;
+ homeReportPreview.innerHTML=homeReportMarkup(list);hydrateHomeReport(homeReportPreview,document);
+}
+var homeReportBaseRender=render;render=function(){homeReportBaseRender();renderHomeReport();};
+async function printHomeReport(){
+ var list=scopedHomes().slice().sort(compareHomeLocation);if(!list.length){window.notice('ไม่มีบ้านในพื้นที่ที่เลือก');return;}
+ var w=window.open('','_blank');if(!w){window.notice('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาตป๊อปอัป');return;}
+ var doc=w.document;doc.documentElement.lang='th';doc.title='ATHITStudio — รายงานอัปเดตบ้านลูกค้า';
+ var meta=doc.createElement('meta');meta.name='viewport';meta.content='width=device-width,initial-scale=1';doc.head.appendChild(meta);
+ var style=doc.createElement('style');style.textContent=homeReportCss+'body{margin:0;background:#e4ecf7;font-family:"Prompt",sans-serif}.ahr{max-width:1400px;margin:0 auto 24px}';doc.head.appendChild(style);
+ doc.body.innerHTML='<div class="ahr-print-controls"><button type="button" disabled>พิมพ์ / บันทึกเป็น PDF</button><span role="status">กำลังเตรียมรูปบ้านและแบบอักษร…</span></div>'+homeReportMarkup(list);
+ var button=doc.querySelector('.ahr-print-controls button'),status=doc.querySelector('[role=status]');button.onclick=function(){w.focus();w.print();};
+ var failed=await hydrateHomeReport(doc.body,doc);if(w.closed)return;
+ try{if(doc.fonts)await doc.fonts.ready;}catch(error){}
+ if(w.closed)return;button.disabled=false;status.textContent=(failed?'โหลดรูปไม่ได้ '+failed+' หลัง · ':'')+'A4 แนวนอน · เลือกบันทึกเป็น PDF หรือเครื่องพิมพ์';
+ if(!failed){w.focus();w.print();}
+}
+
 var homeReportButton=document.createElement('button');
 homeReportButton.type='button';
 homeReportButton.id='homeReportPdf';
-homeReportButton.textContent='PDF รายงานอัปเดตบ้านลูกค้า';
+homeReportButton.textContent='พิมพ์ / PDF รายงานบ้านลูกค้า';
 homeReportButton.onclick=printHomeReport;
 panel.querySelector('.home-top').appendChild(homeReportButton);
+var homeReportView=document.createElement('button');homeReportView.type='button';homeReportView.textContent='ดูรายงานบ้านลูกค้า';homeReportView.onclick=function(){renderHomeReport();homeReportPreview.scrollIntoView({behavior:'smooth',block:'start'});};homeReportButton.insertAdjacentElement('beforebegin',homeReportView);
+
 
 var activityNotice=document.createElement('section');activityNotice.id='homeContentUpdateNotice';activityNotice.className='home-content-update-notice';activityNotice.setAttribute('role','status');activityNotice.setAttribute('aria-live','polite');dialog.querySelector('#homeDialogStats').insertAdjacentElement('afterend',activityNotice);
 function renderActivityNotice(){var info=activityForHome(activeHome),latest=info.saved[0],markup='<h3>อัปเดตคอนเทนต์ล่าสุดของบ้านนี้</h3>';if(latest){markup+='<div class="home-update-when">'+e(activityDate(latest.customerHomeContentUpdatedAt))+'</div><strong>'+e(latest.title)+'</strong><p>วันโพสต์: '+e(activityPostDate(latest.date))+' · '+e(latest.format||'ยังไม่ระบุรูปแบบ')+'</p><small>วันที่ด้านบนคือเวลาบันทึกหรือแก้ไขข้อมูลในเว็บแอป · รวมทุกรอบปีและเดือน</small>';}else if(info.items.length){markup+='<p>รายการเดิมยังไม่มีประวัติเวลาบันทึก ระบบจะเริ่มเก็บเมื่อบันทึกหรือแก้ไขคอนเทนต์ครั้งถัดไป</p>';if(info.scheduled[0])markup+='<strong>รายการที่มีวันโพสต์ล่าสุด: '+e(info.scheduled[0].title)+'</strong><p>วันโพสต์: '+e(activityPostDate(info.scheduled[0].date))+'</p>';}else markup+='<p>ยังไม่มีคอนเทนต์ที่เลือกผูกกับบ้านนี้</p>';if(activityNotice.innerHTML!==markup)activityNotice.innerHTML=markup;}
