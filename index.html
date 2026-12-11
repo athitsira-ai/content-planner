@@ -4216,7 +4216,7 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
 :root:not(#_) body{background:#050f18!important}
 html.athit-today-on main.shell>:not(#athitToday){display:none!important}
 #athitToday{display:none;color:var(--m-text);margin:4px 0 40px}
-html.athit-today-on #athitToday{display:block}
+html.athit-today-on #athitToday{display:block!important}
 #athitToday h1{font-size:clamp(22px,2.4vw,30px);font-weight:600;margin:0 0 4px;color:var(--m-text)}
 #athitToday .at-sub{color:var(--m-text-2);margin:0 0 20px}
 #athitToday .at-grid{display:grid;gap:14px}
@@ -4236,6 +4236,8 @@ html.athit-today-on #athitToday{display:block}
 #athitToday .at-time{min-width:52px;color:var(--m-accent);font-weight:500}
 #athitToday .at-pill{font-size:11px;padding:3px 8px;border-radius:7px;background:var(--m-surface-3);color:var(--m-text-2);white-space:nowrap}
 #athitToday .at-pill.o{background:rgba(230,126,34,.18);color:var(--m-accent-2)}#athitToday .at-pill.g{background:rgba(79,209,161,.14);color:#4fd1a1}
+#athitToday .at-over{border-color:rgba(230,126,34,.55);background:linear-gradient(135deg,rgba(230,126,34,.10),var(--m-surface) 60%)}
+#athitToday .at-over h3 .at-pill{margin-left:4px}
 #athitToday .at-empty{color:var(--m-muted);padding:10px 0}
 #athitToday .at-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #athitToday .at-quick button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--m-line);background:var(--m-surface-2);color:var(--m-text);border-radius:12px;padding:12px;font:inherit;cursor:pointer}
@@ -4261,6 +4263,9 @@ main.shell:has(>.cols[data-planner-tab=homes])>.hero,main.shell:has(>.cols[data-
 <script id="athit-ia2-script">
 (function(){
   'use strict';
+  // ปิดป๊อปอัปเริ่มต้น "ATHITSTUDIO · TODAY" (นาฬิกา + กำหนดโพสต์) — ย้ายรายการเลยกำหนดไปไว้ในหน้า "วันนี้" แล้ว
+  // โค้ดเดิมยังอยู่ครบ ถ้าต้องการเปิดคืน ให้ลบบล็อกนี้
+  (function blockDue(){var d=document.getElementById('plannerDueDialog');if(!d){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',blockDue);return;}d.showModal=function(){};d.show=function(){};if(d.open)d.close();})();
   var TH_DAY=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],TH_M=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'],TH_MS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -4277,12 +4282,14 @@ main.shell:has(>.cols[data-planner-tab=homes])>.hero,main.shell:has(>.cols[data-
     var R=rows(),hr=now.getHours();
     var todayL=R.filter(function(x){return x.date===today;}).sort(function(a,b){return String(a.time||'').localeCompare(String(b.time||''));});
     var soon=R.filter(function(x){return x.date>today&&x.date<=wk&&!isPub(x);}).sort(function(a,b){return (a.date+(a.time||'')).localeCompare(b.date+(b.time||''));}).slice(0,6);
+    var overdue=R.filter(function(x){return x.date&&x.date<today&&!isPub(x);}).sort(function(a,b){return (a.date+(a.time||'')).localeCompare(b.date+(b.time||''));});
     var monthN=R.filter(function(x){return String(x.date||'').slice(0,7)===mon;}).length,pend=R.filter(function(x){return x.date&&x.date>=today&&!isPub(x);}).length,noDate=R.filter(function(x){return !x.date;}).length,pubM=R.filter(function(x){return String(x.date||'').slice(0,7)===mon&&isPub(x);}).length;
     var greet=hr<12?'สวัสดีตอนเช้า':hr<17?'สวัสดีตอนบ่าย':'สวัสดีตอนเย็น';
     function li(x,showDate){return'<div class="at-li" data-row="'+R.indexOf(x)+'"><span class="at-time">'+esc(showDate?shortDate(x.date):(x.time||'—'))+'</span><div class="at-t"><div>'+esc(x.title)+'</div><small>'+esc([x.format,x.platform,showDate&&x.time].filter(Boolean).join(' · '))+'</small></div>'+pill(x)+'</div>';}
     root.innerHTML='<h1>'+greet+'</h1><p class="at-sub">'+TH_DAY[now.getDay()]+' '+now.getDate()+' '+TH_M[now.getMonth()]+' '+(now.getFullYear()+543)+' · วันนี้มี '+todayL.length+' คอนเทนต์</p>'+
       '<div class="at-grid at-k4"><div class="at-card at-kpi"><small>คอนเทนต์เดือนนี้</small><b>'+monthN+'</b></div><div class="at-card at-kpi"><small>เผยแพร่แล้วเดือนนี้</small><b>'+pubM+'</b></div><div class="at-card at-kpi hot"><small>รอเผยแพร่</small><b>'+pend+'</b></div><div class="at-card at-kpi"><small>ยังไม่ระบุวันที่</small><b>'+noDate+'</b></div></div>'+
       '<div class="at-grid at-2"><div class="at-grid">'+
+        (overdue.length?'<div class="at-card at-over"><h3>⚠️ เลยกำหนด <span class="at-pill o">'+overdue.length+' รายการ</span><button class="at-btn" data-go="records">ดูทั้งหมด</button></h3>'+overdue.slice(0,6).map(function(x){var i=R.indexOf(x);return'<div class="at-li" data-row="'+i+'"><span class="at-time">'+esc(shortDate(x.date))+'</span><div class="at-t"><div>'+esc(x.title)+'</div><small>'+esc([x.platform,x.time,x.status||'รอทำ'].filter(Boolean).join(' · '))+'</small></div><button class="at-btn" data-edit="'+i+'">แก้ไขกำหนดโพสต์</button></div>';}).join('')+(overdue.length>6?'<div class="at-empty">และอีก '+(overdue.length-6)+' รายการ</div>':'')+'</div>':'')+
         '<div class="at-card"><h3>📌 ต้องโพสต์วันนี้<button class="at-btn" data-go="records">ดูทั้งหมด</button></h3>'+(todayL.length?todayL.map(function(x){return li(x,false);}).join(''):'<div class="at-empty">วันนี้ยังไม่มีคอนเทนต์ที่ต้องโพสต์</div>')+'</div>'+
         '<div class="at-card"><h3>⏰ ใกล้ถึงกำหนด 7 วัน<button class="at-btn" data-go="calendar">เปิดปฏิทิน</button></h3>'+(soon.length?soon.map(function(x){return li(x,true);}).join(''):'<div class="at-empty">ไม่มีคอนเทนต์ค้างใน 7 วันข้างหน้า</div>')+'</div>'+
       '</div><div class="at-grid">'+
@@ -4293,6 +4300,7 @@ main.shell:has(>.cols[data-planner-tab=homes])>.hero,main.shell:has(>.cols[data-
         '<div class="at-card"><h3>🗓️ พรุ่งนี้ ('+TH_DAY[tm.getDay()]+')</h3>'+(function(){var t=R.filter(function(x){return x.date===tmr;});return t.length?t.map(function(x){return li(x,false);}).join(''):'<div class="at-empty">พรุ่งนี้ยังว่าง · เปิด “ผลเพจรายเดือน” เพื่อดูเวลาโพสต์ที่เหมาะที่สุด</div>';})()+'</div>'+
       '</div></div>';
     root.querySelectorAll('[data-row]').forEach(function(e){e.onclick=function(){var x=R[+e.dataset.row];if(x)openRow(x);};});
+    root.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(ev){ev.stopPropagation();var x=R[+b.dataset.edit];if(!x)return;if(typeof window.athitEditContentRecord==='function'){window.athitGoPlannerTab('records');setTimeout(function(){window.athitEditContentRecord(x);},120);}else openRow(x);};});
     root.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go);};});
   }
   function clickId(id){document.documentElement.classList.remove('athit-today-on');var b=document.getElementById(id);if(b)b.click();window.scrollTo({top:0,behavior:'smooth'});}
