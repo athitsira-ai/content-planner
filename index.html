@@ -4541,6 +4541,22 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
 html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #ogPageTitle i{background:none!important;color:rgba(23,35,58,.72)!important;-webkit-text-fill-color:rgba(23,35,58,.72)}
 @media print{#ogPageTitle{display:none!important}}
 @media (prefers-reduced-motion:reduce){#ogPageTitle{transition:none}}
+
+/* ===== athit-balance: หัวหน้าแต่ละหน้าใต้ชื่อใหญ่ ให้ระยะเท่ากันและไม่เป็นกล่อง ===== */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.shell :is(.hero,.planner-hero-balanced,.cal-head,.ib-hero,.dash-head,.clip-hero,.social-hero){padding-top:12px!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.shell > .hero{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:12px 0 28px!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:end!important;gap:18px 32px!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.shell > .hero::before,:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.shell > .hero::after{display:none!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.shell > .hero .eyebrow{font-size:12px!important;letter-spacing:.14em!important;margin-bottom:14px!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.shell > .hero .planner-period-controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.shell > .hero .planner-period-note{margin-top:10px}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.shell > .hero #weeklyPlannerActions{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;align-items:center!important;gap:10px!important;max-width:560px;margin:0!important}
+@media (max-width:900px){:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.shell > .hero{grid-template-columns:minmax(0,1fr)!important;align-items:start!important}:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.shell > .hero #weeklyPlannerActions{justify-content:flex-start!important;max-width:none}}
+
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #athitCtl{max-width:100%;min-width:0}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #athitCtl .ctl-col{min-width:0;overflow:hidden}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #athitCtl .ctl-head{flex-wrap:wrap;row-gap:2px;min-width:0}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #athitCtl .ctl-head > *{min-width:0;overflow-wrap:anywhere}
+@media (max-width:900px){:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.shell > .hero #weeklyPlannerActions{display:grid!important;grid-template-columns:1fr 1fr!important;width:100%}:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.shell > .hero #weeklyPlannerActions > button{width:100%!important;min-height:40px;padding:8px 12px!important;font-size:13px!important}:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.shell > .hero #weeklyPlannerActions > button:last-child:nth-child(odd),:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.shell > .hero #weeklyPlannerActions > #fbLayoutToolBtn{grid-column:1/-1}}
 @media print{html::before,html::after{display:none!important}html:root:not(#_){background:#fff!important}}
 @media print{:root:not(#_):not(#_) body{background:#fff!important}}
 </style>
