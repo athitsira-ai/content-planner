@@ -1212,6 +1212,30 @@ var form=document.getElementById('form');form.addEventListener('submit',function
 #weeklyPlannerDialog .mp-ag-toggle input{width:auto;min-height:0;margin:0}
 :root:not(#_) body .mp-sheet,:root:not(#_) body .mp-sheet *{font-family:Prompt,system-ui,sans-serif!important} /* ฟอนต์เดียวกับไฟล์ PDF เพื่อให้แบ่งหน้าตรงกัน */
 @media(max-width:720px){#weeklyPlannerActions{flex-direction:column;align-items:stretch}#weeklyPlannerDialog{padding:12px}}
+
+/* แบบ A: ปฏิทิน (เลขกำกับ) + รายการเต็มด้านขวา */
+.mp-a-body{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:12px}
+.mp-a-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(var(--mp-weeks,5),minmax(0,1fr));gap:3px;min-height:0}
+.mp-a-cal .mp-day{min-height:0;overflow:hidden;padding:3px 3px 4px}
+.mp-a-cal .mp-num{font-size:10px;padding:0 2px 1px}
+.mp-a .mp-chip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;margin-top:2px;padding:1px 3px 1px 7px;font-size:8.6px;line-height:1.3}
+.mp-a .mp-chip::before{left:1.5px;top:2px;bottom:2px;width:2.5px}
+.mp-a .mp-chip .mp-meta,.mp-a .mp-chip .mp-part{display:none}
+.mp-a .mp-chip time{margin-right:3px}
+.mp-a .mp-card[data-m]:not([data-work]){padding-right:3px}
+.mp-no{display:inline-block;min-width:13px;height:13px;padding:0 3px;margin-right:3px;border-radius:7px;background:var(--c);color:#fff;font:600 7.5px/13px Prompt,system-ui,sans-serif;text-align:center;font-style:normal;vertical-align:1px}
+.mp-chip.mp-w .mp-no{background:#fff;color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.mp-a .mp-more{margin-top:2px;padding:0 5px;font-size:8.4px}
+.mp-a-list{min-height:0;overflow:hidden;columns:2;column-gap:12px;column-rule:.6px solid #e3e6e8;column-fill:auto;border-radius:7px;box-shadow:0 0 0 .8px #dfe3e5;padding:6px 8px}
+.mp-a-list.mp-a-list3{flex:1 1 0;columns:3}
+.mp-a-lh{column-span:all;margin:0 0 4px;font-size:9.5px;font-weight:600;color:#55554f;letter-spacing:.02em}
+.mp-a-sub{margin:4px 0 2px;font-size:8.6px;font-weight:600;color:#b4500f;break-after:avoid}
+.mp-a-li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px;align-items:start;padding:2.4px 0;border-bottom:.6px dashed #e3e6e8;break-inside:avoid}
+.mp-a-li .mp-no{margin:1px 0 0}
+.mp-a-li b{display:block;font-size:9.2px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-a-li b .mp-ag-chk b{display:inline-block;width:9px;height:9px;line-height:9px;font-size:7px;margin-right:4px;vertical-align:0}
+.mp-a-li small{display:block;font-size:8.1px;line-height:1.3;color:#6b7174;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-a-li.mp-a-done b{color:#7a7a75}
 </style>
 <script>
 (function () {
@@ -1280,7 +1304,7 @@ var form=document.getElementById('form');form.addEventListener('submit',function
   dialog.id = 'weeklyPlannerDialog';
   dialog.setAttribute('aria-labelledby', 'weeklyTitle');
   dialog.innerHTML = '<div class="weekly-toolbar"><h2 id="weeklyTitle">ตารางคอนเทนต์รายเดือน</h2><button type="button" data-week="print">บันทึกเป็น PDF</button><button type="button" data-week="close">ปิด ✕</button></div>' +
-    '<div class="weekly-toolbar"><button type="button" data-week="prev">‹ เดือนก่อน</button><button type="button" data-week="today">เดือนนี้</button><button type="button" data-week="next">เดือนถัดไป ›</button><label for="weeklyAnchor">เลือกเดือน</label><input type="month" id="weeklyAnchor"><label class="mp-ag-toggle"><input type="checkbox" id="weeklyAgenda" checked> แนบหน้าตารางเวลา</label></div>' +
+    '<div class="weekly-toolbar"><button type="button" data-week="prev">‹ เดือนก่อน</button><button type="button" data-week="today">เดือนนี้</button><button type="button" data-week="next">เดือนถัดไป ›</button><label for="weeklyAnchor">เลือกเดือน</label><input type="month" id="weeklyAnchor"><label class="mp-ag-toggle">รูปแบบ <select id="weeklyLayout"><option value="a">ปฏิทิน + รายการเลขกำกับ</option><option value="cal">ปฏิทินอย่างเดียว (แบบเดิม)</option></select></label><label class="mp-ag-toggle"><input type="checkbox" id="weeklyAgenda" checked> แนบหน้าตารางเวลา</label></div>' +
     '<section class="weekly-report" aria-live="polite"><div class="mp-pages"></div></section>';
   document.body.appendChild(dialog);
   var report = dialog.querySelector('.weekly-report');
@@ -1297,6 +1321,11 @@ var form=document.getElementById('form');form.addEventListener('submit',function
   var agendaBox = dialog.querySelector('#weeklyAgenda');
   try { if (localStorage.getItem('athitMpAgenda') === '0') agendaBox.checked = false; } catch (_) {}
   agendaBox.onchange = function () { try { localStorage.setItem('athitMpAgenda', agendaBox.checked ? '1' : '0'); } catch (_) {} render(); };
+  var layoutSel = dialog.querySelector('#weeklyLayout');
+  try { var savedLayout = localStorage.getItem('athitMpLayout'); if (savedLayout === 'a' || savedLayout === 'cal') layoutSel.value = savedLayout; } catch (_) {}
+  function syncLayout() { var a = layoutSel.value === 'a'; agendaBox.disabled = a; agendaBox.parentNode.style.opacity = a ? '.45' : ''; agendaBox.parentNode.title = a ? 'แบบนี้มีรายการครบทุกชิ้นอยู่ด้านขวาแล้ว' : ''; }
+  layoutSel.onchange = function () { try { localStorage.setItem('athitMpLayout', layoutSel.value); } catch (_) {} syncLayout(); render(); };
+  syncLayout();
   var tasksAsked = false;
   function ensureTasks() {
     if (tasksAsked || (window.calTasks && window.calTasks.length) || typeof window.athitReadRpc !== 'function') return;
@@ -1431,6 +1460,7 @@ var form=document.getElementById('form');form.addEventListener('submit',function
     var measure = node('div');
     measure.style.cssText = 'position:fixed;left:-20000px;top:0;visibility:hidden';
     document.body.appendChild(measure);
+    if (layoutSel.value === 'a') return finish(buildA(data, todayKey, measure));
     var sheets = [], sheet = newSheet();
     measure.appendChild(sheet);
     function fits(s) {
@@ -1482,6 +1512,8 @@ var form=document.getElementById('form');form.addEventListener('submit',function
     }
     sheets.push(sheet);
     if (agendaBox.checked) agendaSheets(data, todayKey, measure, fits).forEach(function (s) { sheets.push(s); });
+    return finish(sheets);
+    function finish(sheets) {
     var printed = new Date().toLocaleString('th-TH', {timeZone:'Asia/Bangkok'});
     sheets.forEach(function (s, index) {
       s.replaceChild(sheetHead(index + 1, sheets.length), s.firstChild);
@@ -1499,6 +1531,86 @@ var form=document.getElementById('form');form.addEventListener('submit',function
     });
     measure.remove();
     return sheets;
+    }
+  }
+  // แบบ A: ปฏิทินแสดงเลขกำกับ + เวลา + หัวข้อสั้น / ด้านขวาเป็นรายการเต็มทุกชิ้นที่ใช้เลขเดียวกัน (ไม่มีรายการถูกซ่อน)
+  function dShort(k) { return Number(k.slice(8, 10)) + ' ' + shortMonth.format(new Date(k + 'T00:00:00Z')); }
+  function tempFoot() { var f = node('div', 'mp-foot mp-tmp'); f.append(node('span', null, '·'), node('span', null, '·')); return f; }
+  function listRow(x, n) {
+    var e = x.e, t = e.task, it = e.item, row = node('div', 'mp-a-li');
+    var done = t ? taskDone(t) : !!(it.published || it.checked || e.status === 'posted');
+    var no = node('i', 'mp-no', String(n));
+    no.style.setProperty('--c', t ? TASK[1] : statuses[e.status][1]);
+    var title = node('b'), chk = node('span', 'mp-ag-chk');
+    chk.appendChild(node('b', null, done ? '✓' : ''));
+    title.append(chk, document.createTextNode((t ? t.title : it.title) || ''));
+    var work = t || e.work ? '' : (readNotes(it.notes) || {}).date || '';
+    var det = t ? [x.k ? dShort(x.k) + (taskRange(t) ? ' ' + taskRange(t) : '') : '', TASK[0], t.taskType, e.part, t.status]
+                : [x.k && !e.work ? dShort(x.k) + (e.time ? ' ' + e.time : '') : '', e.work ? 'วันทำ ' + dShort(x.k) + ' · โพสต์ ' + (it.date ? dShort(it.date) : 'ยังไม่ระบุ') : '', it.customerHome ? '🏠 ' + it.customerHome : '', it.platform, it.format, work && work !== x.k ? 'ทำ ' + dShort(work) : ''];
+    var main = node('div');
+    main.append(title, node('small', null, det.map(function (v) { return String(v || '').trim(); }).filter(Boolean).join(' · ') || statuses[e.status] && statuses[e.status][0] || ''));
+    row.append(no, main);
+    if (done) row.classList.add('mp-a-done');
+    return row;
+  }
+  function buildA(data, todayKey, measure) {
+    // เลขลำดับ: เรียงตามวันและเวลาโพสต์ (คิวงานใช้วันแรก) แล้วต่อด้วยรายการที่ยังไม่ระบุวันโพสต์
+    var items = [], num = new Map();
+    Array.from(data.entries.keys()).sort().forEach(function (k) {
+      data.entries.get(k).forEach(function (e) {
+        var id = e.task || e.item;
+        if (num.has(id)) return;
+        if (e.work && e.item.date && data.entries.has(e.item.date)) return; // จะได้เลขที่วันโพสต์
+        items.push({ k:k, e:e }); num.set(id, items.length);
+      });
+    });
+    var firstUns = items.length;
+    data.unscheduled.forEach(function (e) { if (!num.has(e.item)) { items.push({ k:'', e:e }); num.set(e.item, items.length); } });
+    var sheet = node('div', 'mp-sheet mp-a'), body = node('div', 'mp-a-body'), cal = node('div', 'mp-a-cal'), list = node('div', 'mp-a-list');
+    sheet.append(sheetHead(0, 0), legend(), body, tempFoot());
+    body.append(cal, list);
+    cal.style.setProperty('--mp-weeks', String(data.weeks.length));
+    dayNames.forEach(function (d) { cal.appendChild(node('div', 'mp-dow', d)); });
+    measure.appendChild(sheet);
+    data.weeks.forEach(function (week) {
+      week.forEach(function (date) {
+        var k = key(date), inMonth = k.slice(0, 7) === data.month;
+        var day = node('div', 'mp-day' + (inMonth ? '' : ' mp-out') + (k === todayKey ? ' mp-today' : ''));
+        day.dataset.day = k;
+        day.appendChild(node('span', 'mp-num', String(date.getUTCDate())));
+        (data.entries.get(k) || []).forEach(function (e) {
+          var c = card(e), n = num.get(e.task || e.item);
+          c.classList.add('mp-chip');
+          c.insertBefore(node('i', 'mp-no', n ? String(n) : '·'), c.firstChild);
+          day.appendChild(c);
+        });
+        cal.appendChild(day);
+      });
+    });
+    // วันที่แน่นเกินช่อง: ซ่อนชิปท้าย แล้วบอกจำนวน (ทุกชิ้นยังอยู่ในรายการด้านขวา)
+    Array.prototype.forEach.call(cal.querySelectorAll('.mp-day'), function (day) {
+      if (day.scrollHeight <= day.clientHeight + 1) return;
+      var chips = Array.prototype.slice.call(day.querySelectorAll('.mp-chip')), more = node('div', 'mp-more'), hid = 0;
+      day.appendChild(more);
+      while (chips.length && day.scrollHeight > day.clientHeight + 1) { chips.pop().remove(); hid++; more.textContent = '+ อีก ' + hid + ' · ดูรายการ'; }
+    });
+    var pages = [sheet], target = list;
+    function over(box, el) { var b = box.getBoundingClientRect(), r = el.getBoundingClientRect(); return r.right > b.right + 1 || r.bottom > b.bottom + 1; }
+    function nextPage() {
+      var s = node('div', 'mp-sheet mp-a mp-a-cont'), l = node('div', 'mp-a-list mp-a-list3');
+      l.appendChild(node('h3', 'mp-a-lh', 'รายการ (ต่อ)'));
+      s.append(sheetHead(0, 0), l, tempFoot());
+      measure.appendChild(s); pages.push(s); target = l;
+    }
+    function put(el) { target.appendChild(el); if (over(target, el) && target.children.length > 1) { el.remove(); nextPage(); target.appendChild(el); } }
+    list.appendChild(node('h3', 'mp-a-lh', 'รายการทั้งหมด · ' + items.length + ' รายการ · เลขตรงกับในปฏิทิน'));
+    if (!items.length) list.appendChild(node('div', 'mp-ag-empty', 'เดือนนี้ยังไม่มีรายการ'));
+    items.forEach(function (x, i) {
+      if (i === firstUns) put(node('div', 'mp-a-sub', 'ยังไม่ระบุวันโพสต์'));
+      put(listRow(x, i + 1));
+    });
+    pages.forEach(function (s) { var f = s.querySelector('.mp-tmp'); if (f) f.remove(); });
+    return pages;
   }
   // หน้า "ตารางเวลา": ทุกรายการของเดือนเรียงตามวันและเวลา พร้อมช่องติ๊กสำหรับพิมพ์
   var agDay = new Intl.DateTimeFormat('th-TH', { weekday:'short', day:'numeric', month:'short', timeZone:'UTC' });
