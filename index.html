@@ -1184,6 +1184,12 @@ var form=document.getElementById('form');form.addEventListener('submit',function
 .mp-uns-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 5px}
 .mp-foot{display:flex;justify-content:space-between;color:#a3a39c;font-size:9px;margin-top:6px}
 .mp-card .mp-part{color:#8a8a84;font-size:.88em;margin-left:3px}
+/* จอ = PDF: ใช้กติกากล่องและระยะเดียวกันทั้งตอนวัด ตอนแสดง และหน้าต่างพิมพ์ */
+.mp-sheet,.mp-sheet *{box-sizing:border-box}
+.mp-card[data-m]:not([data-work]){padding-right:12px}
+.mp-ag-chk b{vertical-align:middle}
+.mp-card .mp-meta{display:block;font-size:.84em;line-height:1.25;color:#6b7174;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-more{margin-top:3px;padding:1px 6px;border-radius:4px;background:#eef4ff;color:#1f5fc4;font-size:9.5px;font-weight:600}
 :root:not(#_) body .mp-sheet .mp-card.mp-t{background:#fff!important;box-shadow:inset 0 0 0 .9px color-mix(in srgb,var(--c) 62%,#fff)!important}
 :root:not(#_) body .mp-sheet .mp-card.mp-t.mp-done{color:#7a7a75!important;text-decoration:line-through;text-decoration-color:#b5b5b0}
 .mp-ag-title{display:flex;align-items:baseline;gap:10px;margin:0 0 6px}.mp-ag-title b{font-size:14px;font-weight:600;color:#1f2425}.mp-ag-title span{color:#888780;font-size:10px}
@@ -1338,6 +1344,10 @@ var form=document.getElementById('form');form.addEventListener('submit',function
     c.title = statuses[entry.status][0] + (entry.work ? ' · วันทำ' : '');
     if (entry.time) c.appendChild(node('time', null, entry.time));
     c.appendChild(document.createTextNode(entry.item.title || ''));
+    // บรรทัดรายละเอียด (แสดงทั้งบนจอและใน PDF จึงวัดความสูงตรงกัน)
+    var it = entry.item, info = entry.work ? ['วันทำ · โพสต์ ' + (it.date ? Number(it.date.slice(8, 10)) + ' ' + shortMonth.format(new Date(it.date + 'T00:00:00Z')) : 'ยังไม่ระบุ')] : [it.customerHome ? '🏠 ' + it.customerHome : '', it.platform, it.format];
+    info = info.filter(function (v) { return String(v || '').trim(); });
+    if (info.length) c.appendChild(node('span', 'mp-meta', info.join(' · ')));
     return c;
   }
   function collect() {
@@ -1427,7 +1437,21 @@ var form=document.getElementById('form');form.addEventListener('submit',function
       var last = s.lastElementChild === s._cal ? s._cal.lastElementChild : s.lastElementChild;
       return last.getBoundingClientRect().bottom <= s.getBoundingClientRect().bottom - FOOT_ROOM;
     }
-    function shrink(s) { for (var n = 1; n <= 3 && !fits(s); n++) { s.classList.remove('mp-s' + (n - 1)); s.classList.add('mp-s' + n); } }
+    function shrink(s) { for (var n = 1; n <= 2 && !fits(s); n++) { s.classList.remove('mp-s' + (n - 1)); s.classList.add('mp-s' + n); } if (!fits(s)) trim(s); }
+    // สัปดาห์เดียวยังล้นหน้า A4: ซ่อนการ์ดท้ายของวันที่แน่นที่สุดทีละใบ แล้วบอกจำนวนที่เหลือ (ดูครบในหน้า "ตารางเวลา" ด้านล่าง)
+    function trim(s) {
+      var days = Array.prototype.slice.call(s._cal.querySelectorAll('.mp-day')).slice(-7);
+      for (var guard = 0; guard < 200 && !fits(s); guard++) {
+        var best = null, most = 1;
+        days.forEach(function (d) { var n = d.querySelectorAll('.mp-card').length; if (n > most) { most = n; best = d; } });
+        if (!best) break;
+        var cards = best.querySelectorAll('.mp-card'); cards[cards.length - 1].remove();
+        var more = best.querySelector('.mp-more');
+        if (!more) { more = node('div', 'mp-more'); best.appendChild(more); }
+        more.dataset.n = String(Number(more.dataset.n || 0) + 1);
+        more.textContent = '+ อีก ' + more.dataset.n + ' รายการ' + (agendaBox.checked ? ' · ดูตารางเวลา' : '');
+      }
+    }
     data.weeks.forEach(function (week) {
       var cells = weekCells(week, data, todayKey);
       cells.forEach(function (c) { sheet._cal.appendChild(c); });
@@ -1492,7 +1516,7 @@ var form=document.getElementById('form');form.addEventListener('submit',function
     type.append(dot, t ? TASK[0] : statuses[entry.status][0]);
     var item = node('span', 'mp-ag-item', (t ? t.title : it.title) || '');
     var det = t ? [t.taskType, t.priority && t.priority !== 'ปกติ' ? 'ด่วน: ' + t.priority : '', t.status, entry.part, t.durationMinutes ? Math.round(Number(t.durationMinutes) / 6) / 10 + ' ชม.' : '']
-                : [entry.work ? 'โพสต์ ' + (it.date || 'ยังไม่ระบุ') : '', it.pillar, it.format, it.platform];
+                : [entry.work ? 'โพสต์ ' + (it.date || 'ยังไม่ระบุ') : '', it.customerHome ? '🏠 ' + it.customerHome : '', it.pillar, it.format, it.platform];
     var chk = node('span', 'mp-ag-chk'); chk.appendChild(node('b', null, done ? '✓' : ''));
     row.append(date, time, type, item, node('span', 'mp-ag-det', det.filter(Boolean).join(' · ')), chk);
     return row;
@@ -2513,8 +2537,7 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
     P+' .mp-card .mpx-star{color:#c2410c;font-weight:700;margin-left:2px}',
     P+' .mp-uns{background:#fff!important;box-shadow:0 0 0 .8px #dfe3e5!important}',
     P+' .mp-uns h4 small{background:#fdeee8!important;color:#993c1d!important}',
-    P+' .mpx-note{color:#c2410c}',
-    '.mpx-meta{display:none}'
+    P+' .mpx-note{color:#c2410c}'
   ].join('\n');
   function addWhite(doc){
     if(!doc||!doc.head||doc.getElementById('athitMpWhite'))return;
@@ -4085,55 +4108,6 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
 })();
 </script>
 
-
-<!-- ATHIT mp-fit: ตารางรายเดือนบนจอแสดงเต็มขนาด ไม่ย่อ ไม่ตัด + บรรทัดรายละเอียดใต้หัวข้อ (หน้าต่าง PDF ยังเป็น A4 เหมือนเดิม) -->
-<style id="athit-mp-fit">
-#weeklyPlannerDialog .mp-pages{gap:22px}
-#weeklyPlannerDialog .mp-wrap{height:auto!important;max-width:none;overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch}
-#weeklyPlannerDialog .mp-sheet{transform:none!important;width:100%!important;min-width:920px;height:auto!important;padding:24px 26px 18px}
-#weeklyPlannerDialog .mp-sheet .mp-card{font-size:12px!important;line-height:1.4!important;padding:5px 7px 5px 11px!important;margin-top:4px!important}
-#weeklyPlannerDialog .mp-sheet .mp-card::before{top:4px;bottom:4px}
-#weeklyPlannerDialog .mp-sheet .mp-cal{gap:5px}
-#weeklyPlannerDialog .mp-sheet .mp-cal.mp-fill{flex:none;grid-template-rows:min-content;grid-auto-rows:minmax(118px,auto)}
-#weeklyPlannerDialog .mp-sheet .mp-day{min-height:118px;padding:6px 5px 8px}
-#weeklyPlannerDialog .mp-sheet .mp-num{font-size:13px}
-#weeklyPlannerDialog .mp-sheet .mp-dow{font-size:11.5px}
-#weeklyPlannerDialog .mp-sheet .mp-uns-list{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 6px}
-#weeklyPlannerDialog .mp-sheet .mp-ag-row{font-size:12px}
-#weeklyPlannerDialog .mp-sheet .mp-foot{margin-top:12px}
-:root:not(#_) body #weeklyPlannerDialog .mp-sheet .mpx-meta{display:block;margin-top:2px;font-size:10.5px;line-height:1.35;color:#6b7174;font-weight:400}
-:root:not(#_) body #weeklyPlannerDialog .mp-sheet .mpx-meta b{font-weight:500;color:#3d4447}
-</style>
-<script>
-(function(){
-  'use strict';
-  var ST={posted:'ลงโพสต์',progress:'กำลังดำเนินการ',event:'อีเว้นท์',site:'ลงพื้นที่',shoot:'ถ่ายทำ'};
-  function meta(x){
-    var a=[];
-    if(x.customerHome)a.push('<b>🏠 '+esc(x.customerHome)+'</b>');
-    [x.platform,x.format,x.pillar].forEach(function(v){v=String(v||'').trim();if(v)a.push(esc(v));});
-    var st=String(x.status||'').trim();if(st)a.push(esc(st));
-    return a.join(' · ');
-  }
-  function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function install(){
-    var dlg=document.getElementById('weeklyPlannerDialog'),pages=dlg&&dlg.querySelector('.mp-pages');
-    if(!pages)return false;
-    function decorate(){
-      [].forEach.call(pages.querySelectorAll('.mp-card[data-m]'),function(c){
-        if(c.querySelector('.mpx-meta'))return;
-        var x=(window.rows||[]).find(function(r){return String(r.month)===c.dataset.m&&String(r.row)===c.dataset.r;});
-        if(!x)return;var h=meta(x);if(!h)return;
-        var d=document.createElement('span');d.className='mpx-meta';d.innerHTML=h;
-        var star=c.querySelector('.mpx-star');c.insertBefore(d,star&&star.nextSibling?star.nextSibling:null);
-      });
-    }
-    new MutationObserver(decorate).observe(pages,{childList:true});decorate();
-    return true;
-  }
-  var n=0;(function wait(){if(install())return;if(++n<60)setTimeout(wait,500);})();
-})();
-</script>
 <!-- ATHIT home picker: ช่อง "บ้านลูกค้า" ในฟอร์มเพิ่มคอนเทนต์ แสดงรายชื่อบ้านให้เลือกได้ทันที + ลิงก์ไปหน้าบ้านลูกค้า (ใช้ฟังก์ชันเดิม getCustomerHomes / saveRecord) -->
 <style id="athit-hpk-style">
 .hpk-wrap{position:relative}
