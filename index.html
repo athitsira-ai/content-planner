@@ -4722,6 +4722,78 @@ document.addEventListener('pointerleave',function(){if(last){last.style.removePr
   };
 })();
 </script>
+<style id="athit-unify">
+/* ===== athit-unify: ไอคอน/สี/ชื่อหน้า ไปทางเดียวกันในแต่ละโหมด (ขาว / ดำ / ปกติ) ===== */
+html{--og-emo:grayscale(1) sepia(.55) hue-rotate(175deg) saturate(2.4) brightness(1.45);--og-emo-ink:grayscale(1) brightness(.2);--og-glow:rgba(70,140,255,.32)}
+html[data-og-tone="dark"]{--og-emo:grayscale(1) brightness(1.5);--og-emo-ink:grayscale(1) sepia(1) saturate(2) brightness(.32);--og-glow:rgba(255,154,61,.2)}
+html[data-og-tone="light"]{--og-emo:grayscale(1) brightness(.5) contrast(1.3);--og-emo-ink:grayscale(1) sepia(1) saturate(2) brightness(.32);--og-glow:rgba(217,102,28,.16)}
+.og-emo{display:inline-block;font-style:normal;filter:var(--og-emo);transition:filter .3s ease,transform .35s cubic-bezier(.3,1.6,.4,1)}
+:root:not(#_):not(#_):not(#_) body :is(.sb-create,button.primary,.btn-primary,.pri,button[type=submit],.cl-primary,.ib-save,.clip-save,#calSaveBtn,#ibSave,#clipSave,#socialSave,#adsUnlock,#financeUnlock,#ogTone button.on,#athitBottomNav .at-plus,[role=tab][aria-selected=true],:is(.cu-seg,.pv-seg) button:is(.on,.active,[aria-pressed="true"],[aria-selected="true"])) .og-emo{filter:var(--og-emo-ink)}
+@media (hover:hover){:root:not(#_) body :is(button,a,[role=button]):hover .og-emo{transform:translateY(-1px) scale(1.08)}}
+/* ไอคอนเมนูข้าง: วงกลมโทนเดียวกัน ปุ่มที่เลือกใช้สีหลักของโหมด */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_) body #athitSidebar .sb-ico{background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:background-color .3s ease,box-shadow .3s ease}
+html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_) body #athitSidebar .sb-ico{background:rgba(20,40,70,.06)!important;box-shadow:inset 0 0 0 1px rgba(20,40,70,.08)}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_) body #athitSidebar :is(.sb-item.active,.sb-item[aria-current]) .sb-ico{background:radial-gradient(120% 120% at 30% 20%,#ffd9b0,#ff9a3d 55%,#e2621b)!important;box-shadow:0 4px 14px rgba(255,120,40,.3)}
+html[data-og-tone="navy"]:root:not(#_):not(#_):not(#_):not(#_):not(#_) body #athitSidebar :is(.sb-item.active,.sb-item[aria-current]) .sb-ico{background:#fff!important;box-shadow:0 0 18px rgba(120,185,255,.45)}
+:root:not(#_) body #athitSidebar :is(.sb-item.active,.sb-item[aria-current]) .og-emo{filter:var(--og-emo-ink)}
+/* ปุ่ม ลบรายการ: เดิมพื้นดำตายตัว โหมดขาวจึงมองไม่เห็นตัวอักษร */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #records .record-delete{background:rgba(255,110,95,.1)!important;border:1px solid rgba(255,130,115,.4)!important;color:#ffb4a8!important}
+html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #records .record-delete{background:rgba(180,35,24,.06)!important;border-color:rgba(180,35,24,.32)!important;color:#b42318!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #records .record-delete:hover{background:rgba(220,60,45,.18)!important}
+/* โหมดขาว: การ์ด/แผงเดิมติดเงากระจกสีเข้มของลูกเล่น Aurora จึงดูเป็นสีเทา → กระจกขาว */
+html[data-og-tone="light"][data-og-fx="3"]:root:not(#_):not(#_):not(#_):not(#_) body :is(.panel,.cal-panel,.cal-summary-panel,.clip-panel,.dash-panel,.home-profile-panel,.ib-panel,.card,.ads-card,.ads-detail-card,.ads-yearly-card,.annual-card,.annual-format-card,.clip-card,.dash-card,.finance-card,.home-card,.home-rank-card,.ib-card,.po-card,.social-card,.weekly-card,.home-summary,.annual-format-summary,.content-progress,.ads-summary,.ads-page-summary,.ib-summary,.type-summary-box,#fbInsCard,#athitHomeReport,.ads-lock-card,.finance-lock-card),html[data-og-tone="light"][data-og-fx="3"]:root:not(#_):not(#_):not(#_):not(#_) body #athitToday .at-card{background:radial-gradient(340px circle at var(--mx,-400px) var(--my,-400px),rgba(255,255,255,.7),rgba(255,255,255,0) 60%),linear-gradient(160deg,rgba(255,255,255,.82),rgba(255,255,255,.55))!important}
+html[data-og-tone="light"][data-og-fx="3"]:root:not(#_):not(#_):not(#_):not(#_) body :is(.panel,.cal-panel,.cal-summary-panel,.clip-panel,.dash-panel,.home-profile-panel,.ib-panel,.card,.ads-card,.ads-detail-card,.ads-yearly-card,.annual-card,.annual-format-card,.clip-card,.dash-card,.finance-card,.home-card,.home-rank-card,.ib-card,.po-card,.social-card,.weekly-card,.home-summary,.annual-format-summary,.content-progress,.ads-summary,.ads-page-summary,.ib-summary,.type-summary-box,#fbInsCard,#athitHomeReport,.ads-lock-card,.finance-lock-card) :is(.panel,.cal-panel,.cal-summary-panel,.clip-panel,.dash-panel,.home-profile-panel,.ib-panel,.card,.ads-card,.ads-detail-card,.ads-yearly-card,.annual-card,.annual-format-card,.clip-card,.dash-card,.finance-card,.home-card,.home-rank-card,.ib-card,.po-card,.social-card,.weekly-card,.home-summary,.annual-format-summary,.content-progress,.ads-summary,.ads-page-summary,.ib-summary,.type-summary-box,#fbInsCard,#athitHomeReport,.ads-lock-card,.finance-lock-card){background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(244,247,251,.6))!important}
+@media (hover:hover){html[data-og-tone="light"][data-og-fx="3"]:root:not(#_):not(#_):not(#_):not(#_) body :is(.card,.home-card,.clip-card,.annual-card,.dash-card,.po-card,.ib-card,.ads-card,.social-card,.weekly-card,.ahr-kpi):hover,html[data-og-tone="light"][data-og-fx="3"]:root:not(#_):not(#_):not(#_):not(#_) body #athitToday .at-card:hover{box-shadow:var(--lq-edge),0 22px 44px rgba(30,50,90,.16)!important;border-color:rgba(217,102,28,.35)!important}}
+html[data-og-tone="navy"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body [class*="eyebrow"]::before{background:#9fd0ff!important;box-shadow:0 0 10px rgba(120,185,255,.6)!important}
+/* ชื่อหน้าตัวใหญ่: ไล่เฉดมินิมอล + แสงวิ่งผ่านช้าๆ ทั้ง 3 โหมด */
+@keyframes ogTitleIn{from{opacity:0;transform:translateY(.14em);filter:blur(12px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes ogTitleFlow{0%,12%{background-position:100% 50%}62%,100%{background-position:0% 50%}}
+@keyframes ogGlow{0%,100%{transform:translate3d(-8%,0,0) scale(1);opacity:.75}50%{transform:translate3d(8%,-6%,0) scale(1.12);opacity:1}}
+#ogPageTitle::before{content:"";position:absolute;left:50%;top:50%;width:min(70%,900px);height:70%;margin:-17.5% 0 0 calc(min(70%,900px)/-2);border-radius:50%;background:radial-gradient(closest-side,var(--og-glow),transparent);filter:blur(30px);pointer-events:none;animation:ogGlow 16s ease-in-out infinite}
+#ogPageTitle:empty::before{display:none}
+#ogPageTitle .og-t-wrap{position:relative}
+#ogPageTitle.on .og-t-wrap{animation:ogTitleIn 1s cubic-bezier(.2,.8,.2,1) both}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #ogPageTitle b{background:linear-gradient(100deg,#2f6fd0 0%,#5aa2ff 24%,#cfe6ff 40%,#ffffff 50%,#cfe6ff 60%,#5aa2ff 76%,#2f6fd0 100%);background-size:300% 100%;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 28px rgba(60,130,255,.22));animation:ogTitleFlow 11s cubic-bezier(.45,0,.25,1) infinite}
+html[data-og-tone="dark"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #ogPageTitle b{background-image:linear-gradient(100deg,#5b5e66 0%,#9a9da5 24%,#e9dccb 40%,#ffc58a 50%,#e9dccb 60%,#9a9da5 76%,#5b5e66 100%);filter:none}
+html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #ogPageTitle b{background-image:linear-gradient(100deg,#17233a 0%,#2c4878 24%,#7f9cc9 40%,#e9925a 50%,#7f9cc9 60%,#2c4878 76%,#17233a 100%)!important;color:transparent!important;-webkit-text-fill-color:transparent;filter:none}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #ogPageTitle i{background:linear-gradient(90deg,#8fc6ff,#e8f4ff);-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent;letter-spacing:.02em}
+html[data-og-tone="dark"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #ogPageTitle i{background-image:linear-gradient(90deg,#ffb36b,#ffe1c2)}
+html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #ogPageTitle i{background:linear-gradient(90deg,#c2560f,#e8893f)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent}
+@media (prefers-reduced-motion:reduce){#ogPageTitle::before,#ogPageTitle.on .og-t-wrap,:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #ogPageTitle b{animation:none!important}.og-emo{transition:none}}
+@media print{.og-emo{filter:none!important}}
+</style>
+<script id="athit-unify-js">(function(){
+if(window.__ogUnify)return;window.__ogUnify=1;
+var RX;try{RX=new RegExp('(?:\\p{Extended_Pictographic}\\uFE0F|\\p{Emoji_Presentation}|(?=[\\u{1F000}-\\u{1FFFF}])\\p{Extended_Pictographic})(?:\\u200D(?:\\p{Extended_Pictographic}\\uFE0F?|\\p{Emoji_Presentation}))*\\p{Emoji_Modifier}?','gu')}catch(e){return}
+var QUICK=/[←-⯿㊗㊙]|[\uD83C-\uD83E][\uDC00-\uDFFF]/;
+var SKIP='script,style,textarea,select,option,code,pre,svg,title,noscript,iframe,[contenteditable],#weeklyPlannerDialog,.mp-sheet,#ogPageTitle,.og-emo';
+function wrapText(t){var s=t.nodeValue;if(!s||!QUICK.test(s))return;var p=t.parentNode;if(!p||p.nodeType!==1||p.closest(SKIP))return;RX.lastIndex=0;var m,last=0,f=null;
+ while((m=RX.exec(s))){if(!f)f=document.createDocumentFragment();if(m.index>last)f.appendChild(document.createTextNode(s.slice(last,m.index)));var sp=document.createElement('span');sp.className='og-emo';sp.setAttribute('aria-hidden','true');sp.textContent=m[0];f.appendChild(sp);last=m.index+m[0].length;}
+ if(!f)return;if(last<s.length)f.appendChild(document.createTextNode(s.slice(last)));p.replaceChild(f,t);}
+function walk(n){if(!n)return;if(n.nodeType===3){wrapText(n);return}if(n.nodeType!==1&&n.nodeType!==11)return;if(n.nodeType===1&&n.closest&&n.closest(SKIP))return;
+ var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),list=[],x;while((x=w.nextNode()))if(QUICK.test(x.nodeValue))list.push(x);list.forEach(wrapText);}
+var q=new Set(),tm=0,obs=[];
+function flush(){tm=0;var a=Array.from(q);q.clear();a.forEach(function(n){if(n.isConnected)walk(n)});obs.forEach(function(o){o.takeRecords()});}
+function watch(root){var o=new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')q.add(m.target);else m.addedNodes.forEach(function(n){q.add(n)})});if(q.size&&!tm)tm=setTimeout(flush,60)});o.observe(root,{childList:true,subtree:true,characterData:true});obs.push(o);walk(root);}
+/* หน้า คลังภาพ อยู่ใน Shadow DOM: ส่งโทนเข้าไป + สไตล์ของแต่ละโหมด */
+var SH=':host([data-tone]){--pri:#9fd0ff;--pri2:#d6ecff;--pri-ink:#06101c;--pri-soft:rgba(111,180,255,.14);--pri-line:rgba(159,208,255,.45);--card:rgba(12,13,17,.55);--card2:rgba(255,255,255,.06);--bg2:rgba(255,255,255,.04);--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.22);--ink:#f2f6fb;--muted:#8f9bab}'+
+':host([data-tone=dark]){--pri:#ff9a3d;--pri2:#ffb36b;--pri-ink:#3a1600;--pri-soft:rgba(255,154,61,.14);--pri-line:rgba(255,179,107,.45);--card:rgba(28,29,33,.6);--card2:rgba(255,255,255,.06);--bg2:rgba(255,255,255,.04);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);--ink:#f2f2f4;--muted:#9a9aa5}'+
+':host([data-tone=light]){--pri:#d9661c;--pri2:#c2560f;--pri-ink:#fff;--pri-soft:rgba(217,102,28,.1);--pri-line:rgba(217,102,28,.45);--card:rgba(255,255,255,.72);--card2:rgba(20,40,70,.05);--bg:#f4f7fb;--bg2:rgba(255,255,255,.7);--line:rgba(20,40,70,.12);--line2:rgba(20,40,70,.22);--ink:#17233a;--muted:rgba(23,35,58,.62);color:var(--ink)}'+
+'.og-emo{display:inline-block;font-style:normal;filter:var(--og-emo);transition:filter .3s ease,transform .35s cubic-bezier(.3,1.6,.4,1)}'+
+':is(.tab.on,.logo,button.pri,.btn.pri,.primary,[type=submit]) .og-emo,.logo.og-emo{filter:var(--og-emo-ink)}'+
+'@media (hover:hover){:is(button,a):hover .og-emo{transform:translateY(-1px) scale(1.08)}}'+
+'header.top h1 em{color:var(--pri)!important}'+
+'.tab.on{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg,#000)!important}'+
+':host([data-tone=light]) .tab.on{color:#fff!important}:host([data-tone=light]) .tab.on .badge{background:#fff!important;color:#17233a!important}'+
+':host([data-tone=light]) .logo .og-emo,:host([data-tone=light]) .tab.on .og-emo{filter:grayscale(1) brightness(1.6) contrast(1.1)}'+
+':host([data-tone=light]) :is(input,select,textarea){background:rgba(255,255,255,.9)!important;color:#17233a!important;border-color:rgba(20,40,70,.2)!important}'+
+':host([data-tone=light]) :is(input,textarea)::placeholder{color:rgba(23,35,58,.45)!important}'+
+':host([data-tone=light]) .card{box-shadow:0 12px 34px rgba(30,50,90,.1)!important}';
+function tone(){return document.documentElement.getAttribute('data-og-tone')||'navy'}
+function shadow(){var h=document.getElementById('imageVaultPage');if(!h)return;if(h.getAttribute('data-tone')!==tone())h.setAttribute('data-tone',tone());var r=h.shadowRoot;if(!r||r.__ogUnify)return;r.__ogUnify=1;var st=document.createElement('style');st.id='og-unify-shadow';st.textContent=SH;r.appendChild(st);watch(r);}
+function start(){watch(document.body);shadow();setInterval(shadow,1500);new MutationObserver(shadow).observe(document.documentElement,{attributes:true,attributeFilter:['data-og-tone']});}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();</script>
 <style id="content-links-style">
   #contentLinksPanel{grid-column:1/-1;min-width:0}
   #contentLinksPanel h2,#contentLinksDialog h2{margin:0}
