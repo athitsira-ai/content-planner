@@ -4127,7 +4127,7 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
       if(!d&&M.orig(x).date){err.textContent='เลือกวันโพสต์ก่อนบันทึก';return;}
       if(!d&&t){err.textContent='ใส่เวลาได้เมื่อเลือกวันโพสต์แล้ว';return;}
       var notes=withLine(M.buildNotes(x,d?{date:d,time:t}:(x.date?{date:x.date,time:x.time}:null),wk===workOf(x.notes)?undefined:wk),o);
-      box.hidden=true;box._x=null;
+      box.hidden=true;box._x=null;if(box.open){try{box.close();}catch(_){box.removeAttribute('open');}} // ต้องปิด dialog ด้วย ไม่งั้นค้างเป็น modal ที่มองไม่เห็นและบังการคลิกทั้งหน้า
       say('กำลังบันทึก…');
       M.save(x,notes,function(){say('บันทึกเวลาทำคอนเทนต์ “'+(x.title||'')+'” แล้ว'+(o.end&&o.end!==wk?' · ทำ '+fmt(wk)+' → เสร็จ '+fmt(o.end):''));if(typeof window.draw==='function')window.draw();decorate();},function(er){say('บันทึกไม่สำเร็จ: '+(er&&er.message||er),true);});
     },true);
@@ -5192,6 +5192,24 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):
 :root:not(#_):not(#_)[data-og-tone="light"] body #fbLayoutTool .pick b{color:#17233a!important}
 :root:not(#_):not(#_)[data-og-tone="light"] body #fbLayoutTool .pick[aria-pressed=true]{background:#fff3ea!important;color:#17233a!important}
 </style>
+
+<script id="athit-modal-guard">
+/* กันค้าง: dialog แบบ modal ที่ถูกซ่อน (hidden) แต่ยังไม่ได้ปิด จะบังการคลิกทั้งหน้าโดยมองไม่เห็น → ปิดให้อัตโนมัติ */
+(function(){
+  'use strict';
+  function sweep(){
+    var list=document.querySelectorAll('dialog[open]');
+    for(var i=0;i<list.length;i++){
+      var d=list[i];
+      if(d.hidden||getComputedStyle(d).display==='none'){try{d.close();}catch(_){d.removeAttribute('open');}}
+    }
+  }
+  new MutationObserver(function(ms){
+    for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.tagName==='DIALOG'&&t.open&&t.hidden){sweep();return;}}
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['hidden'],subtree:true});
+  document.addEventListener('pointerdown',sweep,true);
+})();
+</script>
 <style id="content-links-style">
   #contentLinksPanel{grid-column:1/-1;min-width:0}
   #contentLinksPanel h2,#contentLinksDialog h2{margin:0}
