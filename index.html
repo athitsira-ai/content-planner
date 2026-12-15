@@ -2620,10 +2620,22 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
     hint.innerHTML='<span><b>ลากการ์ด</b> ไปวันอื่นเพื่อย้ายวัน</span><span><b>คลิกการ์ด</b> เพื่อแก้หัวข้อ วันและเวลา</span><span>หัวข้อบันทึกลงชีททันที · การปรับวันบันทึกในหมายเหตุ ไม่แก้วันในชีท</span>';
     var toast=document.createElement('div');toast.className='mpx-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
     report.before(hint,toast);
+    (function keepScroll(){
+      var native=pages.replaceChildren,anc=dlg.querySelector('#weeklyAnchor'),pending=false,last=null;
+      pages.replaceChildren=function(){
+        var top=dlg.scrollTop,month=anc?anc.value:'',same=last===month,h=pages.offsetHeight;last=month;
+        if(!pending&&h&&same){pending=true;pages.style.minHeight=h+'px';
+          Promise.resolve().then(function(){pending=false;pages.style.minHeight='';dlg.scrollTop=top;});}
+        return native.apply(this,arguments);
+      };
+    })();
     var ed=document.createElement('dialog');ed.id='mpxEd';ed.hidden=true;ed.setAttribute('role','dialog');ed.setAttribute('aria-label','แก้หัวข้อ วันและเวลา');
     dlg.appendChild(ed);
 
-    var undo=null,busy=false;
+    var undo=null,busy=false,queue=[];
+    function fresh(x){if(!x)return x;return (window.rows||[]).find(function(r){return String(r.month)===String(x.month)&&String(r.row)===String(x.row);})||x;}
+    function later(fn){if(!busy)return false;queue.push(fn);say('กำลังบันทึกรายการก่อนหน้า · รายการนี้จะบันทึกต่อทันที ('+queue.length+' คิว)');return true;}
+    function next(){if(queue.length){var f=queue.shift();setTimeout(f,0);}}
     function say(msg,canUndo,err){
       toast.innerHTML='';if(!msg)return;
       var d=document.createElement('div');if(err)d.className='err';
@@ -2633,22 +2645,23 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
     }
     function after(){window.draw();if(typeof window.load==='function')setTimeout(window.load,400);}
     function commit(x,notes,msg,title){
-      if(busy)return;busy=true;
+      if(busy){queue.push(function(){commit(fresh(x),notes,msg,title);});say('กำลังบันทึกรายการก่อนหน้า · รายการนี้จะบันทึกต่อทันที');return;}busy=true;
       var prev=String(x.notes||'').replace(/^Platform:\s*[^\n]*\n?/,''),prevKey=[x.month,x.row],prevTitle=title!=null?String(x.title||''):undefined;
       say('กำลังบันทึก…');
-      save(x,notes,function(){busy=false;undo={key:prevKey,notes:prev,title:prevTitle};say(msg,true);after();},
-        function(e){busy=false;say('บันทึกไม่สำเร็จ: '+(e&&e.message||e),false,true);},title);
+      save(x,notes,function(){busy=false;undo={key:prevKey,notes:prev,title:prevTitle};say(msg,true);after();next();},
+        function(e){busy=false;say('บันทึกไม่สำเร็จ: '+(e&&e.message||e),false,true);next();},title);
     }
     function doUndo(){
       if(!undo||busy)return;
       var u=undo,x=(window.rows||[]).find(function(r){return String(r.month)===String(u.key[0])&&String(r.row)===String(u.key[1]);});
       if(!x){say('ไม่พบรายการเดิม',false,true);return;}
       undo=null;busy=true;say('กำลังเลิกทำ…');
-      save(x,u.notes,function(){busy=false;say('เลิกทำแล้ว');after();},function(e){busy=false;say('เลิกทำไม่สำเร็จ: '+(e&&e.message||e),false,true);},u.title);
+      save(x,u.notes,function(){busy=false;say('เลิกทำแล้ว');after();next();},function(e){busy=false;say('เลิกทำไม่สำเร็จ: '+(e&&e.message||e),false,true);next();},u.title);
     }
 
     function moveTo(card,day){
       var x=itemOf(card);if(!x)return;
+      if(later(function(){var c=pages.querySelector('.mp-card[data-m="'+x.month+'"][data-r="'+x.row+'"]'+(card.dataset.work?'[data-work]':':not([data-work])'));if(c)moveTo(c,day);}))return;
       if(card.dataset.work){
         if(workOf(x)===day)return;
         commit(x,buildNotes(x,{date:x.date,time:x.time},day),'ย้ายวันทำ “'+(x.title||'')+'” ไป '+fmt(day));
@@ -2686,7 +2699,7 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
     ed.addEventListener('click',function(e){if(e.target===ed){var r=ed.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeEd();}});
     ed.addEventListener('input',function(){ed.querySelector('.mpx-err').textContent='';});
     ed.addEventListener('click',function(e){
-      var b=e.target.closest('button');if(!b)return;var x=ed._x;
+      var b=e.target.closest('button');if(!b)return;var x=fresh(ed._x);
       if(b.classList.contains('mpx-x')){closeEd();return;}
       if(!x)return;
       var a=b.dataset.a,err=ed.querySelector('.mpx-err');
@@ -2700,7 +2713,9 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
         var postSame=d===String(x.date||'')&&pad(t)===pad(x.time),workSame=wk===workOf(x),titleSame=tt===String(x.title||'').trim();
         if(postSame&&workSame&&titleSame){closeEd();return;}
         closeEd();
-        commit(x,buildNotes(x,d?{date:d,time:t}:null,workSame?undefined:wk),(titleSame?'บันทึก “'+tt+'” · '+fmt(d||x.date,d?t:x.time):'แก้หัวข้อเป็น “'+tt+'”'+(postSame&&workSame?'':' · '+fmt(d||x.date,d?t:x.time))),titleSame?undefined:tt);
+        var doSave=function(){x=fresh(x);workSame=wk===workOf(x);titleSame=tt===String(x.title||'').trim();
+        commit(x,buildNotes(x,d?{date:d,time:t}:null,workSame?undefined:wk),(titleSame?'บันทึก “'+tt+'” · '+fmt(d||x.date,d?t:x.time):'แก้หัวข้อเป็น “'+tt+'”'+(postSame&&workSame?'':' · '+fmt(d||x.date,d?t:x.time))),titleSame?undefined:tt);};
+        if(!later(doSave))doSave();
       }
     });
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ed.hidden){e.preventDefault();e.stopPropagation();closeEd();}},true);
@@ -4047,7 +4062,7 @@ html.athit-sb #athitSbTop button{border:0!important;border-radius:50%!important;
       act.parentNode.insertBefore(d,act.nextSibling);
     }).observe(dlg,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
     dlg.addEventListener('click',function(e){
-      var b=e.target.closest('button[data-mpeact]');if(!b)return;var ed=dlg.querySelector('#mpxEd'),x=ed&&ed._x;if(!x)return;
+      var b=e.target.closest('button[data-mpeact]');if(!b)return;var ed=dlg.querySelector('#mpxEd'),x=ed&&ed._x;if(!x)return;x=(window.rows||[]).find(function(r){return String(r.month)===String(x.month)&&String(r.row)===String(x.row);})||x;
       e.preventDefault();e.stopImmediatePropagation();
       if(b.dataset.mpeact==='all')openPanel(x);else del(x);
     },true);
