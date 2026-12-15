@@ -7424,6 +7424,11 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):
 #fbIns{--i-s1:#101313;--i-s2:#171b1c;--i-s3:#1f2425;--i-line:#232829;--i-line2:#343b3c;--i-t1:#f1f8fa;--i-t2:#b9c6c9;--i-mut:#6a797c;--i-a:#00c4ff;--i-b:#8d9a9d;--i-up:#3ccf7a;--i-down:#ff7a6b;--i-warn:#f5b13d;
   width:min(1240px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:0;border:1px solid var(--i-line2);border-radius:16px;background:#0b0d0e;color:var(--i-t1);overflow:auto}
 #fbIns::backdrop{background:rgba(0,0,0,.75)}
+/* แสดงเต็มหน้าเว็บแอพ (ไม่ใช่ป๊อปอัป) */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body dialog#fbIns{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;animation:none!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body dialog#fbIns::backdrop{background:#0b0d0e!important;backdrop-filter:none!important}
+#fbIns .fi-body{max-width:1480px;margin-left:auto;margin-right:auto}
+#fbIns .fi-head{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
 #fbIns .fi-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:14px 20px;border-bottom:1px solid var(--i-line);background:#0b0d0e}
 #fbIns .fi-head h2{margin:0;font-size:20px;flex:1 1 260px}#fbIns .fi-head h2 small#fbInsLive{margin-top:4px}#fbIns .fi-head h2 small{display:block;color:var(--i-mut);font-size:12px;font-weight:400;margin-top:2px}
 #fbIns .fi-ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
@@ -7532,7 +7537,7 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):
       <div class="fi-seg" role="group" aria-label="ประเภทโพสต์"><button type="button" data-t="all" aria-pressed="true">ทั้งหมด</button><button type="button" data-t="clip" aria-pressed="false">คลิป</button><button type="button" data-t="photo" aria-pressed="false">รูปภาพ</button></div>
       <button type="button" class="fi-btn" id="fbInsReload" title="อ่านข้อมูลล่าสุดที่ซิงค์จากเพจ (Meta API ทุกชั่วโมง) และไฟล์ CSV">↻ ข้อมูลล่าสุด</button>
       <button type="button" class="fi-btn pri" id="fbInsSheet">🖨 ใบวิเคราะห์สรุป</button>
-      <button type="button" class="fi-x" id="fbInsClose" aria-label="ปิด">✕</button>
+      <button type="button" class="fi-btn" id="fbInsClose" aria-label="กลับไปหน้าเว็บแอพ">← กลับ</button>
     </div>
   </div>
   <div class="fi-body" id="fbInsBody"><div class="fi-loading">กำลังโหลดข้อมูลโพสต์จากไฟล์ CSV ที่นำเข้า…</div></div>
