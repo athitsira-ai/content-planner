@@ -7481,6 +7481,28 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):
 #fbIns .fi-err{color:var(--i-down)}
 #fbIns .fi-loading{padding:60px 20px;text-align:center;color:var(--i-t2)}
 @media(max-width:900px){#fbIns .fi-head{position:static;padding:12px 14px}#fbIns .fi-body{padding:12px 14px 24px}#fbIns .fi-g2,#fbIns .fi-g2e,#fbIns .fi-hero{grid-template-columns:1fr}#fbIns .fi-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#fbIns .fi-hero .big{font-size:22px}}
+/* รายสัปดาห์ · เวลาโพสต์ */
+#fbIns .fi-kpis.fi-k5{grid-template-columns:repeat(5,minmax(0,1fr))}
+#fbIns .fi-wow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;margin-top:6px}
+#fbIns .fi-wow .col{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;min-width:0}
+#fbIns .fi-wow .bars{display:flex;gap:3px;align-items:flex-end;justify-content:center;height:150px;width:100%;padding-top:18px}
+#fbIns .fi-wow .bars i{display:block;width:36%;border-radius:5px 5px 2px 2px;position:relative;min-height:2px}
+#fbIns .fi-wow .bars i.c{background:linear-gradient(180deg,#7fe0ff,var(--i-a))}#fbIns .fi-wow .bars i.p{background:#4a5457}
+#fbIns .fi-wow .bars i span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:10px;color:var(--i-t2);white-space:nowrap;margin-bottom:2px}
+#fbIns .fi-wheat td.low{outline:1px dashed rgba(255,255,255,.28);outline-offset:-4px}
+#fbIns .fi-best{display:grid;gap:8px}
+#fbIns .fi-best .row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--i-s2);border:1px solid var(--i-line)}
+#fbIns .fi-best .rk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--i-a);color:#00121a}
+#fbIns .fi-best b{font-size:14px}#fbIns .fi-best small{display:block;font-size:12px;color:var(--i-t2)}
+#fbIns .fi-conf{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+#fbIns .fi-conf.h{background:rgba(60,207,122,.15);color:var(--i-up)}#fbIns .fi-conf.m{background:rgba(245,177,61,.15);color:var(--i-warn)}#fbIns .fi-conf.l{background:rgba(255,122,107,.15);color:var(--i-down)}
+#fbIns .fi-plan{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+#fbIns .fi-plan>div{background:var(--i-s2);border:1px solid var(--i-line);border-radius:12px;padding:10px;font-size:12px;min-width:0}
+#fbIns .fi-plan b{display:block;margin-bottom:4px}
+#fbIns .fi-plan span{display:block;margin-top:5px;padding:5px 7px;border-radius:8px;background:rgba(0,196,255,.12)}
+#fbIns .fi-plan em{display:block;font-style:normal;font-size:11px;color:var(--i-t2)}
+#fbIns .fi-refs a{color:#7fe0ff}
+@media(max-width:900px){#fbIns .fi-kpis.fi-k5{grid-template-columns:repeat(2,minmax(0,1fr))}#fbIns .fi-plan{grid-template-columns:repeat(2,minmax(0,1fr))}#fbIns .fi-wow{gap:3px}#fbIns .fi-wow .bars{height:120px}#fbIns .fi-wow .bars i span{display:none}}
 /* การ์ดในหน้าต่าง Facebook CSV */
 #fbInsCard{margin:4px 0 14px;padding:14px 16px;border:1px solid rgba(0,196,255,.45);border-radius:14px;background:linear-gradient(135deg,rgba(0,196,255,.14),transparent 60%),#11181b}
 #fbInsCard .k{font-size:12px;color:#00c4ff;font-weight:600}
@@ -7502,10 +7524,14 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):
   <div class="fi-head">
     <h2 id="fbInsTitle">วิเคราะห์เพจ Facebook รายเดือน<small id="fbInsSub">กำลังโหลด…</small><small id="fbInsLive"></small></h2>
     <div class="fi-ctl">
-      <label>เดือน <select id="fbInsMonth"></select></label>
-      <label>เทียบกับ <select id="fbInsCmp"></select></label>
+      <div class="fi-seg" id="fbInsView" role="group" aria-label="มุมมอง"><button type="button" data-v="month" aria-pressed="true">รายเดือน</button><button type="button" data-v="week" aria-pressed="false">รายสัปดาห์ · เวลาโพสต์</button></div>
+      <label id="fbInsMonthLab">เดือน <select id="fbInsMonth"></select></label>
+      <label id="fbInsCmpLab">เทียบกับ <select id="fbInsCmp"></select></label>
+      <label id="fbInsWeekLab" style="display:none">สัปดาห์ <select id="fbInsWeek"></select></label>
       <label>วัดจาก <select id="fbInsMetric"><option value="reach">ผู้ชม (การเข้าถึง)</option><option value="views">ยอดดู</option><option value="eng">การโต้ตอบ</option><option value="er">อัตราโต้ตอบ %</option></select></label>
       <div class="fi-seg" role="group" aria-label="ประเภทโพสต์"><button type="button" data-t="all" aria-pressed="true">ทั้งหมด</button><button type="button" data-t="clip" aria-pressed="false">คลิป</button><button type="button" data-t="photo" aria-pressed="false">รูปภาพ</button></div>
+      <button type="button" class="fi-btn" id="fbInsReload" title="อ่านข้อมูลล่าสุดที่ซิงค์จากเพจ (Meta API ทุกชั่วโมง) และไฟล์ CSV">↻ ข้อมูลล่าสุด</button>
+      <button type="button" class="fi-btn pri" id="fbInsSheet">🖨 ใบวิเคราะห์สรุป</button>
       <button type="button" class="fi-x" id="fbInsClose" aria-label="ปิด">✕</button>
     </div>
   </div>
@@ -7782,6 +7808,180 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):
     return h + '</table><p class="fi-small">ค่ากลาง' + MLABEL[metric] + 'ต่อโพสต์ · ตัวเลขเล็ก = จำนวนโพสต์ · กรอบเหลือง = ช่วงที่ดีที่สุด: <b>' + DOWF[+bp[0]] + ' ' + SLOTS[+bp[1]][0] + ' น.</b></p>';
   }
 
+  /* ---------- รายสัปดาห์ · เทียบรายวัน · ช่วงเวลาที่ควรโพสต์ ---------- */
+  /* ค่าอ้างอิงภายนอก ใช้เติมเฉพาะช่องที่โพสต์ของเพจยังน้อย (ข้อมูลของเพจมีน้ำหนักมากกว่าเสมอ) */
+  var REFS = [
+    ['Buffer', 'https://buffer.com/resources/best-time-to-post-on-facebook/', '14 ล้านโพสต์ · 2026', 'พฤหัส 09:00 ดีที่สุด · พุธดีโดยรวม · เสาร์อ่อนสุด'],
+    ['Sprout Social', 'https://sproutsocial.com/insights/best-times-to-post-on-facebook/', 'อัปเดต มี.ค. 2026', 'อังคาร–พุธ 12:00–20:00 · อาทิตย์อ่อนสุด'],
+    ['Iconosquare', 'https://www.iconosquare.com/blog/best-time-to-post-on-facebook', '1.9 ล้านโพสต์', 'เสาร์–อาทิตย์ 19:00–22:00 ดีสุด (ฐานผู้ชมยุโรป/อเมริกา)'],
+    ['Dash Social', 'https://www.dashsocial.com/blog/best-time-to-post-on-facebook', '1.4 ล้านโพสต์', 'โดยรวม 21:00 · Reels 20:00–23:00'],
+    ['Marketing Oops', 'https://www.marketingoops.com/reports/infographic-reports/infographic-when-to-post-on-social-media', 'ข้อมูลไทย (เก่า)', 'วันทำงาน 06:00–08:00 และ 14:00–17:00']
+  ];
+  function prior(d, s, type) {
+    var m = 1;
+    if (s === 0) m *= .6; if (s === 1) m *= 1.08; if (s === 2 && (d === 2 || d === 3)) m *= 1.06;
+    if ((s === 3 || s === 4) && d < 5) m *= 1.04; if (s === 5) m *= type === 'clip' ? 1.15 : 1.08; if (s === 6) m *= type === 'clip' ? 1.06 : .95;
+    if (d === 5 && s < 5) m *= .95; return m;
+  }
+  function v0(p) { return val(p); }
+  function fv(x) { return x == null || !isFinite(x) ? '–' : S.metric === 'er' ? fmt(x, 1) + '%' : short(x); }
+  function wkOf(t) { return Date.UTC(t.y, t.m, t.d) - t.dow * 864e5; }
+  function wkLabel(ms, yr) { var a = new Date(ms), b = new Date(ms + 6 * 864e5); return a.getUTCDate() + ' ' + TH_M[a.getUTCMonth()] + ' – ' + b.getUTCDate() + ' ' + TH_M[b.getUTCMonth()] + (yr === false ? '' : ' ' + (b.getUTCFullYear() + 543)); }
+  function pctTxt(a, b) { var p = pct(a, b); if (p == null) return { c: 'flat', t: '–', p: null }; var c = p > 3 ? 'up' : p < -3 ? 'down' : 'flat'; return { c: c, t: (p > 0 ? '▲ +' : p < 0 ? '▼ −' : '≈ ') + fmt(Math.abs(p), 0) + '%', p: p }; }
+  function confOf(n) { return n >= 6 ? ['h', 'มั่นใจสูง'] : n >= 3 ? ['m', 'ปานกลาง'] : ['l', 'ข้อมูลน้อย']; }
+  function weekModel() {
+    var all = S.posts || [], posts = ofType(all), nowWk = wkOf(bkkDay(0)), seen = {};
+    all.forEach(function (p) { seen[wkOf(p.t)] = 1; });
+    var keys = Object.keys(seen).map(Number).sort(function (a, b) { return b - a; });
+    if (!S.week || keys.indexOf(S.week) < 0) S.week = keys[0] === nowWk && keys[1] ? keys[1] : keys[0];
+    var cur = S.week, prv = cur - 7 * 864e5, end = cur + 7 * 864e5, since = cur - 11 * 7 * 864e5;
+    var inW = function (w) { return posts.filter(function (p) { return wkOf(p.t) === w; }); };
+    var C = inW(cur), P = inW(prv);
+    var days = DOWF.map(function (_, d) {
+      var c = C.filter(function (p) { return p.t.dow === d; }), q = P.filter(function (p) { return p.t.dow === d; });
+      return { c: c, p: q, cm: median(c.map(v0)), pm: median(q.map(v0)), top: c.filter(function (p) { return val(p) != null; }).sort(function (x, y) { return val(y) - val(x); })[0] || null };
+    });
+    var win = function (list) { var l = list.filter(function (p) { var w = wkOf(p.t); return w >= since && w < end && val(p) != null; }); return l.length >= 20 ? l : list.filter(function (p) { return wkOf(p.t) < end && val(p) != null; }); };
+    var hist = win(posts), histAll = win(all), overall = median(hist.map(v0)) || 0, K0 = 3, cells = [], flat = [];
+    for (var d = 0; d < 7; d++) {
+      cells[d] = [];
+      for (var s = 0; s < SLOTS.length; s++) {
+        var arr = hist.filter(function (p) { return p.t.dow === d && slotOf(p.t.h) === s; }).map(v0), n = arr.length, md = median(arr), pr = overall * prior(d, s, S.type);
+        var c = { d: d, s: s, n: n, med: md, score: n ? (n * md + K0 * pr) / (n + K0) : pr };
+        cells[d][s] = c; flat.push(c);
+      }
+    }
+    var scores = flat.map(function (c) { return c.score; }), mx = Math.max.apply(null, scores), mn = Math.min.apply(null, scores);
+    var best = flat.filter(function (c) { return c.s > 0 && c.n > 0; }).sort(function (x, y) { return (y.n >= 3) - (x.n >= 3) || y.score - x.score; }).slice(0, 5);
+    var ptypes = ['clip', 'photo'].filter(function (ty) { return histAll.some(function (p) { return p.type === ty; }); });
+    var plan = DOWF.map(function (_, d) {
+      return ptypes.map(function (ty) {
+        var tp = histAll.filter(function (p) { return p.type === ty; }), ov = median(tp.map(v0)) || 0, bs = -1, bi = 1, bn = 0;
+        for (var s = 1; s < SLOTS.length; s++) {
+          var a = tp.filter(function (p) { return p.t.dow === d && slotOf(p.t.h) === s; }).map(v0), sc = a.length ? (a.length * median(a) + K0 * ov * prior(d, s, ty)) / (a.length + K0) : ov * prior(d, s, ty);
+          if (sc > bs) { bs = sc; bi = s; bn = a.length; }
+        }
+        return { ty: ty, s: bi, score: bs, n: bn };
+      }).sort(function (x, y) { return y.score - x.score; });
+    });
+    var typeRows = ['clip', 'photo', 'link', 'text', 'other'].map(function (ty) {
+      var l = histAll.filter(function (p) { return p.type === ty; }); if (!l.length) return null;
+      var bs = null, bi = -1;
+      for (var s = 1; s < SLOTS.length; s++) { var a = l.filter(function (p) { return slotOf(p.t.h) === s; }).map(v0); if (a.length >= 3 && (bs == null || median(a) > bs)) { bs = median(a); bi = s; } }
+      return { ty: ty, n: l.length, med: median(l.map(v0)), best: bi };
+    }).filter(Boolean);
+    var trend = []; for (var i = 7; i >= 0; i--) { var w = cur - i * 7 * 864e5, l = inW(w); trend.push({ w: w, n: l.length, med: median(l.map(v0)) }); }
+    var night = hist.filter(function (p) { return slotOf(p.t.h) === 0; });
+    return { keys: keys, nowWk: nowWk, cur: cur, prv: prv, C: C, P: P, a: agg(C), b: agg(P), days: days, cells: cells, mx: mx, mn: mn, best: best, plan: plan, typeRows: typeRows, trend: trend, overall: overall, histN: hist.length, night: night };
+  }
+  function weekNotes(W) {
+    var out = [], m = MLABEL[S.metric], d0 = pctTxt(W.a.med, W.b.med);
+    out.push('สัปดาห์นี้' + m + 'กลางต่อโพสต์ <span class="' + d0.c + '">' + d0.t + '</span> เทียบสัปดาห์ก่อน · โพสต์ ' + W.a.n + ' ชิ้น (สัปดาห์ก่อน ' + W.b.n + ' ชิ้น)');
+    var both = W.days.map(function (x, d) { return { d: d, p: pct(x.cm, x.pm) }; }).filter(function (x) { return x.p != null; }).sort(function (x, y) { return y.p - x.p; });
+    if (both.length >= 2) { var u = pctTxt(1 + both[0].p / 100, 1), dn = pctTxt(1 + both[both.length - 1].p / 100, 1); out.push('วันที่ดีขึ้นมากที่สุด <b>วัน' + DOWF[both[0].d] + '</b> <span class="' + u.c + '">' + u.t + '</span> · ลดลงมากที่สุด <b>วัน' + DOWF[both[both.length - 1].d] + '</b> <span class="' + dn.c + '">' + dn.t + '</span>'); }
+    var empty = W.days.map(function (x, d) { return x.c.length ? null : DOWF[d]; }).filter(Boolean);
+    if (empty.length && empty.length < 7) out.push('สัปดาห์นี้ไม่มีโพสต์วัน' + empty.join(', ') + ' · ลองเติมช่วงเวลาที่แนะนำของวันนั้น');
+    if (W.best[0]) { var b = W.best[0]; out.push('ช่วงที่ได้ผลดีที่สุดใน 12 สัปดาห์: <b>วัน' + DOWF[b.d] + ' ' + slotName(b.s) + '</b> ค่ากลาง ~' + fv(b.score) + ' (' + b.n + ' โพสต์)'); }
+    var tr = W.typeRows.filter(function (t) { return t.med != null && t.n >= 3; }).sort(function (x, y) { return y.med - x.med; });
+    if (tr.length > 1 && tr[tr.length - 1].med) out.push('<b>' + TYPE_LABEL[tr[0].ty] + '</b> ได้' + m + 'กลางสูงสุด (' + fv(tr[0].med) + ') มากกว่า' + TYPE_LABEL[tr[tr.length - 1].ty] + ' ' + fmt(tr[0].med / tr[tr.length - 1].med, 1) + ' เท่า');
+    if (W.night.length) out.push('มีโพสต์ช่วง 00–06 น. ' + W.night.length + ' ชิ้นใน 12 สัปดาห์ · ค่ากลาง ' + fv(median(W.night.map(v0))) + ' เทียบค่ากลางเพจ ' + fv(W.overall) + ' · ควรตั้งเวลาโพสต์ล่วงหน้าแทน');
+    if (W.histN < 30) out.push('<span class="fi-mut">ข้อมูลย้อนหลังยังมี ' + W.histN + ' โพสต์ · ช่องที่มีโพสต์น้อยจึงใช้ค่าอ้างอิงจากภายนอกช่วยมากขึ้น</span>');
+    return out;
+  }
+  function slotName(s) { return SLOTS[s][0] + ' น.'; }
+  function weekKpis(W) {
+    return [['โพสต์', W.a.n, W.b.n, 'n'], [MLABEL[S.metric] + (S.metric === 'er' ? ' (ค่ากลาง)' : 'รวม'), S.metric === 'er' ? W.a.med : W.a[S.metric], S.metric === 'er' ? W.b.med : W.b[S.metric], 'm'], ['ค่ากลาง' + MLABEL[S.metric] + '/โพสต์', W.a.med, W.b.med, 'm'], S.metric === 'reach' ? ['ยอดดูรวม', W.a.views, W.b.views, 's'] : ['ผู้ชมรวม', W.a.reach, W.b.reach, 's'], ['การโต้ตอบรวม', W.a.eng, W.b.eng, 's']];
+  }
+  function kv(x, k) { return k === 'n' ? fmt(x) : k === 'm' ? fv(x) : short(x); }
+  function renderWeek() {
+    var body = $('fbInsBody'), W = weekModel(), h = '';
+    $('fbInsWeek').innerHTML = W.keys.slice(0, 26).map(function (k) { return '<option value="' + k + '"' + (k === W.cur ? ' selected' : '') + '>' + wkLabel(k) + (k === W.nowWk ? ' (สัปดาห์นี้ · ยังไม่ครบ)' : '') + '</option>'; }).join('');
+    h += '<div class="fi-kpis fi-k5">' + weekKpis(W).map(function (k) { var d = pctTxt(k[1], k[2]); return '<div class="fi-kpi"><div class="l">' + k[0] + '</div><div class="v">' + kv(k[1], k[3]) + '</div><div class="c"><span class="' + d.c + '">' + d.t + '</span> จาก ' + kv(k[2], k[3]) + '</div></div>'; }).join('') + '</div>';
+    var mx = 0; W.days.forEach(function (x) { mx = Math.max(mx, x.cm || 0, x.pm || 0); }); mx = mx || 1;
+    h += '<div class="fi-g2"><div class="fi-box"><h3>เทียบสัปดาห์ แยกรายวัน<span>ค่ากลาง' + MLABEL[S.metric] + 'ต่อโพสต์ · ' + wkLabel(W.cur, false) + ' เทียบ ' + wkLabel(W.prv, false) + '</span></h3>' +
+      '<div class="fi-wow">' + W.days.map(function (x, d) {
+        var t = x.c.length && x.p.length ? pctTxt(x.cm, x.pm) : { c: 'flat', t: x.c.length ? 'ใหม่' : 'ไม่มีโพสต์' };
+        return '<div class="col"><div class="bars"><i class="p" style="height:' + ((x.pm || 0) / mx * 100).toFixed(1) + '%" title="สัปดาห์ก่อน ' + fv(x.pm) + ' · ' + x.p.length + ' โพสต์"></i><i class="c" style="height:' + ((x.cm || 0) / mx * 100).toFixed(1) + '%" title="สัปดาห์นี้ ' + fv(x.cm) + ' · ' + x.c.length + ' โพสต์">' + (x.c.length ? '<span>' + fv(x.cm) + '</span>' : '') + '</i></div><b>' + DOW[d] + '</b><span class="' + t.c + '">' + t.t + '</span></div>';
+      }).join('') + '</div><p class="fi-small"><span style="color:var(--i-a)">■</span> สัปดาห์นี้ &nbsp; <span style="color:#4a5457">■</span> สัปดาห์ก่อน</p>' +
+      '<div class="fi-scroll"><table><tr><th>วัน</th><th>โพสต์ นี้/ก่อน</th><th>ค่ากลาง นี้</th><th>ก่อน</th><th>เปลี่ยน</th><th style="text-align:left">โพสต์เด่นของวัน</th></tr>' + W.days.map(function (x, d) {
+        var t = x.c.length && x.p.length ? pctTxt(x.cm, x.pm) : { c: 'flat', t: '–' };
+        return '<tr><td>' + DOWF[d] + '</td><td>' + x.c.length + ' / ' + x.p.length + '</td><td>' + fv(x.cm) + '</td><td>' + fv(x.pm) + '</td><td class="' + t.c + '">' + t.t + '</td><td style="text-align:left;max-width:260px;overflow:hidden;text-overflow:ellipsis" title="' + (x.top ? esc(x.top.title) : '') + '">' + (x.top ? '<span class="fi-tag' + (x.top.type === 'clip' ? ' clip' : '') + '">' + TYPE_LABEL[x.top.type] + '</span> ' + esc(x.top.title.slice(0, 48)) + ' <span class="fi-mut">' + pad2(x.top.t.h) + ':' + pad2(x.top.t.mi) + '</span>' : '<span class="fi-mut">–</span>') + '</td></tr>';
+      }).join('') + '</table></div></div>' +
+      '<div class="fi-box"><h3>ข้อสังเกตอัตโนมัติ<span>คำนวณจากข้อมูลจริงของเพจ</span></h3><ul class="fi-list">' + weekNotes(W).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div></div>';
+    var tm = 0, tn = 0; W.trend.forEach(function (x) { tm = Math.max(tm, x.med || 0); tn = Math.max(tn, x.n); }); tm = tm || 1; tn = tn || 1;
+    var TW = 960, TH = 170, bw = (TW - 40) / W.trend.length, pts = W.trend.map(function (x, i) { return [20 + bw * i + bw / 2, x.med == null ? null : TH - 30 - (x.med / tm) * (TH - 64)]; }), line = pts.filter(function (p) { return p[1] != null; });
+    h += '<div class="fi-box"><h3>แนวโน้ม 8 สัปดาห์<span>เส้น = ค่ากลาง' + MLABEL[S.metric] + 'ต่อโพสต์ · แท่ง = จำนวนโพสต์</span></h3><svg viewBox="0 0 ' + TW + ' ' + TH + '" width="100%" role="img" aria-label="แนวโน้มรายสัปดาห์">' +
+      W.trend.map(function (x, i) { var bh = x.n / tn * (TH - 80), cx = 20 + bw * i + bw / 2; return '<rect x="' + (cx - bw * .2).toFixed(1) + '" y="' + (TH - 30 - bh).toFixed(1) + '" width="' + (bw * .4).toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + (x.w === W.cur ? 'rgba(0,196,255,.28)' : '#1f2425') + '"/><text x="' + cx + '" y="' + (TH - 12) + '" text-anchor="middle">' + wkLabel(x.w, false).split(' – ')[0] + '</text><text x="' + cx + '" y="' + (TH - 34 - bh) + '" text-anchor="middle" style="fill:#6a797c">' + x.n + ' โพสต์</text>'; }).join('') +
+      (line.length > 1 ? '<polyline fill="none" stroke="#00c4ff" stroke-width="2.5" points="' + line.map(function (p) { return p.join(','); }).join(' ') + '"/>' : '') +
+      pts.map(function (p, i) { return p[1] == null ? '' : '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" fill="' + (W.trend[i].w === W.cur ? '#fff' : '#00c4ff') + '"/><text x="' + p[0] + '" y="' + (p[1] - 9) + '" text-anchor="middle" style="fill:#f1f8fa;font-weight:600">' + fv(W.trend[i].med) + '</text>'; }).join('') + '</svg></div>';
+    var bestSet = {}; W.best.slice(0, 3).forEach(function (b) { bestSet[b.d + '-' + b.s] = 1; });
+    h += '<div class="fi-g2"><div class="fi-box"><h3>วัน × ช่วงเวลา<span>ค่ากลาง' + MLABEL[S.metric] + 'ต่อโพสต์ 12 สัปดาห์ · เวลาไทย' + (S.type !== 'all' ? ' · เฉพาะ' + TYPE_LABEL[S.type] : '') + '</span></h3><div class="fi-scroll"><table class="fi-heat fi-wheat"><tr><th></th>' + SLOTS.map(function (s) { return '<th>' + s[0] + '</th>'; }).join('') + '</tr>' +
+      W.cells.map(function (r, d) { return '<tr><th>' + DOW[d] + '</th>' + r.map(function (c) { var x = (c.score - W.mn) / ((W.mx - W.mn) || 1); return '<td class="' + (c.n < 3 ? 'low ' : '') + (bestSet[c.d + '-' + c.s] ? 'best' : '') + '" style="background:rgba(0,196,255,' + (.06 + x * .7).toFixed(2) + ')" title="' + DOWF[c.d] + ' ' + SLOTS[c.s][0] + ' น. · ' + c.n + ' โพสต์ · ค่ากลางจริง ' + fv(c.med) + ' · ค่าที่ปรับแล้ว ' + fv(c.score) + '">' + fv(c.score) + '<br><span style="opacity:.6">' + c.n + '</span></td>'; }).join('') + '</tr>'; }).join('') +
+      '</table></div><p class="fi-small">ตัวเลขใหญ่ = ค่ากลางที่ปรับแล้ว · ตัวเลขเล็ก = จำนวนโพสต์ · กรอบประ = โพสต์น้อยกว่า 3 ชิ้น (ผสมค่าอ้างอิงภายนอก) · กรอบเหลือง = 3 ช่วงที่แนะนำ</p></div>' +
+      '<div class="fi-box"><h3>ช่วงเวลาที่ควรโพสต์<span>จัดอันดับจากข้อมูลเพจ · ช่องที่มีข้อมูลพอขึ้นก่อน</span></h3><div class="fi-best">' + (W.best.length ? W.best.map(function (b, i) { var c = confOf(b.n), lift = W.overall ? (b.score / W.overall - 1) * 100 : 0; return '<div class="row"><span class="rk">' + (i + 1) + '</span><div><b>วัน' + DOWF[b.d] + ' · ' + slotName(b.s) + '</b><small>ค่ากลาง ~' + fv(b.score) + ' · ' + (lift >= 0 ? 'สูงกว่า' : 'ต่ำกว่า') + 'ค่ากลางเพจ ' + fmt(Math.abs(lift)) + '% · ' + b.n + ' โพสต์</small></div><span class="fi-conf ' + c[0] + '">' + c[1] + '</span></div>'; }).join('') : '<p class="fi-small">ยังไม่มีข้อมูลพอ</p>') + '</div></div></div>';
+    h += '<div class="fi-box"><h3>แผนโพสต์สัปดาห์หน้าที่แนะนำ<span>ช่วงที่ดีที่สุดของแต่ละวัน แยกตามรูปแบบโพสต์ · ใช้วางตารางคอนเทนต์ได้ทันที</span></h3><div class="fi-plan">' + W.plan.map(function (p, d) { return '<div><b>' + DOWF[d] + '</b>' + (p.length ? p.map(function (x) { return '<span><em>' + TYPE_LABEL[x.ty] + '</em>' + slotName(x.s) + '</span>'; }).join('') : '<span class="fi-mut">–</span>') + '</div>'; }).join('') + '</div></div>';
+    var tmax = Math.max.apply(null, W.typeRows.map(function (t) { return t.med || 0; }).concat([1]));
+    h += '<div class="fi-g2e"><div class="fi-box"><h3>รูปแบบโพสต์ × ช่วงเวลาที่ได้ผล<span>12 สัปดาห์ · ทุกรูปแบบ</span></h3><div class="fi-scroll"><table><tr><th>รูปแบบ</th><th>โพสต์</th><th>ค่ากลาง</th><th style="width:30%"></th><th>ช่วงที่ดีที่สุด</th></tr>' + W.typeRows.map(function (t) { return '<tr><td>' + TYPE_LABEL[t.ty] + '</td><td>' + t.n + '</td><td>' + fv(t.med) + '</td><td><div class="fi-bar"><i style="width:' + ((t.med || 0) / tmax * 100).toFixed(1) + '%"></i></div></td><td>' + (t.best >= 0 ? slotName(t.best) : '<span class="fi-mut">ข้อมูลยังน้อย</span>') + '</td></tr>'; }).join('') + '</table></div></div>' +
+      '<div class="fi-box"><h3>ข้อมูลอ้างอิงจากภายนอก<span>ใช้เติมช่องที่โพสต์น้อยเท่านั้น</span></h3><div class="fi-scroll"><table class="fi-refs"><tr><th>แหล่ง</th><th style="text-align:left">ข้อสรุป</th></tr>' + REFS.map(function (r) { return '<tr><td><a href="' + r[1] + '" target="_blank" rel="noopener noreferrer">' + r[0] + '</a><br><span class="fi-mut">' + r[2] + '</span></td><td style="text-align:left;white-space:normal">' + r[3] + '</td></tr>'; }).join('') + '</table></div><p class="fi-small">แต่ละแหล่งสรุปไม่ตรงกันเพราะกลุ่มผู้ชมต่างกัน ระบบจึงจัดอันดับจาก<b>ค่ากลางของเพจเอง</b>ก่อนเสมอ</p></div></div>';
+    body.innerHTML = h;
+  }
+
+  /* ---------- ใบวิเคราะห์สรุป A4 พื้นขาว (หน้าต่างใหม่ พร้อมพิมพ์) ---------- */
+  var SHEET_CSS = '@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap");*{box-sizing:border-box;margin:0;padding:0}body{font-family:"IBM Plex Sans Thai","Sukhumvit Set","Noto Sans Thai",sans-serif;background:#d9dee8;color:#14213d;-webkit-font-smoothing:antialiased}' +
+    '.bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;justify-content:center;align-items:center;padding:10px;background:rgba(255,255,255,.95);border-bottom:1px solid #e3e7ee}.bar button{font:inherit;font-size:13px;font-weight:600;border-radius:999px;padding:8px 16px;border:1px solid #d5dbe6;background:#fff;color:#14213d;cursor:pointer}.bar button.pri{background:linear-gradient(135deg,#3b82f6,#7c5cff);border-color:transparent;color:#fff}.bar small{color:#6b7484;font-size:12px}' +
+    '.sheets{display:flex;flex-direction:column;align-items:center;gap:20px;padding:24px 10px 60px}.a4{width:210mm;height:297mm;background:#fff;padding:13mm 13mm 10mm;box-shadow:0 10px 40px rgba(20,33,61,.18);display:flex;flex-direction:column;overflow:hidden;font-size:9pt}' +
+    '.sh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #14213d;padding-bottom:3mm;margin-bottom:3mm}.br{font-size:7.5pt;letter-spacing:.16em;color:#2f6bff;font-weight:700}h2{font-size:17pt;line-height:1.2}.sh .r{text-align:right;font-size:8pt;color:#4b5565;line-height:1.55}' +
+    'h3{font-size:10.5pt;margin:3.6mm 0 2mm;display:flex;align-items:center;gap:2mm}h3 i{font-style:normal;display:inline-grid;place-items:center;width:5mm;height:5mm;border-radius:50%;background:#14213d;color:#fff;font-size:7.5pt}h3 small{font-weight:400;color:#7b8494;font-size:7.5pt}' +
+    '.k{display:grid;grid-template-columns:repeat(5,1fr);gap:2.5mm}.k div{border:1px solid #e3e7ee;border-radius:2.5mm;padding:2.5mm 3mm;background:#f6f8fc}.k small{display:block;font-size:7pt;color:#4b5565}.k b{font-size:13pt}.k em{font-style:normal;font-size:7.5pt;font-weight:600;display:block}' +
+    '.up{color:#0f8a5f}.down{color:#c2264b}.flat{color:#7b8494}.muted{color:#7b8494}table{width:100%;border-collapse:collapse;font-size:8pt}th{font-size:7pt;color:#4b5565;text-align:right;padding:1.3mm 2mm;border-bottom:1.2px solid #cfd6e2;background:#f6f8fc;font-weight:600}td{padding:1.3mm 2mm;border-bottom:1px solid #eef1f5;text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}' +
+    '.hm{display:grid;grid-template-columns:12mm repeat(7,1fr);gap:.8mm;font-size:7pt}.hm div{height:8.4mm;border-radius:1.2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.hm .h{height:auto;color:#6b7484;padding-bottom:.5mm}.hm .d{align-items:flex-start;font-weight:600}.hm .bx{outline:1.4px solid #14213d;outline-offset:-1px}.hm .lo{border:1px dashed #b7c0d0}' +
+    '.two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}ol{padding-left:5mm}li{margin:1mm 0;line-height:1.5}.box{border:1px solid #e3e7ee;border-radius:2.5mm;padding:3mm}' +
+    '.pl{display:grid;grid-template-columns:repeat(7,1fr);gap:1.6mm}.pl div{border:1px solid #e3e7ee;border-radius:2mm;padding:2mm;font-size:7.4pt;min-height:19mm}.pl b{display:block;font-size:8pt;margin-bottom:1mm}.pl span{display:block;background:#eef4ff;border-radius:1.4mm;padding:.8mm 1.4mm;margin-top:1mm}' +
+    '.wow{display:grid;grid-template-columns:repeat(7,1fr);gap:2mm;align-items:end}.wow .c{display:flex;flex-direction:column;align-items:center;gap:1mm;font-size:7pt}.wow .bb{display:flex;gap:.8mm;align-items:flex-end;height:26mm}.wow .bb i{display:block;width:4mm;border-radius:1mm 1mm 0 0}' +
+    '.foot{margin-top:auto;border-top:1px solid #e3e7ee;padding-top:2.5mm;display:flex;justify-content:space-between;font-size:7pt;color:#7b8494}' +
+    '@media print{@page{size:A4 portrait;margin:0}body{background:#fff}.bar{display:none}.sheets{padding:0;gap:0;display:block}.a4{box-shadow:none;break-after:page}.a4:last-child{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}@media screen and (max-width:860px){.sheets{zoom:.45}}';
+  function heatLight(x) { var st = [[240, 244, 250], [200, 220, 255], [120, 165, 255], [150, 120, 250], [232, 121, 249]]; x = Math.max(0, Math.min(1, x)) * (st.length - 1); var i = Math.min(st.length - 2, Math.floor(x)), f = x - i, a = st[i], b = st[i + 1]; return 'rgb(' + a.map(function (v, j) { return Math.round(v + (b[j] - v) * f); }).join(',') + ')'; }
+  function sheetHtml(W) {
+    var now = bkkDay(0), printed = now.d + ' ' + TH_M[now.m] + ' ' + (now.y + 543), pg = S.live && S.live.page ? esc(S.live.page) : 'เพจ Facebook ที่ดูแล';
+    var head = function (n) { return '<div class="sh"><div><div class="br">ATHITSTUDIO · FACEBOOK INSIGHT REPORT</div><h2>ใบวิเคราะห์สรุปผลคอนเทนต์รายสัปดาห์</h2><div class="muted">' + pg + ' · ' + wkLabel(W.cur) + ' เทียบ ' + wkLabel(W.prv) + '</div></div><div class="r">วัดจาก: <b>' + MLABEL[S.metric] + '</b><br>รูปแบบ: ' + (S.type === 'all' ? 'ทุกโพสต์' : TYPE_LABEL[S.type]) + '<br>พิมพ์ ' + printed + ' · หน้า ' + n + '/2</div></div>'; };
+    var foot = '<div class="foot"><span>ที่มา: ' + (S.live ? 'Meta Graph API (ซิงค์อัตโนมัติ) + ' : '') + 'ไฟล์ CSV ที่นำเข้า ' + S.files + ' ไฟล์ · เวลาไทย</span><span>ATHITStudio Content Planner</span></div>';
+    var kp = '<div class="k">' + weekKpis(W).map(function (k) { var d = pctTxt(k[1], k[2]); return '<div><small>' + k[0] + '</small><b>' + kv(k[1], k[3]) + '</b><em class="' + d.c + '">' + d.t + ' · ก่อน ' + kv(k[2], k[3]) + '</em></div>'; }).join('') + '</div>';
+    var mx = 0; W.days.forEach(function (x) { mx = Math.max(mx, x.cm || 0, x.pm || 0); }); mx = mx || 1;
+    var wow = '<div class="wow">' + W.days.map(function (x, d) { var t = x.c.length && x.p.length ? pctTxt(x.cm, x.pm) : { c: 'flat', t: x.c.length ? 'ใหม่' : '–' }; return '<div class="c"><div class="bb"><i style="height:' + ((x.pm || 0) / mx * 26).toFixed(1) + 'mm;background:#cfd6e2"></i><i style="height:' + ((x.cm || 0) / mx * 26).toFixed(1) + 'mm;background:#2f6bff"></i></div><b>' + DOW[d] + '</b><span class="' + t.c + '">' + t.t + '</span></div>'; }).join('') + '</div>';
+    var tbl = '<table><tr><th>วัน</th><th>โพสต์ นี้/ก่อน</th><th>ค่ากลาง นี้</th><th>ก่อน</th><th>เปลี่ยน</th></tr>' + W.days.map(function (x, d) { var t = x.c.length && x.p.length ? pctTxt(x.cm, x.pm) : { c: 'flat', t: '–' }; return '<tr><td>' + DOWF[d] + '</td><td>' + x.c.length + ' / ' + x.p.length + '</td><td>' + fv(x.cm) + '</td><td>' + fv(x.pm) + '</td><td class="' + t.c + '">' + t.t + '</td></tr>'; }).join('') + '</table>';
+    var trend = '<table><tr><th>สัปดาห์</th>' + W.trend.map(function (x) { return '<th>' + wkLabel(x.w, false).split(' – ')[0] + '</th>'; }).join('') + '</tr><tr><td>โพสต์</td>' + W.trend.map(function (x) { return '<td>' + x.n + '</td>'; }).join('') + '</tr><tr><td>ค่ากลาง</td>' + W.trend.map(function (x) { return '<td>' + fv(x.med) + '</td>'; }).join('') + '</tr></table>';
+    var tops = W.C.filter(function (p) { return val(p) != null; }).sort(function (x, y) { return val(y) - val(x); }).slice(0, 5);
+    var topT = '<table><tr><th>#</th><th style="text-align:left">โพสต์</th><th>วัน · เวลา</th><th>รูปแบบ</th><th>' + MLABEL[S.metric] + '</th></tr>' + (tops.length ? tops.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td style="text-align:left;max-width:90mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.title.slice(0, 80)) + '</td><td>' + DOW[p.t.dow] + ' ' + pad2(p.t.h) + ':' + pad2(p.t.mi) + '</td><td>' + TYPE_LABEL[p.type] + '</td><td>' + fv(val(p)) + '</td></tr>'; }).join('') : '<tr><td colspan="5" class="muted">ไม่มีโพสต์ในสัปดาห์นี้</td></tr>') + '</table>';
+    var bestSet = {}; W.best.slice(0, 3).forEach(function (b) { bestSet[b.d + '-' + b.s] = 1; });
+    var hm = '<div class="hm"><div class="h"></div>' + SLOTS.map(function (s) { return '<div class="h">' + s[0] + '</div>'; }).join('') + W.cells.map(function (r, d) { return '<div class="d">' + DOW[d] + '</div>' + r.map(function (c) { var x = (c.score - W.mn) / ((W.mx - W.mn) || 1); return '<div class="' + (bestSet[c.d + '-' + c.s] ? 'bx ' : '') + (c.n < 3 ? 'lo' : '') + '" style="background:' + heatLight(x) + ';color:' + (x > .7 ? '#fff' : '#14213d') + '"><b>' + fv(c.score) + '</b><span style="opacity:.7">' + c.n + '</span></div>'; }).join(''); }).join('') + '</div>';
+    var best = '<table><tr><th>#</th><th style="text-align:left">วัน · ช่วงเวลา</th><th>ค่ากลาง</th><th>โพสต์</th><th>ความมั่นใจ</th></tr>' + W.best.map(function (b, i) { return '<tr><td>' + (i + 1) + '</td><td style="text-align:left">' + DOWF[b.d] + ' · ' + slotName(b.s) + '</td><td>' + fv(b.score) + '</td><td>' + b.n + '</td><td>' + confOf(b.n)[1] + '</td></tr>'; }).join('') + '</table>';
+    var types = '<table><tr><th>รูปแบบ</th><th>โพสต์</th><th>ค่ากลาง</th><th>ช่วงที่ดีที่สุด</th></tr>' + W.typeRows.map(function (t) { return '<tr><td>' + TYPE_LABEL[t.ty] + '</td><td>' + t.n + '</td><td>' + fv(t.med) + '</td><td>' + (t.best >= 0 ? slotName(t.best) : 'ข้อมูลยังน้อย') + '</td></tr>'; }).join('') + '</table>';
+    var plan = '<div class="pl">' + W.plan.map(function (p, d) { return '<div><b>' + DOWF[d] + '</b>' + p.map(function (x) { return '<span>' + TYPE_LABEL[x.ty] + '<br>' + slotName(x.s) + '</span>'; }).join('') + '</div>'; }).join('') + '</div>';
+    var notes = '<ol>' + weekNotes(W).map(function (x) { return '<li>' + x.replace(/class="fi-mut"/g, 'class="muted"') + '</li>'; }).join('') + '</ol>';
+    return '<section class="a4">' + head(1) + '<h3><i>1</i>ภาพรวมสัปดาห์</h3>' + kp +
+      '<h3><i>2</i>เทียบสัปดาห์ แยกรายวัน <small>น้ำเงิน = สัปดาห์นี้ · เทา = สัปดาห์ก่อน · ค่ากลาง' + MLABEL[S.metric] + 'ต่อโพสต์</small></h3><div class="two"><div class="box">' + wow + '</div><div>' + tbl + '</div></div>' +
+      '<h3><i>3</i>แนวโน้ม 8 สัปดาห์</h3>' + trend + '<h3><i>4</i>โพสต์เด่นของสัปดาห์</h3>' + topT +
+      '<h3><i>5</i>ข้อสังเกตสำคัญ</h3><div class="box">' + notes + '</div>' + foot + '</section>' +
+      '<section class="a4">' + head(2) + '<h3><i>6</i>วัน × ช่วงเวลา <small>ค่ากลาง' + MLABEL[S.metric] + ' 12 สัปดาห์ · ตัวเลขเล็ก = จำนวนโพสต์ · กรอบดำ = 3 ช่วงที่แนะนำ · กรอบประ = ข้อมูลน้อย</small></h3>' + hm +
+      '<div class="two"><div><h3><i>7</i>ช่วงเวลาที่ควรโพสต์</h3>' + best + '</div><div><h3><i>8</i>รูปแบบโพสต์</h3>' + types + '</div></div>' +
+      '<h3><i>9</i>แผนโพสต์สัปดาห์หน้าที่แนะนำ</h3>' + plan +
+      '<h3><i>10</i>วิธีคิดและข้อจำกัด</h3><div class="box" style="font-size:7.6pt;line-height:1.55">ใช้<b>ค่ากลาง (median)</b>ต่อโพสต์ เพื่อไม่ให้โพสต์ไวรัลชิ้นเดียวบิดผล · ช่องที่มีโพสต์น้อยกว่า 3 ชิ้นผสมค่าอ้างอิงจาก ' + REFS.map(function (r) { return r[0]; }).join(', ') + ' · ตัวเลขเป็นความสัมพันธ์จากข้อมูลย้อนหลัง ไม่ใช่การทดลอง ควรทดสอบช่วงที่แนะนำต่อเนื่อง 2–4 สัปดาห์แล้วดูผลอีกครั้ง</div>' + foot + '</section>';
+  }
+  function openSheet() {
+    if (!S.posts || !S.posts.length) return;
+    var W = weekModel(), w = window.open('', '_blank');
+    if (!w) { alert('เบราว์เซอร์บล็อกหน้าต่างใหม่ · อนุญาตป๊อปอัปสำหรับเว็บนี้แล้วกดอีกครั้ง'); return; }
+    w.document.open();
+    w.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ใบวิเคราะห์ Facebook · ' + wkLabel(W.cur) + '</title><style>' + SHEET_CSS + '</style></head><body><div class="bar"><button class="pri" type="button" onclick="print()">พิมพ์ / บันทึก PDF</button><button type="button" onclick="close()">ปิด ✕</button><small>A4 แนวตั้ง 2 หน้า · พื้นหลังสีขาว</small></div><div class="sheets">' + sheetHtml(W) + '</div></body></html>');
+    w.document.close();
+  }
+  function syncView() {
+    var wk = S.view === 'week';
+    $('fbInsMonthLab').style.display = wk ? 'none' : ''; $('fbInsCmpLab').style.display = wk ? 'none' : ''; $('fbInsWeekLab').style.display = wk ? '' : 'none';
+    $('fbInsTitle').firstChild.nodeValue = wk ? 'วิเคราะห์เพจ Facebook รายสัปดาห์ · เวลาโพสต์' : 'วิเคราะห์เพจ Facebook รายเดือน';
+    [].forEach.call($('fbInsView').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === (S.view || 'month'))); });
+  }
+
   /* ---------- แสดงผล ---------- */
   function render() {
     var body = $('fbInsBody'), posts = S.posts || [];
@@ -7792,10 +7992,12 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):
     $('fbInsMonth').innerHTML = keys.slice().reverse().map(function (k) { return '<option value="' + k + '"' + (k === S.month ? ' selected' : '') + '>' + mlabel(k, true) + ' (' + G[k].length + ')</option>'; }).join('');
     $('fbInsCmp').innerHTML = '<option value="">— ไม่เทียบ —</option>' + keys.slice().reverse().filter(function (k) { return k !== S.month; }).map(function (k) { return '<option value="' + k + '"' + (k === S.cmp ? ' selected' : '') + '>' + mlabel(k, true) + '</option>'; }).join('');
     $('fbInsMetric').value = S.metric;
-    [].forEach.call(dlg.querySelectorAll('.fi-seg button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === S.type)); });
+    [].forEach.call(dlg.querySelectorAll('.fi-seg button[data-t]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === S.type)); });
     var f = posts[0].t, l = posts[posts.length - 1].t;
     $('fbInsSub').textContent = posts.length + ' โพสต์ · ' + f.d + ' ' + TH_M[f.m] + ' ' + (f.y + 543) + ' – ' + l.d + ' ' + TH_M[l.m] + ' ' + (l.y + 543) + ' · จาก ' + S.files + ' ไฟล์ CSV' + (S.live ? ' + Meta API' : '') + ' · เวลาไทย' + (S.matched ? ' · จับคู่ตารางคอนเทนต์ได้ ' + S.matched + ' โพสต์' : '');
     $('fbInsLive').innerHTML = liveBadge();
+    syncView(); $('fbInsSheet').disabled = false;
+    if (S.view === 'week') { renderWeek(); return; }
 
     var M = ofType(G[S.month] || []), C = ofType(G[S.cmp] || []), metric = S.metric, a = agg(M), c = agg(C);
     var tmr = bkkDay(1), today = bkkDay(0), now = bkkNow();
@@ -7963,6 +8165,8 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):
   function open(opts) {
     if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
     if (opts && opts.reload) S.posts = null;
+    if (opts && opts.view) S.view = opts.view;
+    syncView();
     if (!S.posts) $('fbInsBody').innerHTML = '<div class="fi-loading">กำลังโหลดข้อมูลโพสต์จากไฟล์ CSV ที่นำเข้า…</div>';
     load().then(render).catch(function (e) { $('fbInsBody').innerHTML = '<div class="fi-loading fi-err">โหลดข้อมูลไม่สำเร็จ: ' + esc(e.message || e) + '</div>'; });
   }
@@ -7972,20 +8176,24 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):
   $('fbInsMonth').onchange = function () { S.month = this.value; S.cmp = ''; S.cmpNone = false; render(); };
   $('fbInsCmp').onchange = function () { S.cmp = this.value; S.cmpNone = !this.value; render(); };
   $('fbInsMetric').onchange = function () { S.metric = this.value; render(); };
-  dlg.querySelector('.fi-seg').onclick = function (e) { var b = e.target.closest('button[data-t]'); if (!b) return; S.type = b.dataset.t; render(); };
+  $('fbInsView').onclick = function (e) { var b = e.target.closest('button[data-v]'); if (!b) return; S.view = b.dataset.v; syncView(); if (S.posts) render(); dlg.scrollTop = 0; };
+  $('fbInsWeek').onchange = function () { S.week = +this.value; render(); };
+  $('fbInsSheet').onclick = openSheet;
+  $('fbInsReload').onclick = function () { var b = this; b.disabled = true; $('fbInsBody').innerHTML = '<div class="fi-loading">กำลังอ่านข้อมูลล่าสุด…</div>'; load(true).then(render).catch(function (e) { $('fbInsBody').innerHTML = '<div class="fi-loading fi-err">โหลดข้อมูลไม่สำเร็จ: ' + esc(e.message || e) + '</div>'; }).then(function () { b.disabled = false; }); };
+  dlg.querySelector('.fi-seg[aria-label="ประเภทโพสต์"]').onclick = function (e) { var b = e.target.closest('button[data-t]'); if (!b) return; S.type = b.dataset.t; render(); };
 
   /* ---------- การ์ดในหน้าต่าง Facebook CSV + จัดฟอร์มนำเข้าเป็นแบบพับได้ ---------- */
   function cardHtml(rec) {
     var t = bkkDay(1);
     return '<div class="k">⏰ พรุ่งนี้ · ' + dayLabel(t) + '</div><div class="big">' + recText(rec) + '</div><div class="why">' + recWhy(rec) + '</div>' +
-      '<div class="row"><button type="button" class="pri" data-fi="open">📊 วิเคราะห์เพจรายเดือน · เวลา · คอนเทนต์ (AI)</button></div>';
+      '<div class="row"><button type="button" class="pri" data-fi="open">📊 วิเคราะห์เพจรายเดือน · เวลา · คอนเทนต์ (AI)</button><button type="button" data-fi="week">📅 รายสัปดาห์ · เวลาที่ควรโพสต์ · ใบสรุป</button></div>';
   }
   function setupCsvDialog() {
     var csv = document.getElementById('facebookCsvDialog'); if (!csv || document.getElementById('fbInsCard')) return;
     var card = document.createElement('section'); card.id = 'fbInsCard'; card.setAttribute('aria-label', 'คำแนะนำเวลาโพสต์');
-    card.innerHTML = '<div class="k">📊 วิเคราะห์เพจรายเดือน</div><div class="why">เทียบแต่ละเดือน · ช่วงเวลา/วันที่ที่การเข้าถึงสูง · คอนเทนต์ที่คนสนใจ · แนะนำเวลาโพสต์พรุ่งนี้</div><div class="row"><button type="button" class="pri" data-fi="open">เปิดวิเคราะห์</button></div>';
+    card.innerHTML = '<div class="k">📊 วิเคราะห์เพจรายเดือน</div><div class="why">เทียบแต่ละเดือน · ช่วงเวลา/วันที่ที่การเข้าถึงสูง · คอนเทนต์ที่คนสนใจ · แนะนำเวลาโพสต์พรุ่งนี้</div><div class="row"><button type="button" class="pri" data-fi="open">เปิดวิเคราะห์</button><button type="button" data-fi="week">📅 รายสัปดาห์ · เวลาที่ควรโพสต์</button></div>';
     var desc = csv.querySelector('header + p'); (desc || csv.querySelector('header')).insertAdjacentElement('afterend', card);
-    card.addEventListener('click', function (e) { if (e.target.closest('[data-fi=open]')) { csv.close(); open(); } });
+    card.addEventListener('click', function (e) { if (e.target.closest('[data-fi=open]')) { csv.close(); open({ view: 'month' }); } else if (e.target.closest('[data-fi=week]')) { csv.close(); open({ view: 'week' }); } });
     var form = document.getElementById('fbCsvForm');
     if (form && !form.closest('details')) {
       var d = document.createElement('details'); d.className = 'fbins-import'; d.innerHTML = '<summary>นำเข้าไฟล์ CSV ใหม่</summary>';
@@ -8016,7 +8224,7 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):
     }).catch(function () {});
   }
 
-  window.athitFbIns = { open: open, recommend: function () { return load().then(function () { return recommend(bkkDay(1)); }); }, _state: S };
+  window.athitFbIns = { open: open, openWeek: function () { open({ view: 'week' }); }, sheet: function () { return load().then(openSheet); }, recommend: function () { return load().then(function () { return recommend(bkkDay(1)); }); }, _state: S };
   window.openFacebookInsights = open;
   function boot() { setupCsvDialog(); setTimeout(toast, 6000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
