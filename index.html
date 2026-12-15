@@ -1236,6 +1236,48 @@ var form=document.getElementById('form');form.addEventListener('submit',function
 .mp-a-li b .mp-ag-chk b{display:inline-block;width:9px;height:9px;line-height:9px;font-size:7px;margin-right:4px;vertical-align:0}
 .mp-a-li small{display:block;font-size:8.1px;line-height:1.3;color:#6b7174;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mp-a-li.mp-a-done b{color:#7a7a75}
+
+/* แบบ B: ไทม์ไลน์ วันทำ → วันโพสต์ */
+.mp-b-grid{border-radius:7px;box-shadow:0 0 0 .8px #dfe3e5;overflow:hidden}
+.mp-b-row{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:21px;border-top:.6px solid #eceff0;font-size:9.4px;align-items:stretch}
+.mp-b-hd{border-top:0;background:#f4f6f7;font-weight:600;color:#55554f}
+.mp-b-row.mp-wkrow,.mp-c-row.mp-wkrow{display:block;min-height:0;padding:2px 8px;background:#fbf5f0;color:#b4500f;font-size:8.8px;font-weight:600;border-top:1px solid #e9d9cb}
+.mp-b-l{display:flex;align-items:center;gap:5px;padding:0 8px;min-width:0;white-space:nowrap;overflow:hidden;border-right:.6px solid #e3e6e8}
+.mp-b-l b{font-weight:500;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mp-b-l small{margin-left:auto;padding-left:6px;flex:none;max-width:90px;overflow:hidden;text-overflow:ellipsis;color:#7a8186;font-size:8.2px}
+.mp-b-l .mp-ag-chk b{display:inline-block;width:10px;height:10px;line-height:10px;font-size:7.5px}
+.mp-b-hd .mp-b-l{font-size:8.8px}
+.mp-b-done .mp-b-l b{color:#7a7a75}
+.mp-b-days{display:grid;grid-template-columns:repeat(var(--nd),minmax(0,1fr))}
+.mp-b-days span{text-align:center;font-size:8px;padding:4px 0;border-left:.6px solid #e6e9eb;color:#6b7174}
+.mp-b-days span.mp-we{color:#c0392b;background:#fff2f0}
+.mp-b-days span.mp-td{background:#f0582b;color:#fff;border-radius:3px}
+.mp-b-tr{position:relative;background-image:repeating-linear-gradient(90deg,transparent 0 calc(100% / var(--nd) - .6px),#eef0f2 calc(100% / var(--nd) - .6px) calc(100% / var(--nd)))}
+.mp-b-bar{position:absolute;top:6px;height:9px;border-radius:5px;opacity:.3}
+.mp-b-pin{position:absolute;top:3px;margin:0 0 0 -7px!important;min-width:14px!important;height:14px!important;line-height:14px!important;font-size:7px!important;box-shadow:0 0 0 1.5px #fff}
+.mp-b-wk{position:absolute;top:6.5px;width:8px;height:8px;margin-left:-4px;border-radius:2px;background:#fff;border:1.6px solid;display:inline-block;box-sizing:border-box}
+.mp-b-leg{display:flex;gap:14px;align-items:center;margin-top:6px;font-size:8.8px;color:#6b7174}
+.mp-b-leg em{font-style:normal;display:inline-flex;align-items:center;gap:4px}
+/* แบบ C: ตารางเอกสาร */
+.mp-c-top{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+.mp-c-box{border-radius:7px;box-shadow:0 0 0 .8px #dfe3e5;padding:5px 10px 6px}
+.mp-c-box h4{margin:0 0 5px;font-size:9px;font-weight:600;color:#6b7174}
+.mp-c-stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#eef0f2}
+.mp-c-lbl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-size:8.6px;color:#55554f}
+.mp-c-lbl i,.mp-c-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:0}
+.mp-c-bars{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;height:42px;align-items:end}
+.mp-c-bars>div{display:grid;grid-template-rows:1fr auto;height:100%;align-items:end;text-align:center}
+.mp-c-bars i{display:block;position:relative;min-height:2px;background:#1d2a44;border-radius:3px 3px 0 0;margin:0 10%}
+.mp-c-bars i span{position:absolute;top:-11px;left:0;right:0;font-size:8px;font-style:normal;color:#1d1d1b}
+.mp-c-bars small{font-size:7.8px;color:#7a8186;margin-top:2px}
+.mp-c-tbl{border-radius:7px;box-shadow:0 0 0 .8px #dfe3e5;overflow:hidden}
+.mp-c-row{display:grid;grid-template-columns:42px 118px minmax(0,1fr) 150px 108px 92px 62px 100px;align-items:center;border-top:.6px solid #eceff0;font-size:9.2px;line-height:1.3;color:#1f2425}
+.mp-c-row>span{padding:2.6px 6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-c-row .mp-ag-chk b{display:inline-block;width:10px;height:10px;line-height:10px;font-size:7.5px;margin-right:4px}
+.mp-c-hd{border-top:0;background:#f4f6f7;font-weight:600;color:#55554f;font-size:8.8px}
+.mp-c-t{font-weight:500}
+.mp-c-done .mp-c-t{color:#7a7a75}
+.mp-c-st{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:1px 7px;border-radius:99px;font-style:normal;font-size:8.2px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,#fff)}
 </style>
 <script>
 (function () {
@@ -1304,7 +1346,7 @@ var form=document.getElementById('form');form.addEventListener('submit',function
   dialog.id = 'weeklyPlannerDialog';
   dialog.setAttribute('aria-labelledby', 'weeklyTitle');
   dialog.innerHTML = '<div class="weekly-toolbar"><h2 id="weeklyTitle">ตารางคอนเทนต์รายเดือน</h2><button type="button" data-week="print">บันทึกเป็น PDF</button><button type="button" data-week="close">ปิด ✕</button></div>' +
-    '<div class="weekly-toolbar"><button type="button" data-week="prev">‹ เดือนก่อน</button><button type="button" data-week="today">เดือนนี้</button><button type="button" data-week="next">เดือนถัดไป ›</button><label for="weeklyAnchor">เลือกเดือน</label><input type="month" id="weeklyAnchor"><label class="mp-ag-toggle">รูปแบบ <select id="weeklyLayout"><option value="a">ปฏิทิน + รายการเลขกำกับ</option><option value="cal">ปฏิทินอย่างเดียว (แบบเดิม)</option></select></label><label class="mp-ag-toggle"><input type="checkbox" id="weeklyAgenda" checked> แนบหน้าตารางเวลา</label></div>' +
+    '<div class="weekly-toolbar"><button type="button" data-week="prev">‹ เดือนก่อน</button><button type="button" data-week="today">เดือนนี้</button><button type="button" data-week="next">เดือนถัดไป ›</button><label for="weeklyAnchor">เลือกเดือน</label><input type="month" id="weeklyAnchor"><label class="mp-ag-toggle">รูปแบบ <select id="weeklyLayout"><option value="a">ปฏิทิน + รายการเลขกำกับ</option><option value="b">ไทม์ไลน์ วันทำ → วันโพสต์</option><option value="c">ตารางเอกสาร แบ่งตามสัปดาห์</option><option value="cal">ปฏิทินอย่างเดียว (แบบเดิม)</option></select></label><label class="mp-ag-toggle"><input type="checkbox" id="weeklyAgenda" checked> แนบหน้าตารางเวลา</label></div>' +
     '<section class="weekly-report" aria-live="polite"><div class="mp-pages"></div></section>';
   document.body.appendChild(dialog);
   var report = dialog.querySelector('.weekly-report');
@@ -1322,8 +1364,8 @@ var form=document.getElementById('form');form.addEventListener('submit',function
   try { if (localStorage.getItem('athitMpAgenda') === '0') agendaBox.checked = false; } catch (_) {}
   agendaBox.onchange = function () { try { localStorage.setItem('athitMpAgenda', agendaBox.checked ? '1' : '0'); } catch (_) {} render(); };
   var layoutSel = dialog.querySelector('#weeklyLayout');
-  try { var savedLayout = localStorage.getItem('athitMpLayout'); if (savedLayout === 'a' || savedLayout === 'cal') layoutSel.value = savedLayout; } catch (_) {}
-  function syncLayout() { var a = layoutSel.value === 'a'; agendaBox.disabled = a; agendaBox.parentNode.style.opacity = a ? '.45' : ''; agendaBox.parentNode.title = a ? 'แบบนี้มีรายการครบทุกชิ้นอยู่ด้านขวาแล้ว' : ''; }
+  try { var savedLayout = localStorage.getItem('athitMpLayout'); if (/^(a|b|c|cal)$/.test(savedLayout || '')) layoutSel.value = savedLayout; } catch (_) {}
+  function syncLayout() { var a = layoutSel.value !== 'cal'; agendaBox.disabled = a; agendaBox.parentNode.style.opacity = a ? '.45' : ''; agendaBox.parentNode.title = a ? 'แบบนี้มีรายการครบทุกชิ้นอยู่ด้านขวาแล้ว' : ''; }
   layoutSel.onchange = function () { try { localStorage.setItem('athitMpLayout', layoutSel.value); } catch (_) {} syncLayout(); render(); };
   syncLayout();
   var tasksAsked = false;
@@ -1461,6 +1503,8 @@ var form=document.getElementById('form');form.addEventListener('submit',function
     measure.style.cssText = 'position:fixed;left:-20000px;top:0;visibility:hidden';
     document.body.appendChild(measure);
     if (layoutSel.value === 'a') return finish(buildA(data, todayKey, measure));
+    if (layoutSel.value === 'b') return finish(buildB(data, todayKey, measure));
+    if (layoutSel.value === 'c') return finish(buildC(data, todayKey, measure));
     var sheets = [], sheet = newSheet();
     measure.appendChild(sheet);
     function fits(s) {
@@ -1553,8 +1597,8 @@ var form=document.getElementById('form');form.addEventListener('submit',function
     if (done) row.classList.add('mp-a-done');
     return row;
   }
-  function buildA(data, todayKey, measure) {
-    // เลขลำดับ: เรียงตามวันและเวลาโพสต์ (คิวงานใช้วันแรก) แล้วต่อด้วยรายการที่ยังไม่ระบุวันโพสต์
+  // เลขลำดับ (ใช้ร่วมกันทุกแบบ): เรียงตามวันและเวลาโพสต์ (คิวงานใช้วันแรก) แล้วต่อด้วยรายการที่ยังไม่ระบุวันโพสต์
+  function numbered(data) {
     var items = [], num = new Map();
     Array.from(data.entries.keys()).sort().forEach(function (k) {
       data.entries.get(k).forEach(function (e) {
@@ -1566,6 +1610,10 @@ var form=document.getElementById('form');form.addEventListener('submit',function
     });
     var firstUns = items.length;
     data.unscheduled.forEach(function (e) { if (!num.has(e.item)) { items.push({ k:'', e:e }); num.set(e.item, items.length); } });
+    return { items:items, num:num, firstUns:firstUns };
+  }
+  function buildA(data, todayKey, measure) {
+    var N = numbered(data), items = N.items, num = N.num, firstUns = N.firstUns;
     var sheet = node('div', 'mp-sheet mp-a'), body = node('div', 'mp-a-body'), cal = node('div', 'mp-a-cal'), list = node('div', 'mp-a-list');
     sheet.append(sheetHead(0, 0), legend(), body, tempFoot());
     body.append(cal, list);
@@ -1612,7 +1660,157 @@ var form=document.getElementById('form');form.addEventListener('submit',function
     pages.forEach(function (s) { var f = s.querySelector('.mp-tmp'); if (f) f.remove(); });
     return pages;
   }
-  // หน้า "ตารางเวลา": ทุกรายการของเดือนเรียงตามวันและเวลา พร้อมช่องติ๊กสำหรับพิมพ์
+  // ===== แบบ B (ไทม์ไลน์) และ C (ตารางเอกสาร): ข้อมูลร่วม =====
+  function info(x) {
+    var e = x.e, t = e.task, it = e.item;
+    var done = t ? taskDone(t) : !!(it.published || it.checked || e.status === 'posted');
+    var post = t ? String(t.date || '') : (it.date || '');
+    var end = t ? (/^\d{4}-\d{2}-\d{2}$/.test(String(t.endDate || '')) && String(t.endDate) > post ? String(t.endDate) : post) : post;
+    var work = t ? post : ((readNotes(it.notes) || {}).date || '');
+    return { t:t, it:it, done:done, title:(t ? t.title : it.title) || '', post:post, end:end, work:work,
+      time:t ? taskRange(t) : String(it.time || '').trim(), col:t ? TASK[1] : statuses[e.status][1],
+      stat:t ? (t.status || TASK[0]) : statuses[e.status][0], home:t ? (t.taskType || TASK[0]) : (it.customerHome || ''),
+      platform:t ? '' : String(it.platform || ''), format:t ? '' : String(it.format || '') };
+  }
+  function weekOf(data) {
+    var m = {};
+    data.weeks.forEach(function (w, i) { w.forEach(function (d) { m[key(d)] = i; }); });
+    return m;
+  }
+  function weekLabel(data, i) {
+    var ds = data.weeks[i].map(key).filter(function (k) { return k.slice(0, 7) === data.month; });
+    return 'สัปดาห์ที่ ' + (i + 1) + ' · ' + Number(ds[0].slice(8)) + '–' + dShort(ds[ds.length - 1]);
+  }
+  function chkBox(done) { var c = node('span', 'mp-ag-chk'); c.appendChild(node('b', null, done ? '✓' : '')); return c; }
+  // ใส่แถวทีละแถว ถ้าล้นหน้า A4 ให้ขึ้นหน้าใหม่ (หัวตารางซ้ำ)
+  function paged(measure, makePage, rows) {
+    var pages = [], cur = makePage(true);
+    pages.push(cur); measure.appendChild(cur.sheet);
+    function room(p) { return p.target.lastElementChild.getBoundingClientRect().bottom <= p.sheet.getBoundingClientRect().bottom - FOOT_ROOM; }
+    var lastWk = null;
+    rows.forEach(function (r) {
+      var el = r(), isWk = el.classList.contains('mp-wkrow');
+      cur.target.appendChild(el);
+      var ok = room(cur) || cur.target.children.length <= cur.min + 1;
+      if (!ok) {
+        el.remove();
+        // หัวสัปดาห์ที่ค้างอยู่ท้ายหน้า ให้ย้ายไปหน้าถัดไปด้วย
+        var tail = cur.target.lastElementChild, moved = null;
+        if (tail && tail.classList.contains('mp-wkrow') && cur.target.children.length > cur.min + 1) { tail.remove(); moved = tail; }
+        cur = makePage(false); pages.push(cur); measure.appendChild(cur.sheet);
+        if (moved) cur.target.appendChild(moved);
+        else if (!isWk && lastWk) { var again = lastWk.cloneNode(true); again.textContent += ' (ต่อ)'; cur.target.appendChild(again); }
+        cur.target.appendChild(el);
+      }
+      if (isWk) lastWk = el;
+    });
+    return pages.map(function (p) { return p.sheet; });
+  }
+  function buildB(data, todayKey, measure) {
+    var N = numbered(data), wk = weekOf(data);
+    var first = new Date(data.month + '-01T00:00:00Z'), days = [];
+    for (var d = first; key(d).slice(0, 7) === data.month; d = offset(d, 1)) days.push(key(d));
+    var nd = days.length, lastKey = days[nd - 1];
+    function pos(k) { return k < days[0] ? 0 : k > lastKey ? nd : Number(k.slice(8)) - 1; }
+    function makePage(isFirst) {
+      var sheet = node('div', 'mp-sheet mp-b'), g = node('div', 'mp-b-grid');
+      g.style.setProperty('--nd', String(nd));
+      var hd = node('div', 'mp-b-row mp-b-hd'), lab = node('div', 'mp-b-l', 'หัวข้อ · บ้านลูกค้า / ประเภท'), tr = node('div', 'mp-b-days');
+      days.forEach(function (k) {
+        var dt = new Date(k + 'T00:00:00Z'), we = dt.getUTCDay() === 0 || dt.getUTCDay() === 6;
+        var sp = node('span', (we ? 'mp-we' : '') + (k === todayKey ? ' mp-td' : ''), String(Number(k.slice(8))));
+        tr.appendChild(sp);
+      });
+      hd.append(lab, tr); g.appendChild(hd);
+      var leg = node('div', 'mp-b-leg');
+      leg.innerHTML = '<em><i class="mp-b-wk" style="position:static;margin:0;border-color:#6b7486"></i>วันทำ</em><em><i class="mp-no" style="--c:#6b7486">n</i>วันโพสต์ (เลขตรงกับลำดับ)</em><em>แถบ = ช่วงเตรียมงาน</em><em>☑ = เสร็จ/ลงโพสต์แล้ว</em>';
+      sheet.append(sheetHead(0, 0), legend(), g, leg);
+      return { sheet:sheet, target:g, min:1 };
+    }
+    var rows = [], lastWk = -1, unsDone = false;
+    N.items.forEach(function (x, i) {
+      var f = info(x);
+      var w = x.k ? wk[x.k] : -2;
+      if (w !== lastWk) {
+        lastWk = w;
+        var label = w === -2 ? 'ยังไม่ระบุวันโพสต์' : weekLabel(data, w);
+        rows.push(function () { return node('div', 'mp-b-row mp-wkrow', label); });
+      }
+      rows.push(function () {
+        var row = node('div', 'mp-b-row' + (f.done ? ' mp-b-done' : '')), l = node('div', 'mp-b-l'), r = node('div', 'mp-b-tr');
+        l.append(chkBox(f.done), node('b', null, f.title), node('small', null, f.home || f.format || f.platform));
+        var s = f.work && f.work < (f.post || '9') ? f.work : (f.post || f.work), e = f.post || f.work;
+        if (s && e && f.end > e) e = f.end;
+        if (s && e && s !== e) {
+          var bar = node('i', 'mp-b-bar'), a = pos(s), b = pos(e);
+          bar.style.cssText = 'left:calc(' + a + ' * 100% / var(--nd));width:calc(' + Math.max(0.5, b - a + (f.t ? 1 : 0.5)) + ' * 100% / var(--nd));background:' + f.col;
+          r.appendChild(bar);
+        }
+        if (!f.t && f.work && f.work !== f.post && f.work >= days[0] && f.work <= lastKey) {
+          var wp = node('i', 'mp-b-wk'); wp.style.cssText = 'left:calc((' + pos(f.work) + ' + .5) * 100% / var(--nd));border-color:' + f.col; r.appendChild(wp);
+        }
+        if (f.post && f.post >= days[0] && f.post <= lastKey) {
+          var pin = node('i', 'mp-no mp-b-pin', String(i + 1)); pin.style.setProperty('--c', f.col);
+          pin.style.left = 'calc((' + pos(f.post) + ' + .5) * 100% / var(--nd))'; r.appendChild(pin);
+        }
+        row.append(l, r);
+        return row;
+      });
+    });
+    if (!N.items.length) rows.push(function () { return node('div', 'mp-ag-empty', 'เดือนนี้ยังไม่มีรายการ'); });
+    return paged(measure, makePage, rows);
+  }
+  var PF_COL = [[/facebook|fb/i, '#1877f2'], [/insta|ig/i, '#d6249f'], [/youtube|yt/i, '#e62117'], [/tiktok/i, '#111111'], [/web|site|เว็บ/i, '#2e9b57'], [/line/i, '#06c755']];
+  function pfCol(name) { for (var i = 0; i < PF_COL.length; i++) if (PF_COL[i][0].test(name)) return PF_COL[i][1]; return '#8a94a6'; }
+  function buildC(data, todayKey, measure) {
+    var N = numbered(data), wk = weekOf(data), infos = N.items.map(info);
+    function makePage(isFirst) {
+      var sheet = node('div', 'mp-sheet mp-c');
+      sheet.append(sheetHead(0, 0), legend());
+      if (isFirst) {
+        var top = node('div', 'mp-c-top'), pf = {}, order = [], total = 0;
+        infos.forEach(function (f) { String(f.platform || '').split(/[,/·|]+/).map(function (v) { return v.trim(); }).filter(Boolean).forEach(function (p) { if (!pf[p]) { pf[p] = 0; order.push(p); } pf[p]++; total++; }); });
+        var mix = node('div', 'mp-c-box'), st = node('div', 'mp-c-stack'), lb = node('div', 'mp-c-lbl');
+        mix.appendChild(node('h4', null, 'สัดส่วนแพลตฟอร์ม'));
+        order.forEach(function (p) { var sp = node('span'); sp.style.cssText = 'width:' + (pf[p] / total * 100) + '%;background:' + pfCol(p); st.appendChild(sp); var l = node('span'), dot = node('i'); dot.style.background = pfCol(p); l.append(dot, p + ' ' + pf[p]); lb.appendChild(l); });
+        if (!order.length) lb.textContent = 'ยังไม่ระบุแพลตฟอร์ม';
+        mix.append(st, lb);
+        var wb = node('div', 'mp-c-box'), bars = node('div', 'mp-c-bars'), cnt = data.weeks.map(function () { return 0; });
+        N.items.forEach(function (x) { if (x.k) cnt[wk[x.k]]++; });
+        var mx = Math.max.apply(null, cnt.concat([1]));
+        bars.style.setProperty('--n', String(cnt.length));
+        wb.appendChild(node('h4', null, 'จำนวนรายการต่อสัปดาห์'));
+        cnt.forEach(function (v, i) { var c = node('div'), b = node('i'); b.style.height = (v / mx * 100) + '%'; b.appendChild(node('span', null, String(v))); c.append(b, node('small', null, 'สัปดาห์ ' + (i + 1))); bars.appendChild(c); });
+        wb.appendChild(bars);
+        top.append(mix, wb);
+        sheet.appendChild(top);
+      }
+      var tbl = node('div', 'mp-c-tbl'), hd = node('div', 'mp-c-row mp-c-hd');
+      ['#', 'วันโพสต์ · เวลา', 'หัวข้อ', 'บ้านลูกค้า / ประเภทงาน', 'แพลตฟอร์ม', 'รูปแบบ', 'วันทำ', 'สถานะ'].forEach(function (h) { hd.appendChild(node('span', null, h)); });
+      tbl.appendChild(hd);
+      sheet.appendChild(tbl);
+      return { sheet:sheet, target:tbl, min:1 };
+    }
+    var rows = [], lastWk = -1;
+    N.items.forEach(function (x, i) {
+      var f = infos[i], w = x.k ? wk[x.k] : -2;
+      if (w !== lastWk) { lastWk = w; var label = w === -2 ? 'ยังไม่ระบุวันโพสต์' : weekLabel(data, w); rows.push(function () { return node('div', 'mp-c-row mp-wkrow', label); }); }
+      rows.push(function () {
+        var row = node('div', 'mp-c-row' + (f.done ? ' mp-c-done' : '') + (x.k === todayKey ? ' mp-ag-today' : ''));
+        var n = node('span'); n.append(chkBox(f.done), document.createTextNode(String(i + 1)));
+        var dt = f.post ? agDay.format(new Date(f.post + 'T00:00:00Z')) + (f.time ? ' · ' + f.time : '') : '—';
+        var pfs = node('span'); String(f.platform || '').split(/[,/·|]+/).map(function (v) { return v.trim(); }).filter(Boolean).forEach(function (p, j) { var dot = node('i', 'mp-c-dot'); dot.style.background = pfCol(p); if (j) pfs.appendChild(document.createTextNode(' ')); pfs.append(dot, p); });
+        if (!pfs.childNodes.length) pfs.textContent = '—';
+        var title = node('span', 'mp-c-t', f.title);
+        var stp = node('span'), pill = node('em', 'mp-c-st', f.stat); pill.style.setProperty('--c', f.col); stp.appendChild(pill);
+        row.append(n, node('span', null, dt), title, node('span', null, f.home || '—'), pfs, node('span', null, f.format || '—'), node('span', null, f.work && f.work !== f.post ? dShort(f.work) : '—'), stp);
+        return row;
+      });
+    });
+    if (!N.items.length) rows.push(function () { return node('div', 'mp-ag-empty', 'เดือนนี้ยังไม่มีรายการ'); });
+    return paged(measure, makePage, rows);
+  }
+  // หน้า "ตารางเวลา\": ทุกรายการของเดือนเรียงตามวันและเวลา พร้อมช่องติ๊กสำหรับพิมพ์
   var agDay = new Intl.DateTimeFormat('th-TH', { weekday:'short', day:'numeric', month:'short', timeZone:'UTC' });
   function agendaRow(k, entry, first) {
     var t = entry.task, it = entry.item, row = node('div', 'mp-ag-row');
