@@ -2005,6 +2005,64 @@ var form=document.getElementById('form');form.addEventListener('submit',function
     fitSheets();
   }
   window.addEventListener('resize', function () { if (dialog.open) fitSheets(); });
+  // แบบ "ปฏิทินอย่างเดียว": ส่วนเสริมใน NavLinks (แถบวันทำ/ช่วงหลายวัน/→ เสร็จ/*) เติมเนื้อหาในช่องวันหลังแบ่งหน้าแล้ว
+  // จึงตรวจซ้ำหลังวาดเสร็จ: หน้าไหนล้น → ยกสัปดาห์ท้ายไปหน้าถัดไป · สัปดาห์เดียวยังล้น → ย่อตัวอักษร → ซ่อนการ์ดท้ายพร้อมบอกจำนวน
+  var settleTimer = 0;
+  function scheduleSettle() { clearTimeout(settleTimer); settleTimer = setTimeout(settleCal, 80); }
+  function calDays(s) { var c = s.querySelector('.mp-cal'); return c ? Array.prototype.slice.call(c.querySelectorAll(':scope > .mp-day')) : []; }
+  function calOver(s) {
+    var cal = s.querySelector('.mp-cal'), foot = s.querySelector('.mp-foot'); if (!cal) return false;
+    var limit = (foot || s).getBoundingClientRect()[foot ? 'top' : 'bottom'] - 1, over = cal.scrollHeight > cal.clientHeight + 1;
+    if (!over) Array.prototype.some.call(cal.querySelectorAll('.mp-day, .mp-day *'), function (e) { if (e.getBoundingClientRect().bottom > limit) { over = true; return true; } return false; });
+    return over;
+  }
+  function setWeeks(s) { var c = s.querySelector('.mp-cal'); if (c) c.style.setProperty('--mp-weeks', String(Math.max(1, calDays(s).length / 7))); }
+  function blankCalSheet(from) {
+    var s = node('div', 'mp-sheet'), cal = node('div', 'mp-cal mp-fill');
+    s.append(from.querySelector('.mp-head').cloneNode(true), from.querySelector('.mp-legend').cloneNode(true), cal, from.querySelector('.mp-foot').cloneNode(true));
+    Array.prototype.forEach.call(from.querySelectorAll('.mp-cal > .mp-dow'), function (d) { cal.appendChild(d.cloneNode(true)); });
+    s._cal = cal; return s;
+  }
+  function settleCal() {
+    if (!dialog.open || layoutSel.value !== 'cal') return;
+    var all = function () { return Array.prototype.slice.call(pagesHost.querySelectorAll('.mp-sheet')); };
+    var list = all().filter(function (s) { return calDays(s).length; }), changed = false, guard = 0;
+    for (var i = 0; i < list.length && guard < 300; i++) {
+      var s = list[i];
+      while (calOver(s) && guard++ < 300) {
+        var days = calDays(s);
+        if (days.length > 7) {
+          var next = list[i + 1], week = days.slice(-7);
+          if (!next || next.parentNode.previousSibling !== s.parentNode) {
+            next = blankCalSheet(s);
+            var wrap = node('div', 'mp-wrap'); wrap.appendChild(next); s.parentNode.after(wrap);
+            list.splice(i + 1, 0, next);
+          }
+          var cal = next.querySelector('.mp-cal'), firstDay = cal.querySelector(':scope > .mp-day');
+          week.forEach(function (d) { cal.insertBefore(d, firstDay); });
+          setWeeks(s); setWeeks(next); changed = true; continue;
+        }
+        var lvl = s.classList.contains('mp-s3') ? 3 : s.classList.contains('mp-s2') ? 2 : s.classList.contains('mp-s1') ? 1 : 0;
+        if (lvl < 3) { s.classList.remove('mp-s' + lvl); s.classList.add('mp-s' + (lvl + 1)); changed = true; continue; }
+        var best = null, most = 1;
+        days.forEach(function (d) { var n = d.querySelectorAll(':scope > .mp-card').length; if (n > most) { most = n; best = d; } });
+        if (!best) break;
+        var cards = best.querySelectorAll(':scope > .mp-card'); cards[cards.length - 1].remove();
+        var more = best.querySelector('.mp-more'); if (!more) { more = node('div', 'mp-more'); best.appendChild(more); }
+        more.dataset.n = String(Number(more.dataset.n || 0) + 1);
+        more.textContent = '+ อีก ' + more.dataset.n + ' รายการ' + (agendaBox.checked ? ' · ดูตารางเวลา' : '');
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    var sheets = all();
+    sheets.forEach(function (s, n) {
+      var head = s.querySelector('.mp-month span'); if (head) head.textContent = 'หน้า ' + (n + 1) + '/' + sheets.length;
+      var f = s.querySelector('.mp-foot span:last-child'); if (f) f.textContent = f.textContent.replace(/หน้า \d+\/\d+/, 'หน้า ' + (n + 1) + '/' + sheets.length);
+    });
+    fitSheets();
+  }
+  new MutationObserver(scheduleSettle).observe(pagesHost, { childList: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (dialog.open) render(); });
   var draw = window.draw;
   window.draw = function () {
