@@ -5665,6 +5665,13 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_) body #ad
 html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_) body #adBoardPage .b-real{color:#1e8a5a!important}
 html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_) body #adBoardPage .f-info{background:rgba(31,100,168,.1)!important}
 </style>
+
+<style data-theme-keep>
+/* ===== เอฟเฟกต์พื้นหลังให้เนียน: ไม่ตัดแสงเป็นกรอบสี่เหลี่ยม + ลำแสงกว้างและฟุ้งขึ้น (ทุกหน้า) ===== */
+#ogPageTitle{overflow:visible!important}
+#ogPageTitle::before{filter:blur(48px)!important;width:min(80%,1000px)!important;margin-left:calc(min(80%,1000px)/-2)!important}
+html[data-og-tone="navy"]:root::before{filter:blur(80px)!important;background:radial-gradient(460px 820px at 57% 12%,rgba(84,160,255,.78) 0%,rgba(52,118,240,.5) 30%,rgba(30,80,200,.22) 58%,rgba(10,30,90,0) 82%),radial-gradient(420px 900px at 34% 90%,rgba(150,205,255,.62) 0%,rgba(60,130,240,.36) 34%,rgba(30,90,210,.14) 62%,rgba(10,30,90,0) 84%),radial-gradient(820px 520px at 66% 52%,rgba(18,60,170,.42) 0%,rgba(18,60,170,.16) 50%,rgba(18,60,170,0) 80%),radial-gradient(360px 360px at 30% 62%,rgba(230,240,255,.2) 0%,rgba(230,240,255,0) 75%),#000!important}
+</style>
 <!-- ATHIT year summary: แถบย่อย "สรุปผลทั้งปี" (A แดชบอร์ด / B Year in Review / C วิเคราะห์เชิงลึก) ในหน้าภาพรวมคอนเทนต์รายเดือน + ปุ่มทางลัดต่อจากช่อง พ.ศ. -->
 <style>
 .ys-short{position:relative;align-self:flex-end;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#2a4b8f,#1b2f59);color:#fff;border:1px solid #3d63b0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(80,130,255,.28);white-space:nowrap;transition:transform .15s,box-shadow .15s}
