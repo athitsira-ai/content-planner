@@ -5785,7 +5785,7 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
   /* ---------- ข้อมูล ---------- */
   function loadPosts(force){
     if(st.loading||(st.posts&&!force))return;
-    if(!window.athitFbIns||!window.athitFbIns.load){st.err='ยังโหลดโมดูล Facebook CSV ไม่ได้';render();return;}
+    if(!window.athitFbIns||!window.athitFbIns.load){/* โมดูลยังมาไม่ถึง: รอแล้วลองใหม่ ห้ามเรียก render() ตรงนี้ (จะวนซ้ำไม่จบ) */st.err='ยังโหลดโมดูล Facebook CSV ไม่ได้';if(!st.wait&&(st.tries=(st.tries||0)+1)<=20)st.wait=setTimeout(function(){st.wait=0;loadPosts(force);},500);return;}
     st.loading=true;st.err='';
     window.athitFbIns.load(force).then(function(p){st.posts=p||[];st.loading=false;render();},function(e){st.loading=false;st.posts=[];st.err=String(e&&e.message||e||'');render();});
   }
@@ -9475,6 +9475,11 @@ body dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webk
 #fbLayoutTool button.primary{background:var(--a);border-color:var(--a);color:#00121a;font-weight:600}
 #fbLayoutTool button.primary:hover{background:#5fdcff;color:#00121a}
 #fbLayoutTool button:disabled{opacity:.5;cursor:default}
+#flt-check button{font:inherit;color:var(--t1);background:transparent;border:1px solid var(--line2);border-radius:999px;padding:7px 14px;cursor:pointer}
+#flt-check button:hover{border-color:var(--a);color:var(--a)}
+#flt-check button.primary{background:var(--a);border-color:var(--a);color:#00121a;font-weight:600}
+#flt-check button.primary:hover{background:#5fdcff;color:#00121a}
+#flt-check button:disabled{opacity:.5;cursor:default}
 /* ตัวเลือกสเกล 1–7 */
 #fbLayoutTool .picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 #fbLayoutTool .pick{border:1px solid var(--line2);border-radius:12px;padding:8px;background:var(--s2);cursor:pointer;text-align:center;color:var(--t2)}
@@ -9523,6 +9528,21 @@ body dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webk
 #fbLayoutTool .flt-head h2{margin:0;font-size:20px}#fbLayoutTool .flt-head small{display:block;color:var(--mut);font-size:12px;font-weight:400}
 #fbLayoutTool .flt-body{padding:0 20px 24px}
 
+/* ตรวจภาพก่อนคัดลอก (#flt-check) */
+#flt-check{--s1:#101313;--line:#232829;--line2:#343b3c;--t1:#f1f8fa;--a:#00c4ff;width:min(1080px,calc(100vw - 24px));max-height:calc(100vh - 24px);border:1px solid var(--line2);border-radius:16px;background:#0b0d0e;color:var(--t1);padding:0}
+#flt-check::backdrop{background:rgba(0,0,0,.75)}
+#flt-check .ch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid rgba(128,140,155,.28)}
+#flt-check .ch h2{margin:0;font-size:20px;line-height:1.35}
+#flt-check .cb{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;padding:20px}
+#flt-check .cv{text-align:center}#flt-check .cv canvas{max-width:100%;max-height:66vh;border-radius:8px}
+#flt-check .cs{font-weight:600;margin-bottom:8px}
+:root:not(#_) body #flt-check .cs{color:#7fe0a8!important}:root:not(#_) body #flt-check .cs.bad{color:#ff9d8f!important}
+#flt-check .ck label{display:flex;gap:12px;align-items:flex-start;margin:0;padding:9px 0;border-bottom:1px solid rgba(128,140,155,.28);cursor:pointer;font-size:15px;font-weight:400}
+#flt-check .ck input{width:20px;height:20px;min-height:0;margin:2px 0 0;padding:0;flex:none;accent-color:#ff9a4d}
+#flt-check .ca{display:grid;gap:8px;margin-top:16px}
+#flt-check .cm{font-size:13px;margin:10px 0 0;min-height:40px}
+@media(max-width:900px){#flt-check .cb{grid-template-columns:minmax(0,1fr);padding:14px}#flt-check .cv canvas{max-height:none}#flt-check .ch h2{font-size:17px}}
+html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #flt-check .cs{color:#1c6b43!important}html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #flt-check .cs.bad{color:#b3261e!important}
 </style>
 <dialog id="fbLayoutTool" aria-labelledby="flt-title"><div class="flt-head"><h2 id="flt-title">สเกลภาพโพสต์ Facebook<small>เลือกรูปแบบ 1–7 · วางภาพลงช่อง · ระบบตัดตามขนาด · กด Copy PNG ไปโพสต์ได้ทันที</small></h2><button type="button" id="flt-close">ปิด ✕</button></div><div class="flt-body">
 <div class="box">
@@ -9560,6 +9580,18 @@ body dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webk
       <button type="button" id="flt-popReplace">เปลี่ยนภาพ</button>
       <button type="button" id="flt-popDownload">ดาวน์โหลด PNG</button>
       <button type="button" class="primary" id="flt-popCopy">Copy PNG</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="flt-check" aria-labelledby="flt-checkTitle">
+  <div class="ch"><h2 id="flt-checkTitle">Preview ภาพก่อนลง<br>โปรดตรวจสอบก่อนคัดลอก</h2><button type="button" id="flt-checkClose">ปิด ✕</button></div>
+  <div class="cb">
+    <div class="cv"><canvas id="flt-checkCanvas" role="img" aria-label="ตัวอย่างภาพพร้อมข้อความที่จะคัดลอก"></canvas></div>
+    <div>
+      <div class="cs" id="flt-checkState"></div>
+      <div class="ck" id="flt-checkList"></div>
+      <div class="ca"><button type="button" class="primary" id="flt-checkCopy">คัดลอกภาพพร้อมข้อความ</button><button type="button" id="flt-checkCopyRaw">คัดลอกเฉพาะภาพ</button></div>
+      <p class="cm" id="flt-checkMsg" role="status"></p>
     </div>
   </div>
 </dialog>
@@ -9663,7 +9695,7 @@ body dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webk
     if (files.length === 1) openPop(start);
   }
   document.addEventListener('paste', function (e) {
-    if (!root.open) return;
+    if (!root.open || $('check').open) return;
     var fs = Array.prototype.map.call((e.clipboardData || {}).items || [], function (it) { return it.kind === 'file' ? it.getAsFile() : null; }).filter(Boolean);
     if (!fs.length) return;
     e.preventDefault();
@@ -9697,8 +9729,8 @@ body dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webk
   crop.addEventListener('wheel', function (e) { e.preventDefault(); var z = Math.min(3, Math.max(1, view[popK].z * (e.deltaY < 0 ? 1.06 : 1 / 1.06))); view[popK].z = z; $('zoom').value = z; repaintPop(); }, { passive:false });
   function slotBlob(k) { var s = L.slots[k], c = document.createElement('canvas'); paint(c, k, s.out[0], s.out[1]); return new Promise(function (ok) { c.toBlob(ok, 'image/png'); }); }
   // ส่ง Promise ของภาพให้ ClipboardItem ทันทีตอนคลิก (Safari ต้องเรียกในจังหวะคลิกเท่านั้น)
-  async function copyBlob(blob, label, where) {
-    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); where.textContent = 'คัดลอก ' + label + ' แล้ว · วางในโพสต์ Facebook ได้เลย (⌘V)'; }
+  async function copyBlob(blob, label, where, next) {
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); where.textContent = 'คัดลอก ' + label + ' แล้ว · ' + (next || 'วางในโพสต์ Facebook ได้เลย (⌘V)'); }
     catch (e) { where.textContent = 'เบราว์เซอร์ไม่อนุญาตให้คัดลอกภาพ · ใช้ปุ่มดาวน์โหลด PNG แทน'; }
   }
   function download(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
@@ -9709,17 +9741,62 @@ body dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webk
   $('popClose').onclick = function () { $('pop').close(); };
   $('pop').addEventListener('close', function () { drawStage(); select(popK); });
   // ---------- ภาพรวม / ดาวน์โหลดทุกช่อง ----------
-  function compositeBlob() {
+  function compositeCanvas(forCheck) {
     var U = 600, W = L.box[0] * U, H = L.box[1] * U, c = document.createElement('canvas'); c.width = W; c.height = H;
     var g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
     L.slots.forEach(function (s, k) {
       var gp = GAP / 2 * U, x = s.x * U + gp, y = s.y * U + gp, w = s.w * U - GAP * U, h = s.h * U - GAP * U;
       if (images[k]) { var t = document.createElement('canvas'); paint(t, k, w, h); g.drawImage(t, x, y); }
+      else if (forCheck) { g.fillStyle = '#fbe3df'; g.fillRect(x, y, w, h); g.fillStyle = '#b3261e'; g.font = '700 ' + Math.round(U * L.box[0] / 30) + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ยังไม่มีภาพ', x + w / 2, y + h / 2); }
       else { g.fillStyle = s.big ? '#2a1aa8' : '#5f7cff'; g.fillRect(x, y, w, h); g.fillStyle = '#fff'; g.font = '600 ' + Math.round(Math.min(w, h) / 8) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s.out[0] + '×' + s.out[1], x + w / 2, y + h / 2); }
     });
-    return new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
+    return c;
   }
-  $('copyAll').onclick = function () { copyBlob(compositeBlob(), 'ภาพรวมแบบที่ ' + (cur + 1), $('state')); };
+  function toPng(c) { return new Promise(function (ok) { c.toBlob(ok, 'image/png'); }); }
+  // ---------- ตรวจภาพก่อนคัดลอก: หัวข้อใหญ่ด้านบน + รายการเช็คใต้ภาพ ----------
+  var FONT = 'Prompt,"Noto Sans Thai",sans-serif', ticks = [];
+  function checkItems() { return ['ลำดับภาพ 1–' + L.slots.length + ' เรียงถูกต้อง', 'ภาพหลักอยู่ในช่องที่ถูกต้อง', 'โลโก้และข้อความไม่ถูกตัดขอบ', 'สะกดคำและชื่อสถานที่ถูกต้อง', 'เบอร์โทร LINE เว็บไซต์ถูกต้อง', 'ภาพคมชัด ไม่มีภาพซ้ำ']; }
+  function drawSheet() {
+    var c = $('checkCanvas'), W = 1800, P = 70, iw = W - 2 * P, ih = Math.round(iw * L.box[1] / L.box[0]), top = 350;
+    c.width = W; c.height = top + ih + 440;
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height); g.imageSmoothingQuality = 'high';
+    function text(s, x, y, size, weight, color, align) { g.font = weight + ' ' + size + 'px ' + FONT; g.fillStyle = color; g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); }
+    text('PREVIEW ภาพก่อนลง', P, 178, 132, 700, '#111');
+    text('โปรดตรวจสอบตำแหน่งภาพ และเช็คความถูกต้อง', P, 286, 64, 600, '#b4500f');
+    text('แบบที่ ' + (cur + 1) + ' · ' + L.slots.length + ' ภาพ', W - P, 160, 44, 500, '#555', 'right');
+    g.drawImage(compositeCanvas(true), P, top, iw, ih);
+    var u = iw / L.box[0];
+    L.slots.forEach(function (s, k) {
+      var x = P + (s.x + GAP / 2) * u + 48, y = top + (s.y + GAP / 2) * u + 48;
+      g.fillStyle = '#111'; g.beginPath(); g.arc(x, y, 44, 0, Math.PI * 2); g.fill(); text(k + 1, x, y + 16, 46, 700, '#fff', 'center');
+    });
+    checkItems().forEach(function (s, i) {
+      var x = P + (i % 2) * (iw / 2 + 10), y = top + ih + 110 + Math.floor(i / 2) * 124, b = 60, by = y - 48;
+      g.lineWidth = 5; g.strokeStyle = '#111'; g.strokeRect(x + 3, by, b, b);
+      if (ticks[i]) { g.fillStyle = '#111'; g.fillRect(x + 3, by, b, b); g.beginPath(); g.strokeStyle = '#fff'; g.lineWidth = 8; g.lineCap = g.lineJoin = 'round'; g.moveTo(x + 17, by + 31); g.lineTo(x + 29, by + 43); g.lineTo(x + 49, by + 19); g.stroke(); }
+      text(s, x + 90, y, 49, 600, '#111');
+    });
+    return c;
+  }
+  function openCheck() {
+    ticks = []; $('checkMsg').textContent = '';
+    var empty = []; L.slots.forEach(function (s, k) { if (!images[k]) empty.push(k + 1); });
+    $('checkState').className = 'cs' + (empty.length ? ' bad' : '');
+    $('checkState').textContent = empty.length ? 'ใส่ภาพ ' + (L.slots.length - empty.length) + ' จาก ' + L.slots.length + ' ช่อง · ช่อง ' + empty.join(', ') + ' ยังไม่มีภาพ' : 'ใส่ภาพครบ ' + L.slots.length + ' ช่องแล้ว';
+    $('checkList').innerHTML = '';
+    checkItems().forEach(function (s, i) {
+      var l = document.createElement('label'), b = document.createElement('input'), t = document.createElement('span');
+      b.type = 'checkbox'; t.textContent = s; b.onchange = function () { ticks[i] = b.checked; drawSheet(); };
+      l.append(b, t); $('checkList').appendChild(l);
+    });
+    drawSheet(); if (!$('check').open) $('check').showModal();
+    // วาดซ้ำเมื่อฟอนต์พร้อม เพื่อให้ตัวหนังสือในภาพใช้ฟอนต์เดียวกับเว็บ
+    if (document.fonts && document.fonts.load) Promise.all([500, 600, 700].map(function (w) { return document.fonts.load(w + ' 40px Prompt', 'กA1'); })).then(function () { if ($('check').open) drawSheet(); }).catch(function () {});
+  }
+  $('copyAll').onclick = openCheck;
+  $('checkClose').onclick = function () { $('check').close(); };
+  $('checkCopy').onclick = function () { copyBlob(toPng(drawSheet()), 'ภาพพร้อมข้อความแบบที่ ' + (cur + 1), $('checkMsg'), 'วางส่งให้ทีมตรวจได้เลย (⌘V)'); };
+  $('checkCopyRaw').onclick = function () { copyBlob(toPng(compositeCanvas()), 'ภาพรวมแบบที่ ' + (cur + 1), $('checkMsg')); };
   $('downloadAll').onclick = async function () {
     var n = 0; for (var k = 0; k < L.slots.length; k++) if (images[k]) { download(await slotBlob(k), fname(k)); n++; await new Promise(function (r) { setTimeout(r, 300); }); }
     state(n ? 'ดาวน์โหลด ' + n + ' ไฟล์แล้ว (ตั้งชื่อตามช่องและขนาด)' : 'ยังไม่มีภาพในช่อง');
