@@ -9529,23 +9529,21 @@ body dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webk
 #fbLayoutTool .flt-body{padding:0 20px 24px}
 
 /* ตรวจภาพก่อนคัดลอก (#flt-check) */
-#flt-check{--s1:#101313;--line:#232829;--line2:#343b3c;--t1:#f1f8fa;--a:#00c4ff;width:min(1280px,calc(100vw - 24px));max-height:calc(100vh - 24px);border:1px solid var(--line2);border-radius:16px;background:#0b0d0e;color:var(--t1);padding:0}
+#flt-check{--s1:#101313;--line:#232829;--line2:#343b3c;--t1:#f1f8fa;--a:#00c4ff;width:min(1080px,calc(100vw - 24px));max-height:calc(100vh - 24px);border:1px solid var(--line2);border-radius:16px;background:#0b0d0e;color:var(--t1);padding:0}
 #flt-check::backdrop{background:rgba(0,0,0,.75)}
 #flt-check .ch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid rgba(128,140,155,.28)}
 #flt-check .ch h2{margin:0;font-size:20px;line-height:1.35}
-#flt-check .cb{display:grid;grid-template-columns:minmax(0,1fr) 340px 310px;gap:24px;padding:20px;align-items:start}
+#flt-check .cb{display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto 1fr;gap:20px 24px;padding:20px;align-items:start}#flt-check .cv{grid-row:1/3}
 #flt-check .cv{text-align:center}#flt-check .cv canvas{max-width:100%;max-height:66vh;border-radius:8px}
 #flt-check .cs{font-weight:600;margin-bottom:8px}
 :root:not(#_) body #flt-check .cs{color:#7fe0a8!important}:root:not(#_) body #flt-check .cs.bad{color:#ff9d8f!important}
-#flt-check .ck label{display:flex;gap:12px;align-items:flex-start;margin:0;padding:9px 0;border-bottom:1px solid rgba(128,140,155,.28);cursor:pointer;font-size:15px;font-weight:400}
-#flt-check .ck input{width:20px;height:20px;min-height:0;margin:2px 0 0;padding:0;flex:none;accent-color:#ff9a4d}
 #flt-check .ca{display:grid;gap:8px;margin-top:16px}
 #flt-check .cm{font-size:13px;margin:10px 0 0;min-height:40px}
 #flt-check .sc{display:grid;gap:12px}
 #flt-check .sc h3{margin:0;font-size:16px;font-weight:600;line-height:1.4}
 #flt-check .sc .two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
 #flt-check .sc .fl{display:grid;gap:5px;margin:0;font-size:13px;font-weight:500;min-width:0}
-#flt-check .sc .fl input,#flt-check .sc .fl textarea{width:100%;min-width:0;margin:0;font-size:15px}
+#flt-check .sc .fl :is(input,select,textarea){width:100%;min-width:0;margin:0;font-size:15px}
 #flt-check .sc textarea{min-height:104px;resize:vertical;line-height:1.55}
 #flt-check fieldset{border:0;margin:0;padding:0;min-width:0}#flt-check legend{padding:0;margin:0 0 6px;font-size:13px;font-weight:500}
 #flt-check .pf{display:flex;flex-wrap:wrap;gap:8px}
@@ -9553,10 +9551,11 @@ body dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webk
 #flt-check .pf input{width:17px;height:17px;min-height:0;margin:0;padding:0;flex:none;accent-color:#ff9a4d}
 #flt-check .pf label:has(input:checked){border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
 #flt-check .pf label:focus-within{outline:2px solid var(--a);outline-offset:2px}
+#flt-check .sc .fl[hidden]{display:none}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #flt-check .sc .fl select{appearance:none!important;-webkit-appearance:none!important;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238a94a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px 8px!important}
 #flt-check .sw{margin:0;font-size:13px;line-height:1.5}#flt-check .sw:empty{display:none}
-:root:not(#_):not(#_) body #flt-check .sc .fl :is(input,textarea){padding:9px 12px!important;min-height:42px!important;border-radius:10px!important}
+:root:not(#_):not(#_) body #flt-check .sc .fl :is(input,select,textarea){padding:9px 12px!important;min-height:42px!important;border-radius:10px!important}
 :root:not(#_):not(#_) body #flt-check .sc .fl textarea{min-height:112px!important}
-@media(max-width:1180px){#flt-check .cb{grid-template-columns:minmax(0,1fr) 340px}#flt-check .cv{grid-row:1/3}}
 @media(max-width:900px){#flt-check .cv{grid-row:auto}#flt-check .cb{grid-template-columns:minmax(0,1fr);padding:14px}#flt-check .cv canvas{max-height:none}#flt-check .ch h2{font-size:17px}}
 html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #flt-check .cs{color:#1c6b43!important}html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #flt-check .cs.bad{color:#b3261e!important}
 </style>
@@ -9607,13 +9606,13 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
       <h3>กำหนดการลงสื่อ</h3>
       <div class="two"><label class="fl">วันที่ลง<input type="date" id="flt-sDate"></label><label class="fl">เวลาที่ลง<input type="time" id="flt-sTime"></label></div>
       <fieldset><legend>แพลตฟอร์ม (เลือกได้หลายช่อง)</legend><div class="pf" id="flt-sPlat"></div></fieldset>
-      <label class="fl">ช่องทาง / ชื่อเพจที่จะลง<input type="text" id="flt-sPage" maxlength="80" placeholder="เช่น CUBE Home Builder" autocomplete="off"></label>
+      <label class="fl">ช่องทาง / เพจที่จะลง<select id="flt-sPick"></select></label>
+      <label class="fl" id="flt-sOther" hidden>ชื่อช่องทาง<input type="text" id="flt-sPage" maxlength="80" placeholder="พิมพ์ชื่อช่องทางหรือเพจ" autocomplete="off"></label>
       <label class="fl">ข้อมูลที่จะลง<textarea id="flt-sInfo" maxlength="400" placeholder="หัวข้อ แคปชั่น หรือรายละเอียดโพสต์"></textarea></label>
       <div class="cs bad sw" id="flt-sWarn" role="status"></div>
     </div>
     <div>
       <div class="cs" id="flt-checkState"></div>
-      <div class="ck" id="flt-checkList"></div>
       <div class="ca"><button type="button" class="primary" id="flt-checkCopy">คัดลอกภาพพร้อมข้อความ</button><button type="button" id="flt-checkCopyRaw">คัดลอกเฉพาะภาพ</button></div>
       <p class="cm" id="flt-checkMsg" role="status"></p>
     </div>
@@ -9777,33 +9776,46 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
     return c;
   }
   function toPng(c) { return new Promise(function (ok) { c.toBlob(ok, 'image/png'); }); }
-  // ---------- ตรวจภาพก่อนคัดลอก: หัวข้อใหญ่ด้านบน + รายการเช็คใต้ภาพ ----------
-  var FONT = 'Prompt,"Noto Sans Thai",sans-serif', ticks = [];
-  function checkItems() { return ['ลำดับภาพ 1–' + L.slots.length + ' เรียงถูกต้อง', 'ภาพหลักอยู่ในช่องที่ถูกต้อง', 'โลโก้และข้อความไม่ถูกตัดขอบ', 'สะกดคำและชื่อสถานที่ถูกต้อง', 'เบอร์โทร LINE เว็บไซต์ถูกต้อง', 'ภาพคมชัด ไม่มีภาพซ้ำ']; }
+  // ---------- ตรวจภาพก่อนคัดลอก: หัวข้อใหญ่ด้านบน + กำหนดการลงสื่อใต้ภาพ ----------
+  var FONT = 'Prompt,"Noto Sans Thai",sans-serif';
   // ---------- กำหนดการลงสื่อ: วันที่ เวลา แพลตฟอร์ม ช่องทาง ข้อมูลที่จะลง ----------
   var PLATS = ['Facebook', 'Instagram', 'TikTok', 'YouTube', 'LINE OA', 'เว็บไซต์'], MEM = 'athit.fltSchedule';
   var DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'], MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+  // ช่องทาง: ใช้รายการเดียวกับช่อง "แพลตฟอร์ม" ในหน้าเพิ่มแผนคอนเทนต์ (แท็บ Set up) + พิมพ์เอง
+  var OTHER = '__other__', STATIC = ['Instagram', 'Facebook', 'TikTok', 'YouTube', 'LINE', 'อื่น ๆ'];
+  function chanSource() { return document.querySelector('#form select[name="platform"]'); }
+  function chanName() { var v = $('sPick').value; return v === OTHER ? $('sPage').value.trim() : v; }
+  function fillChans(keep) {
+    var src = chanSource(), pick = $('sPick'), names = [];
+    if (src) Array.prototype.forEach.call(src.options, function (o) { var v = o.value.trim(); if (v && STATIC.indexOf(v) < 0 && names.indexOf(v) < 0) names.push(v); });
+    pick.innerHTML = ''; pick.add(new Option('เลือกช่องทาง', '')); names.forEach(function (n) { pick.add(new Option(n, n)); }); pick.add(new Option('ช่องทางอื่น (พิมพ์เอง)', OTHER));
+    var known = !keep || names.indexOf(keep) >= 0, typing = !keep && !$('sOther').hidden;
+    pick.value = typing || !known ? OTHER : keep; $('sPage').value = known ? '' : keep; $('sOther').hidden = pick.value !== OTHER;
+  }
   function pickedPlats() { return Array.prototype.filter.call($('sPlat').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.value; }); }
   function sched() {
     var d = $('sDate').value.split('-').map(Number), t = $('sTime').value, at = d.length === 3 ? new Date(d[0], d[1] - 1, d[2]) : null;
     return { day: at ? 'วัน' + DAYS[at.getDay()] + 'ที่ ' + d[2] + ' ' + MONTHS[d[1] - 1] + ' ' + (d[0] + 543) : '', time: t ? t + ' น.' : '',
-      past: !!at && new Date(d[0], d[1] - 1, d[2], t ? +t.slice(0, 2) : 23, t ? +t.slice(3, 5) : 59) < new Date(), plats: pickedPlats(), page: $('sPage').value.trim(), info: $('sInfo').value.trim() };
+      past: !!at && new Date(d[0], d[1] - 1, d[2], t ? +t.slice(0, 2) : 23, t ? +t.slice(3, 5) : 59) < new Date(), plats: pickedPlats(), page: chanName(), info: $('sInfo').value.trim() };
   }
   function schedChanged() {
     var s = sched(), miss = [];
-    if (!s.day) miss.push('วันที่'); if (!s.time) miss.push('เวลา'); if (!s.plats.length) miss.push('แพลตฟอร์ม');
+    if (!s.day) miss.push('วันที่'); if (!s.time) miss.push('เวลา'); if (!s.plats.length) miss.push('แพลตฟอร์ม'); if (!s.page) miss.push('ช่องทาง');
     $('sWarn').textContent = s.past ? 'วันและเวลานี้ผ่านไปแล้ว ตรวจอีกครั้งก่อนส่ง' : miss.length ? 'ยังไม่ระบุ ' + miss.join(' ') : '';
     drawSheet();
   }
-  function rememberSched() { try { localStorage.setItem(MEM, JSON.stringify({ plats:pickedPlats(), page:$('sPage').value })); } catch (e) {} }
+  function rememberSched() { try { localStorage.setItem(MEM, JSON.stringify({ plats:pickedPlats(), page:chanName() })); } catch (e) {} }
   (function () {
     var m = {}; try { m = JSON.parse(localStorage.getItem(MEM)) || {}; } catch (e) {}
     PLATS.forEach(function (n) {
       var l = document.createElement('label'), b = document.createElement('input'), t = document.createElement('span');
       b.type = 'checkbox'; b.value = n; b.checked = (m.plats || []).indexOf(n) >= 0; t.textContent = n; l.append(b, t); $('sPlat').appendChild(l);
     });
-    $('sPage').value = m.page || '';
-    $('sched').addEventListener('input', function () { schedChanged(); rememberSched(); });
+    fillChans(m.page || '');
+    var src = chanSource(); // รายการในฟอร์มโหลดมาทีหลัง จึงเติมใหม่เมื่อรายการเปลี่ยน
+    if (src && window.MutationObserver) new MutationObserver(function () { fillChans(chanName()); if ($('check').open) schedChanged(); }).observe(src, { childList:true });
+    $('sched').addEventListener('input', function (e) {
+      if (e.target === $('sPick')) { $('sOther').hidden = $('sPick').value !== OTHER; if ($('sPick').value === OTHER) { $('sPage').value = ''; $('sPage').focus(); } } schedChanged(); rememberSched(); });
   })();
   // ตัดบรรทัดภาษาไทยตามคำ
   function wrapText(g, s, max, limit) {
@@ -9825,12 +9837,12 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
     // แถวกำหนดการ: [หัวข้อ, บรรทัดข้อความ, ขาดข้อมูล]
     g.font = '600 58px ' + FONT;
     var rows = [['วันที่ลง', [sc.day || 'ยังไม่ระบุ'], !sc.day], ['เวลา', [sc.time || 'ยังไม่ระบุ'], !sc.time], ['แพลตฟอร์ม', sc.plats.length ? wrapText(g, sc.plats.join(' · '), RW, 2) : ['ยังไม่ระบุ'], !sc.plats.length]];
-    if (sc.page) rows.push(['ช่องทาง', wrapText(g, sc.page, RW, 2)]);
+    rows.push(['ช่องทาง', sc.page ? wrapText(g, sc.page, RW, 2) : ['ยังไม่ระบุ'], !sc.page]);
     g.font = '500 50px ' + FONT;
     if (sc.info) rows.push(['ข้อมูลที่ลง', wrapText(g, sc.info, RW, 10), false, true]);
     var sh = 60; rows.forEach(function (r) { sh += r[1].length * 78 + 22; });
-    var sy = top + ih + 40, ct = sy + sh - 10; // sy = ขอบบนกล่องกำหนดการ · ct = จุดเริ่มรายการเช็ค
-    c.width = W; c.height = ct + 440; g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height); g.imageSmoothingQuality = 'high';
+    var sy = top + ih + 40; // ขอบบนกล่องกำหนดการ
+    c.width = W; c.height = sy + sh + P; g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height); g.imageSmoothingQuality = 'high';
     function text(s, x, y, size, weight, color, align) { g.font = weight + ' ' + size + 'px ' + FONT; g.fillStyle = color; g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); }
     text('PREVIEW ภาพก่อนลง', P, 178, 132, 700, '#111');
     text('โปรดตรวจสอบตำแหน่งภาพ และเช็คความถูกต้อง', P, 286, 64, 600, '#b4500f');
@@ -9848,25 +9860,13 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
       r[1].forEach(function (ln, i) { text(ln, LX, ry + i * 78, r[3] ? 50 : 58, r[3] ? 500 : 600, r[2] ? '#b3261e' : '#111'); });
       ry += r[1].length * 78 + 22;
     });
-    checkItems().forEach(function (s, i) {
-      var x = P + (i % 2) * (iw / 2 + 10), y = ct + 110 + Math.floor(i / 2) * 124, b = 60, by = y - 48;
-      g.lineWidth = 5; g.strokeStyle = '#111'; g.strokeRect(x + 3, by, b, b);
-      if (ticks[i]) { g.fillStyle = '#111'; g.fillRect(x + 3, by, b, b); g.beginPath(); g.strokeStyle = '#fff'; g.lineWidth = 8; g.lineCap = g.lineJoin = 'round'; g.moveTo(x + 17, by + 31); g.lineTo(x + 29, by + 43); g.lineTo(x + 49, by + 19); g.stroke(); }
-      text(s, x + 90, y, 49, 600, '#111');
-    });
     return c;
   }
   function openCheck() {
-    ticks = []; $('checkMsg').textContent = '';
+    $('checkMsg').textContent = '';
     var empty = []; L.slots.forEach(function (s, k) { if (!images[k]) empty.push(k + 1); });
     $('checkState').className = 'cs' + (empty.length ? ' bad' : '');
     $('checkState').textContent = empty.length ? 'ใส่ภาพ ' + (L.slots.length - empty.length) + ' จาก ' + L.slots.length + ' ช่อง · ช่อง ' + empty.join(', ') + ' ยังไม่มีภาพ' : 'ใส่ภาพครบ ' + L.slots.length + ' ช่องแล้ว';
-    $('checkList').innerHTML = '';
-    checkItems().forEach(function (s, i) {
-      var l = document.createElement('label'), b = document.createElement('input'), t = document.createElement('span');
-      b.type = 'checkbox'; t.textContent = s; b.onchange = function () { ticks[i] = b.checked; drawSheet(); };
-      l.append(b, t); $('checkList').appendChild(l);
-    });
     schedChanged(); if (!$('check').open) $('check').showModal();
     // วาดซ้ำเมื่อฟอนต์พร้อม เพื่อให้ตัวหนังสือในภาพใช้ฟอนต์เดียวกับเว็บ
     if (document.fonts && document.fonts.load) Promise.all([500, 600, 700].map(function (w) { return document.fonts.load(w + ' 40px Prompt', 'กA1'); })).then(function () { if ($('check').open) drawSheet(); }).catch(function () {});
