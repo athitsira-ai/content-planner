@@ -9529,11 +9529,11 @@ body dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webk
 #fbLayoutTool .flt-body{padding:0 20px 24px}
 
 /* ตรวจภาพก่อนคัดลอก (#flt-check) */
-#flt-check{--s1:#101313;--line:#232829;--line2:#343b3c;--t1:#f1f8fa;--a:#00c4ff;width:min(1080px,calc(100vw - 24px));max-height:calc(100vh - 24px);border:1px solid var(--line2);border-radius:16px;background:#0b0d0e;color:var(--t1);padding:0}
+#flt-check{--s1:#101313;--line:#232829;--line2:#343b3c;--t1:#f1f8fa;--a:#00c4ff;width:min(1280px,calc(100vw - 24px));max-height:calc(100vh - 24px);border:1px solid var(--line2);border-radius:16px;background:#0b0d0e;color:var(--t1);padding:0}
 #flt-check::backdrop{background:rgba(0,0,0,.75)}
 #flt-check .ch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid rgba(128,140,155,.28)}
 #flt-check .ch h2{margin:0;font-size:20px;line-height:1.35}
-#flt-check .cb{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;padding:20px}
+#flt-check .cb{display:grid;grid-template-columns:minmax(0,1fr) 340px 310px;gap:24px;padding:20px;align-items:start}
 #flt-check .cv{text-align:center}#flt-check .cv canvas{max-width:100%;max-height:66vh;border-radius:8px}
 #flt-check .cs{font-weight:600;margin-bottom:8px}
 :root:not(#_) body #flt-check .cs{color:#7fe0a8!important}:root:not(#_) body #flt-check .cs.bad{color:#ff9d8f!important}
@@ -9541,7 +9541,23 @@ body dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webk
 #flt-check .ck input{width:20px;height:20px;min-height:0;margin:2px 0 0;padding:0;flex:none;accent-color:#ff9a4d}
 #flt-check .ca{display:grid;gap:8px;margin-top:16px}
 #flt-check .cm{font-size:13px;margin:10px 0 0;min-height:40px}
-@media(max-width:900px){#flt-check .cb{grid-template-columns:minmax(0,1fr);padding:14px}#flt-check .cv canvas{max-height:none}#flt-check .ch h2{font-size:17px}}
+#flt-check .sc{display:grid;gap:12px}
+#flt-check .sc h3{margin:0;font-size:16px;font-weight:600;line-height:1.4}
+#flt-check .sc .two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
+#flt-check .sc .fl{display:grid;gap:5px;margin:0;font-size:13px;font-weight:500;min-width:0}
+#flt-check .sc .fl input,#flt-check .sc .fl textarea{width:100%;min-width:0;margin:0;font-size:15px}
+#flt-check .sc textarea{min-height:104px;resize:vertical;line-height:1.55}
+#flt-check fieldset{border:0;margin:0;padding:0;min-width:0}#flt-check legend{padding:0;margin:0 0 6px;font-size:13px;font-weight:500}
+#flt-check .pf{display:flex;flex-wrap:wrap;gap:8px}
+#flt-check .pf label{display:inline-flex;align-items:center;gap:7px;margin:0;padding:7px 12px;border:1px solid rgba(128,140,155,.45);border-radius:999px;font-size:14px;font-weight:400;cursor:pointer}
+#flt-check .pf input{width:17px;height:17px;min-height:0;margin:0;padding:0;flex:none;accent-color:#ff9a4d}
+#flt-check .pf label:has(input:checked){border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+#flt-check .pf label:focus-within{outline:2px solid var(--a);outline-offset:2px}
+#flt-check .sw{margin:0;font-size:13px;line-height:1.5}#flt-check .sw:empty{display:none}
+:root:not(#_):not(#_) body #flt-check .sc .fl :is(input,textarea){padding:9px 12px!important;min-height:42px!important;border-radius:10px!important}
+:root:not(#_):not(#_) body #flt-check .sc .fl textarea{min-height:112px!important}
+@media(max-width:1180px){#flt-check .cb{grid-template-columns:minmax(0,1fr) 340px}#flt-check .cv{grid-row:1/3}}
+@media(max-width:900px){#flt-check .cv{grid-row:auto}#flt-check .cb{grid-template-columns:minmax(0,1fr);padding:14px}#flt-check .cv canvas{max-height:none}#flt-check .ch h2{font-size:17px}}
 html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #flt-check .cs{color:#1c6b43!important}html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #flt-check .cs.bad{color:#b3261e!important}
 </style>
 <dialog id="fbLayoutTool" aria-labelledby="flt-title"><div class="flt-head"><h2 id="flt-title">สเกลภาพโพสต์ Facebook<small>เลือกรูปแบบ 1–7 · วางภาพลงช่อง · ระบบตัดตามขนาด · กด Copy PNG ไปโพสต์ได้ทันที</small></h2><button type="button" id="flt-close">ปิด ✕</button></div><div class="flt-body">
@@ -9587,6 +9603,14 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
   <div class="ch"><h2 id="flt-checkTitle">Preview ภาพก่อนลง<br>โปรดตรวจสอบก่อนคัดลอก</h2><button type="button" id="flt-checkClose">ปิด ✕</button></div>
   <div class="cb">
     <div class="cv"><canvas id="flt-checkCanvas" role="img" aria-label="ตัวอย่างภาพพร้อมข้อความที่จะคัดลอก"></canvas></div>
+    <div class="sc" id="flt-sched">
+      <h3>กำหนดการลงสื่อ</h3>
+      <div class="two"><label class="fl">วันที่ลง<input type="date" id="flt-sDate"></label><label class="fl">เวลาที่ลง<input type="time" id="flt-sTime"></label></div>
+      <fieldset><legend>แพลตฟอร์ม (เลือกได้หลายช่อง)</legend><div class="pf" id="flt-sPlat"></div></fieldset>
+      <label class="fl">ช่องทาง / ชื่อเพจที่จะลง<input type="text" id="flt-sPage" maxlength="80" placeholder="เช่น CUBE Home Builder" autocomplete="off"></label>
+      <label class="fl">ข้อมูลที่จะลง<textarea id="flt-sInfo" maxlength="400" placeholder="หัวข้อ แคปชั่น หรือรายละเอียดโพสต์"></textarea></label>
+      <div class="cs bad sw" id="flt-sWarn" role="status"></div>
+    </div>
     <div>
       <div class="cs" id="flt-checkState"></div>
       <div class="ck" id="flt-checkList"></div>
@@ -9756,10 +9780,57 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
   // ---------- ตรวจภาพก่อนคัดลอก: หัวข้อใหญ่ด้านบน + รายการเช็คใต้ภาพ ----------
   var FONT = 'Prompt,"Noto Sans Thai",sans-serif', ticks = [];
   function checkItems() { return ['ลำดับภาพ 1–' + L.slots.length + ' เรียงถูกต้อง', 'ภาพหลักอยู่ในช่องที่ถูกต้อง', 'โลโก้และข้อความไม่ถูกตัดขอบ', 'สะกดคำและชื่อสถานที่ถูกต้อง', 'เบอร์โทร LINE เว็บไซต์ถูกต้อง', 'ภาพคมชัด ไม่มีภาพซ้ำ']; }
+  // ---------- กำหนดการลงสื่อ: วันที่ เวลา แพลตฟอร์ม ช่องทาง ข้อมูลที่จะลง ----------
+  var PLATS = ['Facebook', 'Instagram', 'TikTok', 'YouTube', 'LINE OA', 'เว็บไซต์'], MEM = 'athit.fltSchedule';
+  var DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'], MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+  function pickedPlats() { return Array.prototype.filter.call($('sPlat').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.value; }); }
+  function sched() {
+    var d = $('sDate').value.split('-').map(Number), t = $('sTime').value, at = d.length === 3 ? new Date(d[0], d[1] - 1, d[2]) : null;
+    return { day: at ? 'วัน' + DAYS[at.getDay()] + 'ที่ ' + d[2] + ' ' + MONTHS[d[1] - 1] + ' ' + (d[0] + 543) : '', time: t ? t + ' น.' : '',
+      past: !!at && new Date(d[0], d[1] - 1, d[2], t ? +t.slice(0, 2) : 23, t ? +t.slice(3, 5) : 59) < new Date(), plats: pickedPlats(), page: $('sPage').value.trim(), info: $('sInfo').value.trim() };
+  }
+  function schedChanged() {
+    var s = sched(), miss = [];
+    if (!s.day) miss.push('วันที่'); if (!s.time) miss.push('เวลา'); if (!s.plats.length) miss.push('แพลตฟอร์ม');
+    $('sWarn').textContent = s.past ? 'วันและเวลานี้ผ่านไปแล้ว ตรวจอีกครั้งก่อนส่ง' : miss.length ? 'ยังไม่ระบุ ' + miss.join(' ') : '';
+    drawSheet();
+  }
+  function rememberSched() { try { localStorage.setItem(MEM, JSON.stringify({ plats:pickedPlats(), page:$('sPage').value })); } catch (e) {} }
+  (function () {
+    var m = {}; try { m = JSON.parse(localStorage.getItem(MEM)) || {}; } catch (e) {}
+    PLATS.forEach(function (n) {
+      var l = document.createElement('label'), b = document.createElement('input'), t = document.createElement('span');
+      b.type = 'checkbox'; b.value = n; b.checked = (m.plats || []).indexOf(n) >= 0; t.textContent = n; l.append(b, t); $('sPlat').appendChild(l);
+    });
+    $('sPage').value = m.page || '';
+    $('sched').addEventListener('input', function () { schedChanged(); rememberSched(); });
+  })();
+  // ตัดบรรทัดภาษาไทยตามคำ
+  function wrapText(g, s, max, limit) {
+    var out = [], seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity:'word' }) : null;
+    s.split('\n').forEach(function (par) {
+      var line = '';
+      (seg ? Array.from(seg.segment(par), function (x) { return x.segment; }) : par.split(/(\s+)/)).forEach(function (w) {
+        if (line && g.measureText(line + w).width > max) { out.push(line); line = w.trim() ? w : ''; } else line += w;
+        while (g.measureText(line).width > max) { var n = line.length; while (n > 1 && g.measureText(line.slice(0, n)).width > max) n--; out.push(line.slice(0, n)); line = line.slice(n); }
+      });
+      out.push(line);
+    });
+    if (out.length > limit) { out = out.slice(0, limit); out[limit - 1] = out[limit - 1].replace(/\s+$/, '') + '…'; }
+    return out;
+  }
   function drawSheet() {
     var c = $('checkCanvas'), W = 1800, P = 70, iw = W - 2 * P, ih = Math.round(iw * L.box[1] / L.box[0]), top = 350;
-    c.width = W; c.height = top + ih + 440;
-    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height); g.imageSmoothingQuality = 'high';
+    var g = c.getContext('2d'), sc = sched(), LX = P + 345, RW = W - P - 40 - LX;
+    // แถวกำหนดการ: [หัวข้อ, บรรทัดข้อความ, ขาดข้อมูล]
+    g.font = '600 58px ' + FONT;
+    var rows = [['วันที่ลง', [sc.day || 'ยังไม่ระบุ'], !sc.day], ['เวลา', [sc.time || 'ยังไม่ระบุ'], !sc.time], ['แพลตฟอร์ม', sc.plats.length ? wrapText(g, sc.plats.join(' · '), RW, 2) : ['ยังไม่ระบุ'], !sc.plats.length]];
+    if (sc.page) rows.push(['ช่องทาง', wrapText(g, sc.page, RW, 2)]);
+    g.font = '500 50px ' + FONT;
+    if (sc.info) rows.push(['ข้อมูลที่ลง', wrapText(g, sc.info, RW, 10), false, true]);
+    var sh = 60; rows.forEach(function (r) { sh += r[1].length * 78 + 22; });
+    var sy = top + ih + 40, ct = sy + sh - 10; // sy = ขอบบนกล่องกำหนดการ · ct = จุดเริ่มรายการเช็ค
+    c.width = W; c.height = ct + 440; g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height); g.imageSmoothingQuality = 'high';
     function text(s, x, y, size, weight, color, align) { g.font = weight + ' ' + size + 'px ' + FONT; g.fillStyle = color; g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); }
     text('PREVIEW ภาพก่อนลง', P, 178, 132, 700, '#111');
     text('โปรดตรวจสอบตำแหน่งภาพ และเช็คความถูกต้อง', P, 286, 64, 600, '#b4500f');
@@ -9770,8 +9841,15 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
       var x = P + (s.x + GAP / 2) * u + 48, y = top + (s.y + GAP / 2) * u + 48;
       g.fillStyle = '#111'; g.beginPath(); g.arc(x, y, 44, 0, Math.PI * 2); g.fill(); text(k + 1, x, y + 16, 46, 700, '#fff', 'center');
     });
+    g.fillStyle = '#f3f1ec'; g.fillRect(P, sy, iw, sh);
+    var ry = sy + 90;
+    rows.forEach(function (r) {
+      text(r[0], P + 40, ry, 48, 500, '#5a5347');
+      r[1].forEach(function (ln, i) { text(ln, LX, ry + i * 78, r[3] ? 50 : 58, r[3] ? 500 : 600, r[2] ? '#b3261e' : '#111'); });
+      ry += r[1].length * 78 + 22;
+    });
     checkItems().forEach(function (s, i) {
-      var x = P + (i % 2) * (iw / 2 + 10), y = top + ih + 110 + Math.floor(i / 2) * 124, b = 60, by = y - 48;
+      var x = P + (i % 2) * (iw / 2 + 10), y = ct + 110 + Math.floor(i / 2) * 124, b = 60, by = y - 48;
       g.lineWidth = 5; g.strokeStyle = '#111'; g.strokeRect(x + 3, by, b, b);
       if (ticks[i]) { g.fillStyle = '#111'; g.fillRect(x + 3, by, b, b); g.beginPath(); g.strokeStyle = '#fff'; g.lineWidth = 8; g.lineCap = g.lineJoin = 'round'; g.moveTo(x + 17, by + 31); g.lineTo(x + 29, by + 43); g.lineTo(x + 49, by + 19); g.stroke(); }
       text(s, x + 90, y, 49, 600, '#111');
@@ -9789,7 +9867,7 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
       b.type = 'checkbox'; t.textContent = s; b.onchange = function () { ticks[i] = b.checked; drawSheet(); };
       l.append(b, t); $('checkList').appendChild(l);
     });
-    drawSheet(); if (!$('check').open) $('check').showModal();
+    schedChanged(); if (!$('check').open) $('check').showModal();
     // วาดซ้ำเมื่อฟอนต์พร้อม เพื่อให้ตัวหนังสือในภาพใช้ฟอนต์เดียวกับเว็บ
     if (document.fonts && document.fonts.load) Promise.all([500, 600, 700].map(function (w) { return document.fonts.load(w + ' 40px Prompt', 'กA1'); })).then(function () { if ($('check').open) drawSheet(); }).catch(function () {});
   }
@@ -9801,7 +9879,7 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
     var n = 0; for (var k = 0; k < L.slots.length; k++) if (images[k]) { download(await slotBlob(k), fname(k)); n++; await new Promise(function (r) { setTimeout(r, 300); }); }
     state(n ? 'ดาวน์โหลด ' + n + ' ไฟล์แล้ว (ตั้งชื่อตามช่องและขนาด)' : 'ยังไม่มีภาพในช่อง');
   };
-  $('clearAll').onclick = function () { choose(cur); };
+  $('clearAll').onclick = function () { choose(cur); $('sDate').value = $('sTime').value = $('sInfo').value = ''; };
   $('close').onclick = function () { root.close(); };
   window.openFbLayoutTool = function () { if (!root.open) root.showModal(); drawStage(); };
   // ปุ่มเปิดในแถวปุ่ม "บันทึกเป็น PDF / ตารางคอนเทนต์รายเดือน"
