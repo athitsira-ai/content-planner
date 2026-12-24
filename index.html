@@ -9551,7 +9551,6 @@ body dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webk
 #flt-check .pf input{width:17px;height:17px;min-height:0;margin:0;padding:0;flex:none;accent-color:#ff9a4d}
 #flt-check .pf label:has(input:checked){border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
 #flt-check .pf label:focus-within{outline:2px solid var(--a);outline-offset:2px}
-#flt-check .sc .fl[hidden]{display:none}
 :root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #flt-check .sc .fl select{appearance:none!important;-webkit-appearance:none!important;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238a94a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px 8px!important}
 #flt-check .sw{margin:0;font-size:13px;line-height:1.5}#flt-check .sw:empty{display:none}
 :root:not(#_):not(#_) body #flt-check .sc .fl :is(input,select,textarea){padding:9px 12px!important;min-height:42px!important;border-radius:10px!important}
@@ -9607,7 +9606,6 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
       <div class="two"><label class="fl">วันที่ลง<input type="date" id="flt-sDate"></label><label class="fl">เวลาที่ลง<input type="time" id="flt-sTime"></label></div>
       <fieldset><legend>แพลตฟอร์ม (เลือกได้หลายช่อง)</legend><div class="pf" id="flt-sPlat"></div></fieldset>
       <label class="fl">ช่องทาง / เพจที่จะลง<select id="flt-sPick"></select></label>
-      <label class="fl" id="flt-sOther" hidden>ชื่อช่องทาง<input type="text" id="flt-sPage" maxlength="80" placeholder="พิมพ์ชื่อช่องทางหรือเพจ" autocomplete="off"></label>
       <label class="fl">ข้อมูลที่จะลง<textarea id="flt-sInfo" maxlength="400" placeholder="หัวข้อ แคปชั่น หรือรายละเอียดโพสต์"></textarea></label>
       <div class="cs bad sw" id="flt-sWarn" role="status"></div>
     </div>
@@ -9781,16 +9779,15 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
   // ---------- กำหนดการลงสื่อ: วันที่ เวลา แพลตฟอร์ม ช่องทาง ข้อมูลที่จะลง ----------
   var PLATS = ['Facebook', 'Instagram', 'TikTok', 'YouTube', 'LINE OA', 'เว็บไซต์'], MEM = 'athit.fltSchedule';
   var DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'], MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
-  // ช่องทาง: ใช้รายการเดียวกับช่อง "แพลตฟอร์ม" ในหน้าเพิ่มแผนคอนเทนต์ (แท็บ Set up) + พิมพ์เอง
-  var OTHER = '__other__', STATIC = ['Instagram', 'Facebook', 'TikTok', 'YouTube', 'LINE', 'อื่น ๆ'];
+  // ช่องทาง: ใช้รายการเดียวกับช่อง "แพลตฟอร์ม" ในหน้าเพิ่มแผนคอนเทนต์ (แท็บ Set up)
+  var wantChan = '', STATIC = ['Instagram', 'Facebook', 'TikTok', 'YouTube', 'LINE', 'อื่น ๆ'];
   function chanSource() { return document.querySelector('#form select[name="platform"]'); }
-  function chanName() { var v = $('sPick').value; return v === OTHER ? $('sPage').value.trim() : v; }
+  function chanName() { return $('sPick').value; }
   function fillChans(keep) {
     var src = chanSource(), pick = $('sPick'), names = [];
     if (src) Array.prototype.forEach.call(src.options, function (o) { var v = o.value.trim(); if (v && STATIC.indexOf(v) < 0 && names.indexOf(v) < 0) names.push(v); });
-    pick.innerHTML = ''; pick.add(new Option('เลือกช่องทาง', '')); names.forEach(function (n) { pick.add(new Option(n, n)); }); pick.add(new Option('ช่องทางอื่น (พิมพ์เอง)', OTHER));
-    var known = !keep || names.indexOf(keep) >= 0, typing = !keep && !$('sOther').hidden;
-    pick.value = typing || !known ? OTHER : keep; $('sPage').value = known ? '' : keep; $('sOther').hidden = pick.value !== OTHER;
+    pick.innerHTML = ''; pick.add(new Option('เลือกช่องทาง', '')); names.forEach(function (n) { pick.add(new Option(n, n)); });
+    pick.value = names.indexOf(keep) >= 0 ? keep : ''; wantChan = names.length ? '' : keep; // รายการยังไม่โหลด: จำค่าไว้เลือกให้ภายหลัง
   }
   function pickedPlats() { return Array.prototype.filter.call($('sPlat').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.value; }); }
   function sched() {
@@ -9804,7 +9801,7 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
     $('sWarn').textContent = s.past ? 'วันและเวลานี้ผ่านไปแล้ว ตรวจอีกครั้งก่อนส่ง' : miss.length ? 'ยังไม่ระบุ ' + miss.join(' ') : '';
     drawSheet();
   }
-  function rememberSched() { try { localStorage.setItem(MEM, JSON.stringify({ plats:pickedPlats(), page:chanName() })); } catch (e) {} }
+  function rememberSched() { try { localStorage.setItem(MEM, JSON.stringify({ plats:pickedPlats(), page:chanName() || wantChan })); } catch (e) {} }
   (function () {
     var m = {}; try { m = JSON.parse(localStorage.getItem(MEM)) || {}; } catch (e) {}
     PLATS.forEach(function (n) {
@@ -9813,9 +9810,8 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
     });
     fillChans(m.page || '');
     var src = chanSource(); // รายการในฟอร์มโหลดมาทีหลัง จึงเติมใหม่เมื่อรายการเปลี่ยน
-    if (src && window.MutationObserver) new MutationObserver(function () { fillChans(chanName()); if ($('check').open) schedChanged(); }).observe(src, { childList:true });
-    $('sched').addEventListener('input', function (e) {
-      if (e.target === $('sPick')) { $('sOther').hidden = $('sPick').value !== OTHER; if ($('sPick').value === OTHER) { $('sPage').value = ''; $('sPage').focus(); } } schedChanged(); rememberSched(); });
+    if (src && window.MutationObserver) new MutationObserver(function () { fillChans(chanName() || wantChan); if ($('check').open) schedChanged(); }).observe(src, { childList:true });
+    $('sched').addEventListener('input', function () { schedChanged(); rememberSched(); });
   })();
   // ตัดบรรทัดภาษาไทยตามคำ
   function wrapText(g, s, max, limit) {
