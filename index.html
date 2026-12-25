@@ -5916,11 +5916,50 @@ html[data-og-tone="light"]:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) 
     host.innerHTML='<div class="ys-win"><div class="ys-wh"><div><small>ATHITSTUDIO · ANNUAL SUMMARY · '+title+'</small><h2>สรุปผลคอนเทนต์ทั้งปี พ.ศ. '+be(c.y)+'</h2></div><div class="ys-act"><label><input type="checkbox" id="ysIncAd"'+(st.incAd?' checked':'')+'> รวมโพสต์ที่ยิงแอด</label><button type="button" data-ys="reload">↻ โหลดข้อมูลเพจใหม่</button><button type="button" data-ys="print">🖨 พิมพ์ / PDF</button></div></div><div class="ys-body">'+
       (c.plan.length||c.all.length||st.loading?(st.tab==='A'?A(c):st.tab==='B'?B(c):C(c)):'<div class="ys-empty">ยังไม่มีคอนเทนต์ใน พ.ศ. '+be(c.y)+' · เลือกปีอื่นจากช่อง “เลือกปีที่ต้องการดู”</div>')+'</div></div>';
   }
+  /* ---------- พิมพ์ / PDF: แผ่น A4 แนวนอน พื้นขาว (จัดหน้าเอง ไม่ใช้สีธีมของเว็บ) ---------- */
+  var PRINT_CSS='@page{size:A4 landscape;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}'+
+    'body{font:400 13px/1.45 "Prompt","Sukhumvit Set","Noto Sans Thai",sans-serif;color:#17233a;-webkit-print-color-adjust:exact;print-color-adjust:exact;--ys-good:#2f9e6c;--ys-acc:#2f6fb5;--ys-acc2:#b8894a;--ys-bar2:#c9d6e8;--ys-trk:#edf1f6;--ys-mut:#56637a;--ys-ln:#d9e0ea}'+
+    '.sheet{width:297mm;height:209.5mm;padding:9mm 10mm 7mm;overflow:hidden;background:#fff;display:flex;flex-direction:column;break-after:page;break-inside:avoid}.sheet:last-child{break-after:auto}'+
+    '.hd{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid #17233a;padding-bottom:7px;margin-bottom:12px;flex:none}.hd small{display:block;color:#56637a;font-size:10.5px}.hd h1{margin:0;font-size:21px;line-height:1.3;font-weight:700}.hd span{color:#56637a;font-size:11.5px;text-align:right}'+
+    '.fit{flex:1;min-height:0;overflow:hidden}.in{display:flex;flex-direction:column;gap:12px;min-height:100%}'+
+    'h3{margin:0 0 1px;font-size:14.5px;font-weight:600}h4{margin:0;font-size:12px;font-weight:600;color:#56637a}p{margin:5px 0}a{color:inherit;text-decoration:none}b{font-weight:600}'+
+    '.ys-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.ys-k,.ys-card{background:#fff;border:1px solid var(--ys-ln);border-radius:10px;min-width:0}.ys-k{padding:8px 12px}.ys-k span{font-size:11px;color:var(--ys-mut)}.ys-k b{display:block;font-size:23px;line-height:1.25;font-weight:700}.ys-k i{font-style:normal;font-size:10.5px;color:var(--ys-mut)}'+
+    '.ys-g2{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}.ys-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.grow{flex:1}.ys-card{padding:12px 15px;margin:0!important}.ys-s{font-size:11px;color:var(--ys-mut);margin-bottom:8px}'+
+    '.ys-bar{display:grid;grid-template-columns:minmax(0,155px) 1fr 50px;gap:9px;align-items:center;margin:11.5px 0;font-size:12.5px}.ys-tr{height:12px;background:var(--ys-trk);border-radius:99px;overflow:hidden}.ys-fl{display:block;height:100%;border-radius:99px}.ys-v{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}.ys-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+    '.ys-cols{display:flex;align-items:flex-end;gap:10px;height:405px;padding-top:10px}.ys-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;min-width:0}.ys-stk{width:100%;max-width:52px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 2px 2px;overflow:hidden;min-height:2px;background:var(--ys-trk);zoom:2.25}.ys-col small{font-size:12.5px;color:var(--ys-mut)}.ys-col em{font-style:normal;font-size:14px;font-weight:600}'+
+    '.ys-lg{display:flex;gap:16px;font-size:11px;color:var(--ys-mut);margin-top:9px}.ys-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}'+
+    '.ys-top{counter-reset:ys}.ys-tp{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:9px;padding:6.5px 0;border-bottom:1px solid #e8edf3;align-items:center}.ys-tp:last-child{border:0}.ys-tp:before{counter-increment:ys;content:counter(ys);width:22px;height:22px;border-radius:6px;background:#e8f0f9;color:#1f5a9a;display:grid;place-items:center;font-size:11px;font-weight:600}.ys-tt{font-size:11.5px;line-height:1.6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}.ys-mm{font-size:10.5px;color:var(--ys-mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+    '.ys-chip{display:inline-block;font-size:10px;border:1px solid #d9a648;color:#8a5a00;border-radius:99px;padding:0 7px;margin-left:6px}.ys-ins{display:grid;gap:10px}.ys-ins div{background:#f4f7fb;border:1px solid #dfe7f1;border-radius:8px;padding:12px 14px;font-size:13.5px;line-height:1.55}.ys-ins b{color:#1f5a9a}'+
+    '.ys-foot{font-size:10px;line-height:1.55;color:var(--ys-mut)}.ys-empty,.ys-load{border:1px dashed #b9c4d3;border-radius:8px;padding:12px;font-size:12px}.ys-empty button{display:none}'+
+    '.ys-wr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ys-sl{background:#fff;border:1px solid var(--ys-ln);border-top:4px solid #2f6fb5;border-radius:10px;padding:13px 16px;min-width:0}.s2{border-top-color:#b8894a}.s3{border-top-color:#2f9e6c}.s4{border-top-color:#7a5ab5}.s5{border-top-color:#2f8fa6}.s6{border-top-color:#c25a4a}.ys-span2{grid-column:span 2}.ys-big{font-size:46px;line-height:1.1;font-weight:700;margin:7px 0 4px;overflow-wrap:anywhere}.ys-mid{font-size:28px}.ys-sl b{color:inherit!important}'+
+    '.ys-vs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}.ys-vs div,.ys-pc a{background:#f4f7fb;border-radius:8px;padding:8px 10px;min-width:0}.ys-vs small{font-size:11px;color:var(--ys-mut)}.ys-vs b{display:block;font-size:15px}.ys-pc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:9px}.ys-pc a{font-size:11px;overflow-wrap:anywhere}.ys-pc a b{display:block;font-size:17px}'+
+    '.ys-qd{position:relative;height:450px;border-left:1px solid #8796ab;border-bottom:1px solid #8796ab;margin:22px 12px 26px 10px}.ys-dot{position:absolute;transform:translate(-50%,50%);border-radius:50%;background:rgba(47,111,181,.2);border:1.5px solid #2f6fb5}.ys-lb{position:absolute;transform:translate(-50%,0);font-size:11px;white-space:nowrap}.ys-ax{position:absolute;font-size:10.5px;color:var(--ys-mut)}.ys-ql{position:absolute;font-size:10.5px;color:#7a879b;max-width:45%}.ys-mx{position:absolute;border:0 dashed #b9c4d3}'+
+    'table{width:100%;border-collapse:collapse;font-size:12px}.ys-tb th{color:var(--ys-mut);font-weight:500;text-align:right;padding:5px 8px;border-bottom:1px solid #8796ab}.ys-tb td{padding:5px 8px;border-bottom:1px solid #e8edf3;text-align:right;font-variant-numeric:tabular-nums}.ys-tb th:first-child,.ys-tb td:first-child{text-align:left}'+
+    '.ys-hm{border-collapse:separate;border-spacing:3px}.ys-hm th{color:var(--ys-mut);font-weight:500;padding:3px 6px}.ys-hm th:first-child{text-align:left}.ys-hm td{text-align:center;border-radius:5px;padding:4px;line-height:1.3;color:#17233a!important}.ys-hm small{font-size:10px}.ys-hm0{background:#f4f6f9;color:#8a96a8!important}'+
+    '.ys-tag{font-size:10.5px;border-radius:99px;padding:2px 9px;white-space:nowrap}.t-up{background:#dff3e9;color:#1b6e49}.t-keep{background:#e3eefa;color:#1f5a9a}.t-dn{background:#fbeed5;color:#8a5a00}'+
+    '@media screen{html,body{background:#dfe4eb}.sheet{margin:16px auto;box-shadow:0 4px 18px rgba(20,40,70,.16)}}';
+  function printSheets(){
+    /* แบ่งเนื้อหาของแท็บที่เปิดอยู่เป็นแผ่น: B = 1 แผ่น · A และ C = แผ่นสรุปบน + แผ่นรายละเอียด */
+    var body=$('ysHost').querySelector('.ys-body').cloneNode(true),kids=[].slice.call(body.children),cut=st.tab==='B'||kids.length<4&&!kids.slice(2).some(function(e){return !e.classList.contains('ys-foot');})?kids.length:2;
+    return [kids.slice(0,cut),kids.slice(cut)].filter(function(a){return a.length;}).map(function(a){return a.map(function(e){if(/ys-(g2|g3|wr)/.test(e.className))e.classList.add('grow');return e.outerHTML;}).join('');});
+  }
   function printIt(){
-    var host=$('ysHost');if(!host)return;var w=window.open('','_blank');if(!w){alert('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาตป๊อปอัป');return;}
-    var css=[].map.call(document.querySelectorAll('style'),function(s){return s.textContent.indexOf('#ysHost')>=0?s.textContent:'';}).join('\n');
-    w.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>สรุปผลทั้งปี พ.ศ. '+be(year())+'</title><style>'+css+'body{margin:0;padding:18px;background:#07080b;font-family:"Sukhumvit Set","Kanit","Noto Sans Thai",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ys-act{display:none!important}@page{size:A4 landscape;margin:10mm}</style></head><body><div id="ysHost">'+host.innerHTML+'</div></body></html>');
-    w.document.close();setTimeout(function(){try{w.focus();w.print();}catch(e){}},400);
+    if(!$('ysHost')||!$('ysHost').querySelector('.ys-body'))return;
+    var w=window.open('','_blank');if(!w){alert('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาตป๊อปอัป');return;}
+    var sheets=printSheets(),y=be(year()),name={A:'แดชบอร์ดรายงาน',B:'Year in Review',C:'วิเคราะห์เชิงลึก'}[st.tab]||'';
+    w.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>สรุปผลคอนเทนต์ทั้งปี พ.ศ. '+y+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap"><style>'+PRINT_CSS+'</style></head><body>'+
+      sheets.map(function(h,i){return '<section class="sheet"><header class="hd"><div><small>ATHITSTUDIO · '+name+'</small><h1>สรุปผลคอนเทนต์ทั้งปี พ.ศ. '+y+'</h1></div><span>'+(st.incAd?'รวมโพสต์ที่ยิงแอด':'ไม่นับโพสต์ที่ยิงแอด')+'<br>หน้า '+(i+1)+' / '+sheets.length+'</span></header><div class="fit"><div class="in">'+h+'</div></div></section>';}).join('')+'</body></html>');
+    w.document.close();
+    var done=false;
+    function go(){
+      if(done||w.closed)return;done=true;
+      /* เนื้อหายาวเกินแผ่น: ย่อทั้งแผ่นจนพอดี ไม่ให้ล้นไปหน้าถัดไป */
+      [].forEach.call(w.document.querySelectorAll('.fit'),function(f){var z=1,e=f.firstChild;while(f.scrollHeight>f.clientHeight+1&&z>.5){z=Math.round((z-.02)*100)/100;e.style.zoom=z;}});
+      setTimeout(function(){try{w.focus();w.print();}catch(e){}},80);
+    }
+    var fs=w.document.fonts;
+    setTimeout(function(){(fs&&fs.load?Promise.all([400,500,600,700].map(function(k){return fs.load(k+' 14px Prompt','กA1');})):Promise.resolve()).then(go,go);},500);
+    setTimeout(go,3000);
   }
   /* ปุ่มทางลัดต่อจากช่อง พ.ศ. */
   function syncShort(){var b=$('ysShortcut');if(b){var s=b.querySelector('small');if(s)s.textContent='พ.ศ. '+be(year());}}
